@@ -75,27 +75,27 @@ DIE_MM = 30.0   # r9: back to 30 x 30 mm (r8 tried 20 mm)
 DIE_HALF = 0.5 * DIE_MM
 PAD_INSET_MM = 0.65              # launch-pad centre inset from the die edge (ground encloses every port)
 PAD_SPAN_MM = 11.05              # outermost pad coordinate along an edge (r7 pad ring on the 30 mm die)
-U_PURCELL_MM = 5.60              # diagonal Purcell filters: outermost qubits sit at u = 4.24 mm (2 mm pitch)
-PF_XC_MM = 6.90                  # Purcell diagonal corner coordinate (outer legs at PF_XC_MM + 0.28)
+U_PURCELL_MM = 5.85              # diagonal Purcell filters (+0.25 mm out so lambda/2 meanders keep control highway open)
+PF_XC_MM = 7.15                  # Purcell diagonal corner coordinate (keeps exact ~8.65 mm lambda/2 Purcell bus)
 V_PH_MM_GHZ = 119.5  # lambda/4 (mm) = V_PH_MM_GHZ / (4 * f_GHz)
 INV_SQRT2 = 1.0 / math.sqrt(2.0)
 
 QUBIT_OPT = dict(
-    pad_diameter='280um',      # Ec 193 MHz (small-model Q3D, 2026-11-28)
+    pad_diameter='280um',      # Ec ~193 MHz (small-model Q3D, needs revalidation after keyhole opt)
     pocket_gap='46um',
     jj_gap='36um',             # vertical Manhattan JJ at a free diagonal corner (180 deg pattern on N corners)
-    ro_key_pad_radius='13um',  # keyhole readout: C_qr ~10 fF, 2chi ~1.4 MHz, readout<->coupler parasitic 1.7 %
-    ro_key_gap='20um',
+    ro_key_pad_radius='18um',  # TLS-reduced widened & filleted keyhole readout
+    ro_key_gap='26um',
+    ro_key_rim='14um',
+    ro_key_fillet='6um',
     cpw_width='10um',
     cpw_gap='6um',
     cpw_length='42um',
 )
 
 COUPLER_OPT = dict(
-    # r9 (Q3D + HFSS 2026-11-28): C-arcs concentric with the qubits, 10/6 um necks, rounded-rectangle hub with a
-    # rail SQUID (island B's thin rail under island A's flat bottom edge, two Manhattan JJs between them -> loop
-    # parallel to a straight T flux line). JJs at multiples of 90 deg (Manhattan-compliant). Small-model results:
-    # Ec(TC) 199 MHz, g_qc 80 MHz, own M 0.73 pH, coupler-to-coupler crosstalk <= 0.2 %.
+    # TLS-reduced & balanced rail-SQUID hub: 10 um A-B gap, 240x210 um hub, filleted rail + symmetric
+    # bottom relief under island B (balances C_Ag ~ C_Bg and L_left ~ L_right for straight T flux line).
     qubit_distance=f'{0.5 * PITCH_MM * 1000.0:.1f}um',
     qubit_pad_radius='140um',
     c_sep='26um',
@@ -104,9 +104,13 @@ COUPLER_OPT = dict(
     c_gap='18um',
     neck_width='10um',
     neck_gap='6um',
-    rect_width='230um',
-    rect_height='180um',
-    rect_ab_gap='6um',
+    rect_width='240um',
+    rect_height='200um',
+    rect_corner='26um',
+    rect_pocket_gap='14um',
+    rect_ab_gap='10um',
+    rect_island_corner='14um',
+    rect_c2_dual_rail='True',
     squid_gap='20um',
     squid_spacing='60um',
     flux_line_options=Dict(make_fbl='True', mirror='False', **T_FLUX_OPTIONS),   # T placed automatically on the loop
@@ -314,50 +318,42 @@ def _xy_to_diag_uv(x: float, y: float, sx: int, sy: int) -> tuple[float, float]:
 def _build_diag_lambda4_resonator(
     p_pin: tuple[float, float], sx: int, sy: int,
     v_slot: float, u_purcell: float, target_total_mm: float,
-    fillet_mm: float, pitch_mm: float = 0.35, coup_leg_mm: float = 0.28, early_turn: bool = False, u_clear: float = 0.0,
+    fillet_mm: float, pitch_mm: float = 0.35, coup_leg_mm: float = 0.28,
+    early_turn: bool = False, u_clear: float = 0.0, n_meanders: int = 1,
 ):
-    """Build an EXACT total-length lambda/4 DRC-B7 readout resonator in the 45-deg diagonal quadrant!
-
-    - Starts right at the qubit's 45-deg radial readout pin `p_pin`
-    - Runs radially outward into the 45-deg meander bay at tangent `v_slot` (just outside the diamond!)
-    - Solves meander depth `h` so the ENTIRE filleted path (pin -> lead -> meander -> coupling leg)
-      equals `target_total_mm` (4.17-4.36 mm for 6.85-7.17 GHz) to < 5 um!
-    - Coupling leg runs parallel to the 45-deg Purcell filter at `u_coup = u_purcell - 0.032 mm` (10 um GND strip).
-    """
+    """Build an EXACT total-length lambda/4 (n_meanders=1) or lambda/2 (n_meanders=2) diagonal readout resonator."""
     u_pin, v_pin = _xy_to_diag_uv(p_pin[0], p_pin[1], sx, sy)
     u_coup = u_purcell - 0.032
 
     def _uv_verts(h: float):
-        # Shoot 100% STRAIGHT radially at 45 deg past ALL control lines all the way to u_lo (outer meander bay)!
         u_lo = u_coup - h
         u_hi = u_coup - 0.22
-        # early_turn: shift sideways right after leaving the qubit, so the lead never runs through the v-range of
-        # a neighbouring resonator's meander (dense readout banks on small dies)
         u_turn = max(u_pin + 0.25, u_clear) if early_turn else max(u_pin + 0.25, u_lo)
-        v0 = v_slot
-        v1 = v_slot + pitch_mm
-        v2 = v_slot + 2.0 * pitch_mm
-        v_end = v2 + coup_leg_mm
+        if abs(v_slot - v_pin) > 0.14 and v_pin > v_slot:
+            u_turn = min(u_turn, u_lo - 0.22)
+        v0 = v_slot if abs(v_slot - v_pin) > 0.14 else v_pin
         pts_uv = [(u_pin, v_pin)]
-        if abs(v0 - v_pin) > 0.14:
+        if abs(v_slot - v_pin) > 0.14:
             pts_uv += [(u_turn, v_pin), (u_turn, v0)]
-        else:
-            v0 = v_pin
-            v1 = v0 + pitch_mm
-            v2 = v0 + 2.0 * pitch_mm
-            v_end = v2 + coup_leg_mm
+        v_cur = v0
+        for _ in range(n_meanders):
+            v_next = v_cur + pitch_mm
+            v_after = v_cur + 2.0 * pitch_mm
+            pts_uv += [
+                (u_hi, v_cur),
+                (u_hi, v_next),
+                (u_lo, v_next),
+                (u_lo, v_after),
+            ]
+            v_cur = v_after
         pts_uv += [
-            (u_hi, v0),
-            (u_hi, v1),
-            (u_lo, v1),
-            (u_lo, v2),
-            (u_coup, v2),
-            (u_coup, v_end),
+            (u_coup, v_cur),
+            (u_coup, v_cur + coup_leg_mm),
         ]
         return [_diag_uv_to_xy(u, v, sx, sy) for u, v in pts_uv]
 
-    # Solve meander depth h so TOTAL filleted length (from qubit pin to ShortToGround!) == target_total_mm
-    lo, hi = 0.35, 1.35
+    # Solve meander depth h so TOTAL filleted length == target_total_mm (keep u_lo >= 4.87 mm so control highway stays open)
+    lo, hi = 0.24, 0.95
     for _ in range(36):
         mid = 0.5 * (lo + hi)
         if _poly_filleted_length(_uv_verts(mid), fillet_mm) < target_total_mm:
@@ -567,6 +563,8 @@ def _assert_zero_unbridged_cpw_crossings(design):
     for i in range(len(rows)):
         gi = rows[i].geometry
         ni = id_to_name.get(rows[i].component, str(rows[i].component))
+        if not gi.is_simple:
+            bad.append((ni, 'SELF_INTERSECT', round(float(gi.centroid.x), 3), round(float(gi.centroid.y), 3)))
         ends_i = (gi.coords[0], gi.coords[-1])
         for j in range(i + 1, len(rows)):
             nj = id_to_name.get(rows[j].component, str(rows[j].component))
@@ -707,8 +705,9 @@ def _route_control_lines(design, planned_routes, side_exits, pad_pools, h=0.05,
         poly = [pa] + [tuple(map(float, p)) for p in r['anchors']] + [pb]
         grid.add_line(poly, owner=_net_key(r['name']), radius=r_hard, soft_radius=r_soft)
         if r['name'].startswith('ro_') and not r['name'].endswith('_tap') and len(poly) >= 6:
-            # meander only: (u_hi, v0) ... short; never the lead's sideways turn near the qubit
-            hull = MultiPoint(poly[-6:]).convex_hull.buffer(r_hard)
+            # meander only: 10 pts for 2-loop lambda/2, 6 pts for 1-loop lambda/4
+            k_hull = 10 if len(poly) >= 11 else 6
+            hull = MultiPoint(poly[-k_hull:]).convex_hull.buffer(r_hard)
             grid.add_hard(hull, owner=f'hull:{r["name"]}')
 
     # --- monotonic perimeter pad assignment (XY + flux sorted together per side)
@@ -992,50 +991,74 @@ def _build_surface17(variant='sim', overrides=None, flux_as_ground=False):
     for qk, qs in purcell_quads.items():
         sx, sy = qs['sx'], qs['sy']
         v_lo, v_hi = qs['v_span']
+        S = u_purcell * math.sqrt(2.0)
+        x_c = PF_XC_MM
+        y_c = S - x_c
+        # Place PF_cin / PF_cout right outside the two ends of the diagonal coupling bus so:
+        #   1) The cavity between PF_cin and PF_cout is an exact ~8.65 mm lambda/2 Purcell filter (~7.0 GHz),
+        #   2) ZERO self-intersections (zero loops / shorts),
+        #   3) Outer legs from launch pads to EnclosingCaps are clean non-crossing 50-ohm feedlines.
         pin_in = design.components[qs['p_in']].pins['tie']
         pin_out = design.components[qs['p_out']].pins['tie']
-        c_in_xy = tuple(np.asarray(pin_in.middle, float) + 0.45 * np.asarray(pin_in.normal, float))
-        c_out_xy = tuple(np.asarray(pin_out.middle, float) + 0.45 * np.asarray(pin_out.normal, float))
+        in_xy = tuple(np.asarray(pin_in.middle, float))
+        out_xy = tuple(np.asarray(pin_out.middle, float))
+        in_is_horiz = abs(float(pin_in.normal[0])) > 0.5  # E/W launch pad vs N/S launch pad
+        cap_off = 0.28
+        # Match each launch pad to the NEARER end of the diagonal bus (zero crossings between in/out feeds!)
+        p_x_end = (sx * x_c, sy * y_c)  # end closer to E/W edge
+        p_y_end = (sx * y_c, sy * x_c)  # end closer to N/S edge
+        if in_is_horiz:
+            c_in_xy = (sx * (x_c + cap_off), sy * y_c)
+            c_out_xy = (sx * y_c, sy * (x_c + cap_off))
+            pf_pts = [p_x_end, p_y_end]
+        else:
+            c_in_xy = (sx * y_c, sy * (x_c + cap_off))
+            c_out_xy = (sx * (x_c + cap_off), sy * y_c)
+            pf_pts = [p_y_end, p_x_end]
+
         EnclosingCap(design, f'PF_cin_{qk}', options=dict(
             **_pos(*c_in_xy), orientation=qs['cin_ori'], **ENC_OPT, **CPW_RO,
         ))
         EnclosingCap(design, f'PF_cout_{qk}', options=dict(
             **_pos(*c_out_xy), orientation=qs['cout_ori'], **ENC_OPT, **CPW_RO,
         ))
-        RouteStraight(design, f'pf_feed_in_{qk}', Dict(
-            pin_inputs=Dict(start_pin=Dict(component=qs['p_in'], pin='tie'),
-                            end_pin=Dict(component=f'PF_cin_{qk}', pin='a')), **CPW_RO,
+
+        def _feed_anchors(pad_xy, pad_horiz, cap_xy):
+            """Clean 135-deg octilinear 50-ohm feed from perimeter pad to EnclosingCap (stays outside +-13.0 mm)."""
+            ch = 0.45
+            if pad_horiz:
+                # Pad on E/W edge -> move inward to x_rail = sx * 13.0, travel along y to cap_xy[1], enter cap horizontally
+                x_rail = sx * 13.00
+                dy_s = 1.0 if cap_xy[1] > pad_xy[1] else -1.0
+                return [
+                    (x_rail + sx * ch, pad_xy[1]),
+                    (x_rail, pad_xy[1] + dy_s * ch),
+                    (x_rail, cap_xy[1] - dy_s * ch),
+                    (x_rail - sx * ch, cap_xy[1]),
+                ]
+            else:
+                # Pad on N/S edge -> move inward to y_rail = sy * 13.0, travel along x to cap_xy[0], enter cap vertically
+                y_rail = sy * 13.00
+                dx_s = 1.0 if cap_xy[0] > pad_xy[0] else -1.0
+                return [
+                    (pad_xy[0], y_rail + sy * ch),
+                    (pad_xy[0] + dx_s * ch, y_rail),
+                    (cap_xy[0] - dx_s * ch, y_rail),
+                    (cap_xy[0], y_rail - sy * ch),
+                ]
+
+        cin_a_xy = tuple(np.asarray(design.components[f'PF_cin_{qk}'].pins['a'].middle, float))
+        cout_b_xy = tuple(np.asarray(design.components[f'PF_cout_{qk}'].pins['b'].middle, float))
+        planned_routes.append(dict(
+            name=f'pf_feed_in_{qk}', priority=0,
+            start=(qs['p_in'], 'tie'), end=(f'PF_cin_{qk}', 'a'),
+            anchors=_feed_anchors(in_xy, in_is_horiz, cin_a_xy), cpw=CPW_RO, fillet='70um',
         ))
-        RouteStraight(design, f'pf_feed_out_{qk}', Dict(
-            pin_inputs=Dict(start_pin=Dict(component=f'PF_cout_{qk}', pin='b'),
-                            end_pin=Dict(component=qs['p_out'], pin='tie')), **CPW_RO,
+        planned_routes.append(dict(
+            name=f'pf_feed_out_{qk}', priority=0,
+            start=(qs['p_out'], 'tie'), end=(f'PF_cout_{qk}', 'b'),
+            anchors=_feed_anchors(out_xy, not in_is_horiz, cout_b_xy), cpw=CPW_RO, fillet='70um',
         ))
-        S = u_purcell * math.sqrt(2.0)
-        x_c = PF_XC_MM
-        y_c = S - x_c
-        x_outer = x_c + 0.28
-        cin_b = design.components[f'PF_cin_{qk}'].pins['b']
-        cout_a = design.components[f'PF_cout_{qk}'].pins['a']
-        b_xy = tuple(np.asarray(cin_b.middle, float))
-        a_xy = tuple(np.asarray(cout_a.middle, float))
-        if abs(cin_b.normal[0]) > 0.5:
-            pf_pts = [
-                (sx * x_outer, b_xy[1]),
-                (sx * x_outer, sy * y_c),
-                (sx * x_c, sy * y_c),
-                (sx * y_c, sy * x_c),
-                (sx * y_c, sy * x_outer),
-                (a_xy[0], sy * x_outer),
-            ]
-        else:
-            pf_pts = [
-                (b_xy[0], sy * x_outer),
-                (sx * y_c, sy * x_outer),
-                (sx * y_c, sy * x_c),
-                (sx * x_c, sy * y_c),
-                (sx * x_outer, sy * y_c),
-                (sx * x_outer, a_xy[1]),
-            ]
         planned_routes.append(dict(
             name=f'PF_body_{qk}', priority=0,
             start=(f'PF_cin_{qk}', 'b'), end=(f'PF_cout_{qk}', 'a'),
@@ -1070,22 +1093,26 @@ def _build_surface17(variant='sim', overrides=None, flux_as_ground=False):
                      for k in range(n_q)) for qi in range(n_q)]
         tang_deg = math.degrees(math.atan2(sx, -sy))
 
+        INNER_LAMBDA2_QUBITS = {'D5', 'X1', 'X2', 'Z1', 'Z2'}
         for qi, qname in enumerate(qnames):
             qinfo = SURFACE17_QUBITS[qname]
-            L_target = V_PH_MM_GHZ / (4.0 * qinfo['f_ro_GHz'])
+            is_l2 = qname in INNER_LAMBDA2_QUBITS
+            L_target = V_PH_MM_GHZ / ((2.0 if is_l2 else 4.0) * qinfo['f_ro_GHz'])
+            n_m = 2 if is_l2 else 1
+            p_m = 0.18 if is_l2 else 0.35
             if qname == 'D5':
                 d5_pin = design.components['D5'].pins['readout']
                 d5_lead = tuple(np.asarray(d5_pin.middle, float) + 0.22 * np.asarray(d5_pin.normal, float))
                 sp_in = design.components['SPAN_ro_D5'].pins['over_top']
                 sp_in_lead = tuple(np.asarray(sp_in.middle, float) + 0.22 * np.asarray(sp_in.normal, float))
-                # Octilinear tap: continue the 45-deg readout ray, then run along the span axis into SPAN_ro_D5
-                # (a straight non-octilinear tap would cross fl_TC_D5_X1_in obliquely).
                 sp_n = np.asarray(sp_in.normal, float)
-                if abs(sp_n[0]) > 0.5:   # span pin faces +-x -> horizontal final run at y = sp_in_lead.y
+                if abs(sp_n[0]) > 0.5:
                     t_corner = (sp_in_lead[1] - d5_lead[1]) / float(d5_pin.normal[1])
-                else:                    # span pin faces +-y -> vertical final run at x = sp_in_lead.x
+                else:
                     t_corner = (sp_in_lead[0] - d5_lead[0]) / float(d5_pin.normal[0])
                 tap_corner = tuple(np.asarray(d5_lead) + t_corner * np.asarray(d5_pin.normal, float))
+                tap_len = _poly_filleted_length([tuple(np.asarray(d5_pin.middle, float)), d5_lead, tap_corner,
+                                                 sp_in_lead, tuple(np.asarray(sp_in.middle, float))], 0.055) + 0.058
                 planned_routes.append(dict(
                     name='ro_D5_tap', priority=0,
                     start=('D5', 'readout'), end=('SPAN_ro_D5', 'over_top'),
@@ -1093,35 +1120,48 @@ def _build_surface17(variant='sim', overrides=None, flux_as_ground=False):
                 ))
                 sp_out_pin = design.components['SPAN_ro_D5'].pins['over_bot']
                 sp_out_lead = tuple(np.asarray(sp_out_pin.middle, float) + 0.22 * np.asarray(sp_out_pin.normal, float))
-                m_anc, short_xy, L_tot = _build_diag_lambda4_resonator(
-                    sp_out_lead, sx, sy, float(v_slots[qi]), u_purcell, L_target - 0.90,
-                    fillet_mm=0.055, pitch_mm=0.35, coup_leg_mm=0.25, early_turn=early[qi], u_clear=u_clear,
+                m_anc, end_xy, L_tot = _build_diag_lambda4_resonator(
+                    sp_out_lead, sx, sy, float(v_slots[qi]), u_purcell, L_target - tap_len,
+                    fillet_mm=0.055, pitch_mm=p_m, coup_leg_mm=0.25, early_turn=early[qi],
+                    u_clear=u_clear, n_meanders=n_m,
                 )
-                ShortToGround(design, 'ro_short_D5', options=dict(
-                    **_pos(*short_xy), orientation=f'{tang_deg:.1f}', width=CPW_RO['trace_width'],
+                OpenToGround(design, 'ro_open_D5', options=dict(
+                    **_pos(*end_xy), orientation=f'{tang_deg:.1f}',
+                    width=CPW_RO['trace_width'], gap=CPW_RO['trace_gap'],
                 ))
                 planned_routes.append(dict(
                     name='ro_D5', priority=0,
-                    start=('SPAN_ro_D5', 'over_bot'), end=('ro_short_D5', 'short'),
+                    start=('SPAN_ro_D5', 'over_bot'), end=('ro_open_D5', 'open'),
                     anchors=[sp_out_lead] + m_anc, cpw=CPW_RO, fillet=FILLET_S17,
                 ))
-                res_report[qname] = dict(f_GHz=qinfo['f_ro_GHz'], L_target_mm=round(L_target, 3), L_actual_mm=round(L_tot + 0.90, 3))
+                res_report[qname] = dict(mode='lambda/2', f_GHz=qinfo['f_ro_GHz'],
+                                         L_target_mm=round(L_target, 3), L_actual_mm=round(L_tot + tap_len, 3))
                 continue
 
             p_pin = tuple(np.asarray(design.components[qname].pins['readout'].middle, float))
-            m_anc, short_xy, L_tot = _build_diag_lambda4_resonator(
+            m_anc, end_xy, L_tot = _build_diag_lambda4_resonator(
                 p_pin, sx, sy, float(v_slots[qi]), u_purcell, L_target,
-                fillet_mm=0.055, pitch_mm=0.35, coup_leg_mm=0.25, early_turn=early[qi], u_clear=u_clear,
+                fillet_mm=0.055, pitch_mm=p_m, coup_leg_mm=0.25, early_turn=early[qi],
+                u_clear=u_clear, n_meanders=n_m,
             )
-            ShortToGround(design, f'ro_short_{qname}', options=dict(
-                **_pos(*short_xy), orientation=f'{tang_deg:.1f}', width=CPW_RO['trace_width'],
-            ))
+            if is_l2:
+                OpenToGround(design, f'ro_open_{qname}', options=dict(
+                    **_pos(*end_xy), orientation=f'{tang_deg:.1f}',
+                    width=CPW_RO['trace_width'], gap=CPW_RO['trace_gap'],
+                ))
+                end_pin = (f'ro_open_{qname}', 'open')
+            else:
+                ShortToGround(design, f'ro_short_{qname}', options=dict(
+                    **_pos(*end_xy), orientation=f'{tang_deg:.1f}', width=CPW_RO['trace_width'],
+                ))
+                end_pin = (f'ro_short_{qname}', 'short')
             planned_routes.append(dict(
                 name=f'ro_{qname}', priority=0,
-                start=(qname, 'readout'), end=(f'ro_short_{qname}', 'short'),
+                start=(qname, 'readout'), end=end_pin,
                 anchors=m_anc, cpw=CPW_RO, fillet=FILLET_S17,
             ))
-            res_report[qname] = dict(f_GHz=qinfo['f_ro_GHz'], L_target_mm=round(L_target, 3), L_actual_mm=round(L_tot, 3))
+            res_report[qname] = dict(mode='lambda/2' if is_l2 else 'lambda/4', f_GHz=qinfo['f_ro_GHz'],
+                                     L_target_mm=round(L_target, 3), L_actual_mm=round(L_tot, 3))
 
     # 7 & 8. MONOTONIC PERIMETER PAD SORTING (17 XY + 24 TC flux lines sorted TOGETHER per side!)
     #        Sorting XY + Flux monotonically by exit coordinate (x for N/S, y for E/W) eliminates
@@ -1420,6 +1460,29 @@ def _build_surface17(variant='sim', overrides=None, flux_as_ground=False):
     clr = _assert_cpw_clearance(design, d_min_mm=0.18)
     n_gnd_ab = _place_ground_airbridges(design, spacing_mm=0.42)
     gnd_cov = _assert_ground_bridge_coverage(design, max_gap_mm=0.55)
+    # Fast magnetostatic 24x24 flux-crosstalk estimate via shared code/flux/flux_crosstalk_model.py
+    xt_summary = None
+    if not flux_as_ground:
+        from flux_crosstalk_model import FluxSite, MagnetostaticCrosstalkModel, SquidLoop, make_t_flux_line
+        W, H, gp, gab, Rc = 240.0, 210.0, 14.0, 10.0, 26.0
+        w_r, sq_gap, sq_sp, lb = 8.0, 20.0, 60.0, 6.0
+        y_rt = -(0.5 * H - gp) + w_r
+        x_s = -(0.5 * gab + 6.0 + 0.5 * lb + 0.5 * sq_sp)
+        sq = SquidLoop.from_rect(x_s - 0.5 * sq_sp, x_s + 0.5 * sq_sp, y_rt, y_rt + sq_gap)
+        fbl_x = x_s + 0.5 * sq_sp + 15.0
+        half = min(fbl_x - (x_s - 0.5 * sq_sp - 15.0), (0.5 * W - Rc) - fbl_x)
+        fbl = make_t_flux_line(half, half, -(0.5 * H + 11.0), feed_x_um=fbl_x, arm_imbalance=0.005)
+        sites = [
+            FluxSite(nm, (xm, ym), float(ori), (0.0, 180.0) if float(ori) in (0.0, 180.0) else (90.0, 270.0), fbl, sq)
+            for nm, _na, _nb, xm, ym, ori in tc_list
+        ]
+        fmod = MagnetostaticCrosstalkModel(focus_own=1.4808, focus_far=101.7039)
+        _, xt_mat = fmod.crosstalk_matrix(sites)
+        off = xt_mat[~np.eye(len(sites), dtype=bool)]
+        xt_summary = dict(max_pct=round(float(np.max(off)), 4),
+                          p95_pct=round(float(np.percentile(off, 95)), 4),
+                          mean_pct=round(float(np.mean(off)), 4))
+
     design._design13_summary = dict(
         mode='surface17', revision=REVISION, die_mm=(DIE_MM, DIE_MM),
         n_qubits=len(SURFACE17_QUBITS), n_couplers=len(edges),
@@ -1429,6 +1492,7 @@ def _build_surface17(variant='sim', overrides=None, flux_as_ground=False):
         resonator_lengths_mm=res_report, pad_collisions=0,
         oblique_bridges=0, min_cpw_clearance_um=clr['min_um'],
         bridge_spacing_lt_500um=clr['bridge_spacing'], ground_bridge_max_gap_um=gnd_cov,
+        flux_crosstalk_model=xt_summary,
     )
     return design
 
