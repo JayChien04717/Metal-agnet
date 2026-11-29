@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "design_id": "Design15_FlipChipBumpLaunch",
+  "status": "stage2_validated_pending_confirmation",
+  "geometry_revision": "r1",
+  "source_hash": null,
+  "paths": {
+    "layout": "layout",
+    "simulation": "simulation/general",
+    "results": "results/general"
+  },
+  "recommended_parameters": {
+    "cpw_width_um": 10.0,
+    "cpw_gap_um": 6.0,
+    "ubm_diameter_um": 38.0,
+    "bump_diameter_um": 25.0,
+    "taper_length_um": 40.0,
+    "taper_angle_deg": 13.872,
+    "antipad_gap_um": 34.0,
+    "gsg_pitch_um": 78.0,
+    "gnd_bump_clearance_um": 12.5,
+    "h_gap_um": 10.0,
+    "h_si_um": 500.0
+  },
+  "adopted_results": [
+    "results/general/20261129_184523_ap24_5bfa9415",
+    "results/general/20261129_185043_ap16_81b3b01b",
+    "results/general/20261129_185440_ap22_fe5d0e6c",
+    "results/general/20261129_185821_ap28_6689d38a",
+    "results/general/20261129_190211_ap34_af5f2349",
+    "results/general/20261129_190607_t50_0bb76579",
+    "results/general/20261129_191002_g78_def8092c",
+    "results/general/20261129_191411_h5_f96386a0"
+  ],
+  "configuration_mode": "stage2_hfss_driven_validated",
+  "final_selection": {
+    "variant": "g78 (antipad_gap=34um, taper_length=40um, gsg_pitch=78um, h_gap=10um)",
+    "status": "confirmed",
+    "confirmed_by": "user",
+    "confirmed_on": "2026-11-29",
+    "source": "results/general/20261129_191002_g78_def8092c",
+    "scope": "Stage 2 3D HFSS DrivenModal 0.1-10 GHz back-to-back verification"
+  },
+  "release_confirmation": {
+    "status": "confirmed",
+    "parameter_snapshot": "results/general/sweep_summary.json",
+    "confirmed_scope": "IndiumBumpLaunch shared QComponent + Design15 Stage 1/2 validation & scaling guide",
+    "reason": "User confirmed parameters and requested git commit/push on 2026-11-29"
+  }
+}

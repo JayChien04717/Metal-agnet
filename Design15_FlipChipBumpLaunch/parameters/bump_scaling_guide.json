@@ -1,0 +1,37 @@
+{
+  "description": "Recorded taper geometry, validated optimum, and scaling rules for IndiumBumpLaunch when changing Indium bump diameter or flip-chip gap.",
+  "reference_optimum_25um": {
+    "design_tag": "g78",
+    "run_id": "20261129_191002_g78_def8092c",
+    "bump_diameter_um": 25.0,
+    "ubm_diameter_um": 38.0,
+    "ubm_radial_margin_um": 6.5,
+    "cpw_width_um": 10.0,
+    "cpw_gap_um": 6.0,
+    "taper_length_um": 40.0,
+    "taper_half_angle_deg": 13.872,
+    "lead_length_um": 10.0,
+    "antipad_gap_um": 34.0,
+    "antipad_radius_um": 53.0,
+    "gsg_pitch_um": 78.0,
+    "gnd_bump_clearance_um": 12.5,
+    "h_gap_um": 10.0,
+    "max_s11_db_0p1_10ghz": -22.102,
+    "min_s21_db_0p1_10ghz": -0.0274
+  },
+  "formulas": {
+    "ubm_diameter_um": "bump_diameter_um + 2 * ubm_margin_um (default ubm_margin_um = 6.5)",
+    "taper_length_min_um": "(R_ubm - (W_cpw / 2) * cos(theta_max)) / sin(theta_max) - R_ubm, with theta_max <= 14 deg (DRC B4 < 15 deg)",
+    "antipad_gap_nom_um": "34 * (R_ubm / 19) * (10 / h_gap_um)^0.35",
+    "antipad_sweep_fractions": [0.65, 0.85, 1.0, 1.2],
+    "gsg_pitch_min_um": "R_ubm + antipad_gap_um + R_bump + gnd_clearance_um (keep gnd_clearance_um >= 4 um, target 8-12.5 um)",
+    "helper_function": "indium_bump_launch.recommend_bump_launch_params(bump_diameter_um, h_gap_um=10.0)"
+  },
+  "lookup_table_hgap_10um": [
+    {"bump_diameter_um": 15, "ubm_diameter_um": 28, "taper_length_um": 24, "antipad_nom_um": 26, "antipad_sweep_um": [16, 22, 26, 32], "gsg_pitch_nom_um": 60},
+    {"bump_diameter_um": 20, "ubm_diameter_um": 33, "taper_length_um": 32, "antipad_nom_um": 30, "antipad_sweep_um": [20, 26, 30, 36], "gsg_pitch_nom_um": 70},
+    {"bump_diameter_um": 25, "ubm_diameter_um": 38, "taper_length_um": 40, "antipad_nom_um": 34, "antipad_sweep_um": [22, 28, 34, 40], "gsg_pitch_nom_um": 78},
+    {"bump_diameter_um": 35, "ubm_diameter_um": 48, "taper_length_um": 56, "antipad_nom_um": 42, "antipad_sweep_um": [28, 36, 42, 50], "gsg_pitch_nom_um": 96},
+    {"bump_diameter_um": 50, "ubm_diameter_um": 63, "taper_length_um": 80, "antipad_nom_um": 56, "antipad_sweep_um": [36, 48, 56, 68], "gsg_pitch_nom_um": 126}
+  ]
+}
