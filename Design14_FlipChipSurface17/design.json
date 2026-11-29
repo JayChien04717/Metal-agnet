@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "design_name": "Design14_FlipChipSurface17",
+  "created": "2026-11-29",
+  "revision": "2026-11-29_r2",
+  "status": "stage1_draft_awaiting_user_review",
+  "architecture": {
+    "topology": "Scalable Flip-Chip (Indium micro-bumps) + C-tier Airbridge rotated surface code generator (d=3 Surface-17, d=5 Surface-49, d=7 Surface-97 stress test)",
+    "qtier": "Clean top quantum chip (ZERO airbridges, ZERO routing): Design13-optimized shared QecQubit (280 um circular island, 46 um pocket, SE Manhattan JJ, make_readout_pad=False) + QecCoupler (C-arcs, 10/6 um necks, fully filleted C2 dual-rail notched hub, centered 150 um T-flux line) + galvanic GSG Indium micro-bumps (L31 signal + L30 flanking ground) + 0.44 mm L30 ground-stitching bump grid",
+    "ctier": "Bottom interposer: vertical capacitive readout pads (Ø110 um, zero signal bumps) + exact-length lambda/4 4-leg DRC-B7 meanders (0.000 um error for 100% of qubits) + horizontal shared-bus Purcell filters (zero airbridges) + FastOctiGrid control routing (>=180 um CPW clearance, 90-deg-only 35 um-arch L20/L21 crossovers, L22/L23 ground stitching <=550 um)",
+    "presets_mm": {
+      "d3": {"pitch": 2.2, "qtier": [12.0, 12.0], "ctier": [24.0, 24.0]},
+      "d5": {"pitch": 2.6, "qtier": [26.0, 26.0], "ctier": [44.0, 44.0]},
+      "d7": {"pitch": 3.4, "qtier": [46.0, 46.0], "ctier": [74.0, 74.0]}
+    }
+  },
+  "stage1_drc": {
+    "revision": "2026-11-29_r2",
+    "d3": {
+      "qubits": 17,
+      "couplers": 24,
+      "control_lines_routed": "41/41",
+      "readout_resonators": 17,
+      "max_ro_length_error_um": 0.0,
+      "qtier_airbridges": 0,
+      "l20_crossovers": 81,
+      "oblique_crossovers": 0,
+      "acute_bends": 0,
+      "l22_ground_bridges": 1201,
+      "max_unstitched_um": 444.4,
+      "signal_indium_bumps_l31": 41,
+      "ground_indium_bumps_l30": 506
+    },
+    "d5": {
+      "qubits": 49,
+      "couplers": 80,
+      "control_lines_routed": "129/129",
+      "readout_resonators": 49,
+      "max_ro_length_error_um": 0.0,
+      "qtier_airbridges": 0,
+      "l20_crossovers": 735,
+      "oblique_crossovers": 0,
+      "acute_bends": 0,
+      "l22_ground_bridges": 6908,
+      "max_unstitched_um": 458.0,
+      "signal_indium_bumps_l31": 129,
+      "ground_indium_bumps_l30": 1940
+    },
+    "d7_stress_test": {
+      "qubits": 97,
+      "couplers": 168,
+      "control_lines_routed": "260/265",
+      "max_ro_length_error_um": 0.0,
+      "note": "Single-layer C-tier hits 98.1% at d=7 (265 ctl + 97 RO); d>=7 at compact pitch motivates multi-layer/TSV C-tier."
+    }
+  },
+  "adopted_results": [],
+  "validation_pending": [
+    "Stage 1 r2 user layout review",
+    "Stage 2 Q3D flip-chip unit cell: qubit Ec shift with facing C-tier ground (h_gap = 5-10 um) and vertical readout coupling C_qr -> g_qr / 2chi",
+    "Stage 2 HFSS GSG Indium micro-bump vertical transition S11/S21 (0-10 GHz) and flux-line M / crosstalk verification",
+    "Stage 2 HFSS eigenmode check of parallel-plate / chip-cavity modes with 0.44 mm L30 ground bump grid"
+  ],
+  "gds": {
+    "d3_qtier_sim": "Design14_FlipChipSurface17/gds/Design14_2026-11-29_r2_d3_qtier_sim.gds",
+    "d3_ctier_sim": "Design14_FlipChipSurface17/gds/Design14_2026-11-29_r2_d3_ctier_sim.gds",
+    "d5_qtier_sim": "Design14_FlipChipSurface17/gds/Design14_2026-11-29_r2_d5_qtier_sim.gds",
+    "d5_ctier_sim": "Design14_FlipChipSurface17/gds/Design14_2026-11-29_r2_d5_ctier_sim.gds",
+    "fab": null,
+    "figures": [
+      "fig/d3_flipchip_overview.png",
+      "fig/d3_unit_cell_zoom.png",
+      "fig/d5_flipchip_overview.png"
+    ]
+  }
+}
