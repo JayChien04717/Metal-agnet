@@ -61,18 +61,22 @@ class QecCoupler(QComponent):
         neck_gap='6um',
         # Exact C2-symmetric dual-rail hub (180-deg rotated copies -> C_Ag == C_Bg, zero sharp 90-deg corners)
         rect_width='240um',
-        rect_height='200um',
+        rect_height='188um',
         rect_corner='26um',       # pocket corner radius
-        rect_pocket_gap='14um',   # island edge -> pocket edge
+        rect_pocket_gap='14um',   # island edge -> pocket edge (horizontal +/-x, and vertical +/-y if gap_y is None)
+        rect_pocket_gap_y='8um',  # independent vertical (+/-y) pocket gap to bring T-flux line closer
         rect_ab_gap='10um',       # widened A-B differential gap (lower TLS SPR)
         rect_island_corner='14um',
         rect_rail_width='8um',    # rail width (both active -y rail and dummy +y rail)
         rect_c2_dual_rail='True', # True: exact C2 dual-rail; False: legacy single-rail
+        rect_c2_notch_h='42um',   # C2-symmetric corner cutout height (top-left of A / bottom-right of B)
         squid_gap='20um',         # island bottom edge -> rail (loop height & dummy rail gap)
         squid_spacing='60um',     # JJ spacing (loop width)
         jj_metal='True',
         Lj='6.5nH',
         flux_line_options=Dict(make_fbl='True', mirror='False', **T_FLUX_OPTIONS),
+        fbl_t_length='150um',     # centered shorter T-bar total length (x in [-75, +75] um); None = auto
+        fbl_t_x='0um',            # centered T-stem local x offset for symmetric return paths; None = auto
         flux_as_ground='False',
         **DEFAULT_MANHATTAN_LEAD_OPTIONS,
         layer='1',
@@ -91,9 +95,13 @@ class QecCoupler(QComponent):
         ang = float(p.orientation)
         nw, ng = float(p.neck_width), float(p.neck_gap)
         W, H = float(p.rect_width), float(p.rect_height)
-        gp, gab = float(p.rect_pocket_gap), float(p.rect_ab_gap)
+        gp = float(p.rect_pocket_gap)
+        gp_y_raw = str(p.rect_pocket_gap_y).strip().lower()
+        gp_y = gp if gp_y_raw in ('', 'none') else float(p.rect_pocket_gap_y)
+        gab = float(p.rect_ab_gap)
         Ri = float(p.rect_island_corner)
         w_r = float(p.rect_rail_width)
+        notch_h = float(p.rect_c2_notch_h)
         sq_gap, sq_sp = float(p.squid_gap), float(p.squid_spacing)
         lb = float(p.lead_base_width)
         require_strip(self.name, 'SQUID rail width', w_r, min_metal_width(unit))
@@ -101,7 +109,7 @@ class QecCoupler(QComponent):
             raise ValueError(f'{self.name}: orientation must be a multiple of 90 deg (Manhattan JJ fingers along x/y)')
 
         # ---------------- 1. rounded-rectangle hub with C2 dual-rail SQUID (local frame) ----------------
-        x_in, y_in = 0.5 * W - gp, 0.5 * H - gp
+        x_in, y_in = 0.5 * W - gp, 0.5 * H - gp_y
         hub_pocket = _rrect(-0.5 * W, -0.5 * H, 0.5 * W, 0.5 * H, float(p.rect_corner))
         y_rail_top = -y_in + w_r
         y_a = y_rail_top + sq_gap
@@ -112,8 +120,15 @@ class QecCoupler(QComponent):
         if str(p.rect_c2_dual_rail).lower() == 'true':
             y_body = abs(y_a)
             trunk_w = 24.0 * unit
-            b_main = _rrect(0.5 * gab, -y_body, x_in, +y_body, Ri)
-            b_trunk = box(0.5 * gab, -y_in, 0.5 * gab + trunk_w, -y_body + Ri)
+            if notch_h > 0.0:
+                y_notch = -y_body + notch_h
+                if y_notch > -(0.5 * nw + 6.0 * unit):
+                    raise ValueError(f'{self.name}: rect_c2_notch_h too large (clips the neck)')
+                b_main = _rrect(0.5 * gab, y_notch, x_in, +y_body, Ri)
+                b_trunk = box(0.5 * gab, -y_in, 0.5 * gab + trunk_w, +y_body - Ri)
+            else:
+                b_main = _rrect(0.5 * gab, -y_body, x_in, +y_body, Ri)
+                b_trunk = box(0.5 * gab, -y_in, 0.5 * gab + trunk_w, -y_body + Ri)
             b_rail = box(x_left, -y_in, 0.5 * gab + trunk_w, y_rail_top)
             b_raw = unary_union([b_main, b_trunk, b_rail])
             f_b = 6.0 * unit
@@ -166,11 +181,17 @@ class QecCoupler(QComponent):
         fbl_opt = p.flux_line_options
         fbl_metal = fbl_gap = fbl_port = None
         if str(fbl_opt.make_fbl).lower() == 'true' and str(p.flux_as_ground).lower() != 'true':
-            fbl_x = x_s + 0.5 * sq_sp + 15.0 * unit
-            half = min(fbl_x - (x_s - 0.5 * sq_sp - 15.0 * unit), 0.5 * W - float(p.rect_corner) - fbl_x)
+            tx_raw = str(p.fbl_t_x).strip().lower()
+            tl_raw = str(p.fbl_t_length).strip().lower()
+            fbl_x = (x_s + 0.5 * sq_sp + 15.0 * unit) if tx_raw in ('', 'none') else float(p.fbl_t_x)
+            if tl_raw in ('', 'none'):
+                half = min(fbl_x - (x_s - 0.5 * sq_sp - 15.0 * unit), 0.5 * W - float(p.rect_corner) - fbl_x)
+                fbl_len = 2.0 * half
+            else:
+                fbl_len = float(p.fbl_t_length)
             fo = Dict({k: fbl_opt[k] for k in fbl_opt})
             fo['fbl_type'], fo['mirror'] = 'T', 'False'
-            fo['fbl_x'], fo['fbl_length'] = fbl_x, 2.0 * half
+            fo['fbl_x'], fo['fbl_length'] = fbl_x, fbl_len
             d_pre = 0.5 * H
             line_g, gap_g, port_g, _ = fluxline.geometry(d_pre, fo, etch_edge=d_pre, unit=unit, owner=self.name)
 

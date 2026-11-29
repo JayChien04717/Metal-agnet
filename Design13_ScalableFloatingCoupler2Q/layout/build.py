@@ -94,8 +94,8 @@ QUBIT_OPT = dict(
 )
 
 COUPLER_OPT = dict(
-    # TLS-reduced & balanced rail-SQUID hub: 10 um A-B gap, 240x210 um hub, filleted rail + symmetric
-    # bottom relief under island B (balances C_Ag ~ C_Bg and L_left ~ L_right for straight T flux line).
+    # Fully filleted C2-symmetric dual-rail hub + C2 corner notch (42 um) + tighter +/-y pocket (8 um)
+    # + centered 150 um T-flux line: Q3D Ec ~202.6 MHz, C_Ag/C_Bg asym 0.12-0.17%, HFSS M_self ~0.86 pH, xt ~-0.17%.
     qubit_distance=f'{0.5 * PITCH_MM * 1000.0:.1f}um',
     qubit_pad_radius='140um',
     c_sep='26um',
@@ -105,15 +105,19 @@ COUPLER_OPT = dict(
     neck_width='10um',
     neck_gap='6um',
     rect_width='240um',
-    rect_height='200um',
+    rect_height='188um',
     rect_corner='26um',
     rect_pocket_gap='14um',
+    rect_pocket_gap_y='8um',
     rect_ab_gap='10um',
     rect_island_corner='14um',
     rect_c2_dual_rail='True',
+    rect_c2_notch_h='42um',
     squid_gap='20um',
     squid_spacing='60um',
-    flux_line_options=Dict(make_fbl='True', mirror='False', **T_FLUX_OPTIONS),   # T placed automatically on the loop
+    flux_line_options=Dict(make_fbl='True', mirror='False', **T_FLUX_OPTIONS),
+    fbl_t_length='150um',
+    fbl_t_x='0um',
     Lj='6.5nH',
 )
 
