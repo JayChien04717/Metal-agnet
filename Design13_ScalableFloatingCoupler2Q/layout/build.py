@@ -688,50 +688,35 @@ def _pin_xy_dir(design, comp, pin):
 
 def _route_control_lines(design, planned_routes, side_exits, pad_pools, h=0.05,
                          d_min=0.18, d_pref=0.25):
-    """Assign perimeter pads monotonically, then route every control line with the clearance-aware
-    octilinear A* router (code/general/octilinear_router.py). Appends the routed nets to planned_routes."""
-    from octilinear_router import OctiGrid, RouteFailed, dir_index, polyline_ok
+    """Assign perimeter pads monotonically, then route every control line with `OctiPathfinder`."""
+    from octi_pathfinder import OctiPathfinder
 
     r_hard = d_min + 0.01          # interior runs sit on cell centres; exact check is _assert_cpw_clearance
     r_soft = d_pref + 0.01
-    grid = OctiGrid(-DIE_HALF, DIE_HALF, -DIE_HALF, DIE_HALF, h=h)
-
-    # --- hard obstacles: every placed (non-planned) component, buffered by trench + gap clearance
-    id_to_name = {c.id: n for n, c in design.components.items()}
-    geoms = {}
-    for tbl in ('poly', 'path', 'junction'):
-        if tbl not in design.qgeometry.tables:
-            continue
-        for row in design.qgeometry.tables[tbl].itertuples():
-            if int(row.layer) != 1:
-                continue
-            nm = id_to_name.get(row.component, '')
-            g = row.geometry
-            if tbl == 'path':
-                g = g.buffer(max(float(row.width), 0.0) / 2.0 + 0.006)
-            geoms.setdefault(nm, []).append(g)
-    for nm, gl in geoms.items():
-        grid.add_hard(unary_union(gl).buffer(0.065), owner=f'comp:{nm}')
 
     # --- die margin just inside the launch-pad tie pins
     tie_abs = min(max(abs(v) for v in _pin_xy_dir(design, 'LP_' + pid, 'tie')[0])
                   for pool in pad_pools.values() for pid in pool)
-    grid.add_hard_rect_outside(-tie_abs + 0.02, tie_abs - 0.02, -tie_abs + 0.02, tie_abs - 0.02, owner='die_margin')
+    edge_box = (-tie_abs + 0.02, tie_abs - 0.02, -tie_abs + 0.02, tie_abs - 0.02)
 
     # --- fixed planned routes: readout / Purcell (oriented buffers + hard meander hulls) and short control stubs
+    extra_lines = []
+    extra_hards = []
     for r in planned_routes:
         pa, _ = _pin_xy_dir(design, *r['start'])
         pb, _ = _pin_xy_dir(design, *r['end'])
         poly = [pa] + [tuple(map(float, p)) for p in r['anchors']] + [pb]
-        grid.add_line(poly, owner=_net_key(r['name']), radius=r_hard, soft_radius=r_soft)
+        extra_lines.append((poly, _net_key(r['name'])))
         if r['name'].startswith('ro_') and not r['name'].endswith('_tap') and len(poly) >= 6:
-            # meander only: 10 pts for 2-loop lambda/2, 6 pts for 1-loop lambda/4
             k_hull = 10 if len(poly) >= 11 else 6
-            hull = MultiPoint(poly[-k_hull:]).convex_hull.buffer(r_hard)
-            grid.add_hard(hull, owner=f'hull:{r["name"]}')
+            extra_hards.append(MultiPoint(poly[-k_hull:]).convex_hull.buffer(r_hard))
 
     # --- monotonic perimeter pad assignment (XY + flux sorted together per side)
-    nets = []
+    net_specs = []
+    prefixes = {}
+    net_keys = {}
+    pad_by_name = {}
+    start_by_name = {}
     for side, items in side_exits.items():
         items.sort(key=lambda it: it['sort_key'])
         pool = pad_pools[side]
@@ -739,106 +724,49 @@ def _route_control_lines(design, planned_routes, side_exits, pad_pools, h=0.05,
         idxs = ([int(round(k * (len(pool) - 1) / max(1, n_it - 1))) for k in range(n_it)]
                 if n_it > 1 else [len(pool) // 2])
         for it, pi in zip(items, idxs):
-            pin_xy, pin_n = _pin_xy_dir(design, *it['start'])
-            prefix = [pin_xy] + [tuple(map(float, p)) for p in it['pre']]
-            if len(prefix) >= 2:
-                v = (prefix[-1][0] - prefix[-2][0], prefix[-1][1] - prefix[-2][1])
-            else:
-                v = pin_n
-            d_s = dir_index(v)
-            if d_s is None:
-                raise AssertionError(f"{it['name']}: start direction {v} is not octilinear")
             pad = 'LP_' + pool[pi]
-            tie_xy, tie_n = _pin_xy_dir(design, pad, 'tie')
-            d_e = (dir_index(tie_n) + 4) % 8
-            nets.append(dict(name=it['name'], key=_net_key(it['name']), start=it['start'], pad=pad,
-                             prefix=prefix, d_s=d_s, tie=tie_xy, tie_n=tie_n, d_e=d_e))
+            nm = it['name']
+            net_specs.append((nm, it['start'], (pad, 'tie')))
+            prefixes[nm] = [tuple(map(float, p)) for p in it['pre']]
+            net_keys[nm] = _net_key(nm)
+            pad_by_name[nm] = pad
+            start_by_name[nm] = it['start']
 
-    # --- reserve every pending net's fixed prefix + pad approach so earlier nets cannot block them
-    from octilinear_router import DX, DY
-    for n in nets:
-        p_last = n['prefix'][-1]
-        nrm = math.hypot(DX[n['d_s']], DY[n['d_s']])
-        # axis-aligned pin exits get a long protected escape corridor; diagonal XY stubs a short one so
-        # they can still turn away from neighbouring parallel exits
-        # (a diagonal XY stub reserves a 0.40 mm escape toward its pad side when that is <= 45 deg away)
-        d_res = n['d_s']
-        if n['d_s'] % 2 == 1 and min((n['d_s'] - n['d_e']) % 8, (n['d_e'] - n['d_s']) % 8) == 1:
-            d_res = n['d_e']
-        L_res = 0.40 if d_res % 2 == 0 else 0.15
-        nrm = math.hypot(DX[d_res], DY[d_res])
-        stub = (p_last[0] + L_res * DX[d_res] / nrm, p_last[1] + L_res * DY[d_res] / nrm)
-        grid.add_line(n['prefix'] + [stub], owner=n['key'], radius=r_hard, soft_radius=r_soft)
-        tie = n['tie']
-        appr = (tie[0] + 0.30 * n['tie_n'][0], tie[1] + 0.30 * n['tie_n'][1])
-        grid.add_line([tie, appr], owner=n['key'], radius=r_hard, soft_radius=r_soft)
+    router = OctiPathfinder(
+        design,
+        fillet=FILLET_S17,
+        trace_width=CPW_CTL['trace_width'],
+        trace_gap=CPW_CTL['trace_gap'],
+        clearance_um=r_hard * 1e3,
+        soft_clearance_um=r_soft * 1e3,
+        grid_h_um=h * 1e3,
+        allow_90deg_crossings=True,
+        cross_penalty=1.2,
+        turn45_penalty=0.18,
+    )
+    _, rep = router.route_many(
+        net_specs,
+        instantiate=False,
+        max_ripups=60,
+        prefixes=prefixes,
+        net_keys=net_keys,
+        extra_static_lines=extra_lines,
+        extra_static_hards=extra_hards,
+        reserve_stubs=True,
+        edge_box_mm=edge_box,
+        component_clearance_um=65.0,
+        component_paths_as_hard=True,
+        sort_innermost_first=True,
+    )
+    _route_control_lines.debug = rep
+    if rep['failed']:
+        raise AssertionError(f"OctiPathfinder failed for {len(rep['failed'])} control nets: {rep['failed']}")
 
-    # --- route innermost nets first; rip up the nets that block a failed net's pin escapes, route the
-    #     failed net first, then re-route the ripped ones (bounded number of rounds)
-    nets.sort(key=lambda n: math.hypot(*n['prefix'][-1]))
-    by_name = {n['name']: n for n in nets}
-    routed, failed = {}, []
-
-    def _try(n):
-        poly = grid.route(n['key'], n['prefix'][-1], n['d_s'], n['tie'], n['d_e'],
-                          ignore_owners=(('route', n['key']),), start_is_anchor=len(n['prefix']) >= 2)
-        if not polyline_ok(poly, min_seg=0.02):
-            print(f'WARNING {n["name"]}: degenerate polyline after re-intersection: '
-                  f'{[(round(x, 3), round(y, 3)) for x, y in poly]}')
-        grid.add_line(poly, owner=('route', n['key']), radius=r_hard, soft_radius=r_soft)
-        routed[n['name']] = n['prefix'][1:] + poly[1:-1]
-
-    def _blockers(n, radius=0.9):
-        """Routed nets whose clearance buffers occupy the escape zones around n's start and end."""
-        cells = set()
-        for (px, py) in (n['prefix'][-1], n['tie']):
-            ix0, iy0 = grid.cell(px, py)
-            rr = int(math.ceil(radius / grid.h))
-            for iy in range(max(0, iy0 - rr), min(grid.ny, iy0 + rr + 1)):
-                for ix in range(max(0, ix0 - rr), min(grid.nx, ix0 + rr + 1)):
-                    if math.hypot(ix - ix0, iy - iy0) * grid.h <= radius:
-                        cells.add(iy * grid.nx + ix)
-        cells = np.fromiter(cells, np.int64)
-        out = []
-        for owner, flat, _bits in grid.items:
-            if isinstance(owner, tuple) and owner[0] == 'route' and owner[1] != n['key'] and owner not in out:
-                if np.isin(flat, cells, assume_unique=False).any():
-                    out.append(owner)
-        return [o[1] for o in out]
-
-    queue = list(nets)
-    rounds = {n['name']: 0 for n in nets}
-    while queue:
-        n = queue.pop(0)
-        try:
-            _try(n)
-            continue
-        except RouteFailed as exc:
-            err = str(exc)
-        rounds[n['name']] += 1
-        if rounds[n['name']] > 4:
-            failed.append(err)
-            continue
-        rip = [b for b in _blockers(n) if b != n['key']]
-        if not rip:
-            failed.append(err)
-            continue
-        ripped = []
-        for key in rip:
-            grid.remove_owner(('route', key))
-            for nm in [m['name'] for m in nets if m['key'] == key and m['name'] in routed]:
-                routed.pop(nm)
-                ripped.append(by_name[nm])
-        print(f'rip-up for {n["name"]}: {[m["name"] for m in ripped]}')
-        queue = [n] + ripped + [q for q in queue if q not in ripped]
-    _route_control_lines.debug = dict(grid=grid, nets=nets, routed=routed, failed=failed)
-    if failed:
-        raise AssertionError(f'A* router failed for {len(failed)} control nets: {failed}')
-
-    for n in nets:
+    for nm, _, _ in net_specs:
+        full_poly = rep['polylines'][nm]
         planned_routes.append(dict(
-            name=n['name'], priority=1, start=n['start'], end=(n['pad'], 'tie'),
-            anchors=routed[n['name']], cpw=CPW_CTL, fillet=FILLET_S17,
+            name=nm, priority=1, start=start_by_name[nm], end=(pad_by_name[nm], 'tie'),
+            anchors=full_poly[1:-1], cpw=CPW_CTL, fillet=FILLET_S17,
         ))
 
 

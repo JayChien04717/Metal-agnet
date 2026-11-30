@@ -80,7 +80,7 @@ Each Design builds its chip under `Design<N>/layout/` following [layout_structur
 * Derive dependent geometry (e.g., coupler dimensions from qubit pad dimensions) instead of duplicating constants.
 
 ### 2.2 Routing and CPW spacing
-* Use `RouteAnchors` with explicit anchors for control lines (Pathfinder fails easily on crowded chips), `RouteStraight` between neighbouring tees, and deterministic serpentines for long resonators.
+* Use `OctiPathfinder` (`code/layout/octi_pathfinder.py`) or `RouteAnchors` with explicit anchors for control lines (`RoutePathfinder` fails easily on crowded chips, cannot handle 90° airbridge crossings, and creates short Manhattan stair-steps), `RouteStraight` between neighbouring tees, and deterministic serpentines for long resonators.
 * `RouteMixed` / `RouteMeander` `total_length` is not exact and fillets shorten the path: iterate on the **filleted** centre-line length (`path_length`) until it equals the target.
 * Use one fillet radius everywhere and assert every inner straight segment is ≥ 2 × fillet.
 * **Resonator meander trace-to-trace spacing (DRC B7):** keep adjacent parallel resonator meander sections (including the coupling leg to the first meander turn) at least **300 µm trench-to-trench** (ground strip width between parallel CPW cuts ≥ 300 µm, i.e. centre-to-centre pitch ≥ `300 µm + W + 2S` = 322 µm for a 10/6 µm CPW).

@@ -73,7 +73,7 @@ Design rules for planar reflowed-resist airbridges (signal crossovers and ground
 
 ## 4a. Control-Line Routing Algorithm (clearance-aware octilinear maze routing)
 
-Hand-tuned fanout leads, per-line offsets and after-the-fact `90°` jogs do not converge on dense chips (fixing one crossing creates the next). Route every multi-crossing control line with a **clearance-aware octilinear grid router** (shared tool: `code/general/octilinear_router.py`; checker: `code/general/cpw_clearance.py`):
+Hand-tuned fanout leads, per-line offsets and after-the-fact `90°` jogs do not converge on dense chips (fixing one crossing creates the next). Route every multi-crossing control line with a **clearance-aware octilinear grid router** (shared tool: `code/layout/octi_pathfinder.py` / `code/general/octilinear_router_fast.py`; checker: `code/layout/cpw_clearance.py`):
 
 1. **Fixed geometry first:** place components, Purcell filters, readout resonators and fixed short stubs. Rasterize components (pockets + pads + caps) and resonator meander / coupling-leg hulls as **hard obstacles**.
 2. **Oriented clearance buffers:** every already-routed CPW contributes a `≥ 180 µm` (+ grid margin) buffer that remembers the line orientation. A new route may enter such a buffer **only straight and perpendicular** to the occupying line (`→` a legitimate `90°` bridged crossing); turning inside a buffer, running parallel, or crossing near a corner (two orientations) is impossible by construction.
