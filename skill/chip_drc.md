@@ -136,7 +136,7 @@ Follow the three-stage gate rule in [skill.md §2.0](skill.md#20-three-stage-gat
 ## E. Common DRC failures seen in this workflow
 
 * A fillet shortens a route, so the resonator ends up too short → iterate on the filleted length.
-* Two short segments closer than `2R` → rounding fails or creates a kink.
+* Two short segments closer than `2R` → rounding fails, overshoots into a sharp 90° step, or triggers `check_lengths` warnings. Keep every bending segment `≥ 2R` (e.g. `≥ 140 µm` for `R = 70 µm`) and never clamp a CPW fillet radius below the CPW trench half-width (`W/2 + S`, e.g. `11 µm` for `10/6 µm` CPW), otherwise the inner ground-plane cutout collapses to a sharp 90° corner even when the center trace looks rounded. Always keep `gds.options.short_segments_to_not_fillet = False` for both `sim` and `fab` exports (enforced in `code/layout/gds_tools.py`).
 * Zero-area slivers from `draw.subtract` → Ansys error; drop with `_clean`.
 * Grounded flux line drawn as a separate net → Q3D net overlap.
 * GDS in mm labelled as µm → chip looks 1000× small in KLayout.

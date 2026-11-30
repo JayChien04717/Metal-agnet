@@ -67,7 +67,7 @@ from wafer_pcbport import wafer_pcb_ports
 REVISION = 'r9'
 CPW_RO = dict(trace_width='10um', trace_gap='6um')
 CPW_CTL = dict(trace_width='10um', trace_gap='6um')
-FILLET_S17 = '55um'
+FILLET_S17 = '70um'
 FILLET_UC = '99um'
 PITCH_MM = 2.00
 # r8: 20 x 20 mm die. Everything that depends on the die size is derived from these.
@@ -329,9 +329,9 @@ def _build_diag_lambda4_resonator(
     u_pin, v_pin = _xy_to_diag_uv(p_pin[0], p_pin[1], sx, sy)
     u_coup = u_purcell - 0.032
 
-    def _uv_verts(h: float):
-        u_lo = u_coup - h
+    def _uv_verts(h: float, use_meanders: bool = True):
         u_hi = u_coup - 0.22
+        u_lo = (u_coup - h) if use_meanders else (u_hi - max(0.16, 2.0 * fillet_mm + 0.02))
         u_turn = max(u_pin + 0.25, u_clear) if early_turn else max(u_pin + 0.25, u_lo)
         if abs(v_slot - v_pin) > 0.14 and v_pin > v_slot:
             u_turn = min(u_turn, u_lo - 0.22)
@@ -340,14 +340,23 @@ def _build_diag_lambda4_resonator(
         if abs(v_slot - v_pin) > 0.14:
             pts_uv += [(u_turn, v_pin), (u_turn, v0)]
         v_cur = v0
-        for _ in range(n_meanders):
-            v_next = v_cur + pitch_mm
-            v_after = v_cur + 2.0 * pitch_mm
+        if use_meanders:
+            for _ in range(n_meanders):
+                v_next = v_cur + pitch_mm
+                v_after = v_cur + 2.0 * pitch_mm
+                pts_uv += [
+                    (u_hi, v_cur),
+                    (u_hi, v_next),
+                    (u_lo, v_next),
+                    (u_lo, v_after),
+                ]
+                v_cur = v_after
+        else:
+            # Clean 160+ um step to (u_hi, v_cur) -> (u_hi, v_after): zero 20 um jogs, full 70 um fillets!
+            v_after = v_cur + 2.0 * pitch_mm * n_meanders
             pts_uv += [
                 (u_hi, v_cur),
-                (u_hi, v_next),
-                (u_lo, v_next),
-                (u_lo, v_after),
+                (u_hi, v_after),
             ]
             v_cur = v_after
         pts_uv += [
@@ -356,8 +365,14 @@ def _build_diag_lambda4_resonator(
         ]
         return [_diag_uv_to_xy(u, v, sx, sy) for u, v in pts_uv]
 
-    # Solve meander depth h so TOTAL filleted length == target_total_mm (keep u_lo >= 4.87 mm so control highway stays open)
-    lo, hi = 0.24, 0.95
+    # Enforce minimum meander leg (u_hi - u_lo >= 2 * fillet_mm + 20 um) so EVERY bend gets a full smooth fillet!
+    min_leg = 2.0 * fillet_mm + 0.02
+    lo = 0.22 + min_leg
+    hi = 0.95
+    # If even the shortest DRC-safe meander exceeds target_total_mm, omit the redundant stubby meander jog!
+    if _poly_filleted_length(_uv_verts(lo, use_meanders=True), fillet_mm) > target_total_mm and n_meanders == 1:
+        verts = _uv_verts(lo, use_meanders=False)
+        return verts[1:-1], verts[-1], _poly_filleted_length(verts, fillet_mm)
     for _ in range(36):
         mid = 0.5 * (lo + hi)
         if _poly_filleted_length(_uv_verts(mid), fillet_mm) < target_total_mm:
@@ -413,16 +428,17 @@ def _draw_overpass_with_bridges(design, base_name, start_pin, end_pin, anchors, 
         return (seg_idx, math.hypot(xc - vx, yc - vy))
 
     def _safe_fillet(p_a, p_b, anc_list):
-        """Clamp fillet on short sub-routes while ALWAYS preserving smooth circular arc bends (never 0 um sharp corners!)."""
+        """Use full requested fillet (>= 70 um) whenever geometry allows; never clamp below 16 um (ground-trench half-width = 11 um)."""
         f_req = float(design.parse_value(fillet))
         pts_all = [p_a] + [tuple(p) for p in anc_list] + [p_b]
         if len(pts_all) < 3:
             return fillet
+        # Only clamp based on actual bending segments (ignore trivial colinear stubs)
         min_seg = min(math.hypot(pts_all[k + 1][0] - pts_all[k][0], pts_all[k + 1][1] - pts_all[k][1])
                       for k in range(len(pts_all) - 1))
-        if min_seg < 3.0 * f_req:
-            max_r_um = 0.28 * min_seg * 1000.0
-            return f'{max(4.0, min(f_req * 1000.0, max_r_um)):.1f}um'
+        if min_seg < 2.1 * f_req:
+            max_r_um = 0.45 * min_seg * 1000.0
+            return f'{max(16.0, min(f_req * 1000.0, max_r_um)):.1f}um'
         return fillet
 
     if not bridges_on_me:
@@ -1126,7 +1142,7 @@ def _build_surface17(variant='sim', overrides=None, flux_as_ground=False):
                 sp_out_lead = tuple(np.asarray(sp_out_pin.middle, float) + 0.22 * np.asarray(sp_out_pin.normal, float))
                 m_anc, end_xy, L_tot = _build_diag_lambda4_resonator(
                     sp_out_lead, sx, sy, float(v_slots[qi]), u_purcell, L_target - tap_len,
-                    fillet_mm=0.055, pitch_mm=p_m, coup_leg_mm=0.25, early_turn=early[qi],
+                    fillet_mm=float(design.parse_value(FILLET_S17)), pitch_mm=p_m, coup_leg_mm=0.25, early_turn=early[qi],
                     u_clear=u_clear, n_meanders=n_m,
                 )
                 OpenToGround(design, 'ro_open_D5', options=dict(
@@ -1145,7 +1161,7 @@ def _build_surface17(variant='sim', overrides=None, flux_as_ground=False):
             p_pin = tuple(np.asarray(design.components[qname].pins['readout'].middle, float))
             m_anc, end_xy, L_tot = _build_diag_lambda4_resonator(
                 p_pin, sx, sy, float(v_slots[qi]), u_purcell, L_target,
-                fillet_mm=0.055, pitch_mm=p_m, coup_leg_mm=0.25, early_turn=early[qi],
+                fillet_mm=float(design.parse_value(FILLET_S17)), pitch_mm=p_m, coup_leg_mm=0.25, early_turn=early[qi],
                 u_clear=u_clear, n_meanders=n_m,
             )
             if is_l2:

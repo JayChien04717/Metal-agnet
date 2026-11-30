@@ -154,6 +154,8 @@ def export_gds(design, filename, fab=False, *, cheese=True, datatype0_layers=())
     if fab:
         apply_fab_gds_options(gds, cheese=cheese)
     else:
+        gds.options.short_segments_to_not_fillet = False
+        gds.options.tolerance = 1e-6
         gds.options['no_cheese']['view_in_file'] = {'main': {1: False}}
         gds.options['cheese']['view_in_file'] = {'main': {1: False}}
     gds.export_to_gds(filename)
