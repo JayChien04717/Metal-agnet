@@ -185,7 +185,7 @@ def _build_route(design, name, spec, default_fillet, route_override=None):
     raise ValueError(f'Unsupported route class {rclass!r} for route {name!r}')
 
 
-def build_design(variant='sim', overrides=None, flux_design='REF', placement_path=None, routes_path=None,
+def build_design(variant='sim', overrides=None, flux_design='C', placement_path=None, routes_path=None,
                  ebeam_junctions=None, ebeam_layers=None, check_keepout_um=100.0):
     """Build the chip design from ``placement.json`` and ``routes.json``.
 
@@ -196,7 +196,7 @@ def build_design(variant='sim', overrides=None, flux_design='REF', placement_pat
         ``'process'`` uses ``FluxoniumArrayFluxVariant`` and ``flux_as_ground='True'`` for Q3D/HFSS.
         There is no fab variant (draft only).
     flux_design : {'REF', 'A', 'B', 'C'}
-        FX1 / FX2 flux line (``flux_designs.json``).
+        FX1 / FX2 flux line (``flux_designs.json``). 'C' is the user's choice (chat 2026-12-01).
     overrides : dict | None
         Optional nested overrides: ``{'components': {name: {...}}, 'routes': {name: {...}}}``.
     placement_path, routes_path : str | Path | None

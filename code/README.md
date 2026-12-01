@@ -10,7 +10,7 @@ Shared, design-agnostic utilities organized by function. `code/general/project_p
 | `fab/` | 4-inch wafer assembly, tone inversion, cheese & alignment markers: `assemble_wafer.py`, `assemble_wafer_mask2_grid.py`, `invert_wafer_tone.py`, `wafer_cheese_grid.py`, `wafer_cheese_keepout.py`, `wafer_region_overlay.py`, `marker_ground_opening.py`, `tiau_marker_overlay.py`, `tsri_marker_overlay.py`, `check_marker_references.py` |
 | `ebeam/` | E-beam junction placement, checks & plots (in development): `ebeam_junction_placement.py`, `check_ebeam_junctions.py`, `plot_ebeam_junction_parameters.py` |
 | `qubit/` | Qubit physics & Q3D analysis: `cap_matrix.py`, `jj_resistance_model.py`, `preview_fluxonium_delft.py` |
-| `resonator/` | Purcell / readout resonator models & sim: `cpw_pair_cap2d.py`, `purcell_readout_model.py`, `purcell_resonator_pair_sim.py` |
+| `resonator/` | Purcell / readout resonator models & sim: `cpw_pair_cap2d.py`, `purcell_readout_model.py`, `purcell_resonator_pair_sim.py`; kinetic-inductance TWPA line model: `ki_twpa_model.py` |
 | `flux/` | General magnetostatic flux-crosstalk predictor & SQUID orientation optimizer: `flux_crosstalk_model.py` |
 
 Scripts tied to Design-specific constants remain inside each `Design<N>/`. Shared `QComponent`s stay in root `pattern design/`.

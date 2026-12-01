@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "status": "draft",
+  "geometry_revision": "2026-12-01_r1_draft",
+  "chip": {
+    "size_x": 10,
+    "size_y": 10,
+    "unit": "mm"
+  },
+  "source_of_truth": "layout/placement.json and layout/routes.json",
+  "components": {},
+  "simulation_fab_differences": [
+    "No fab variant exists (Stage 1)"
+  ]
+}

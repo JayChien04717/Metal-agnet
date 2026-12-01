@@ -13,7 +13,7 @@ Task routing is in [AGENTS.md](../AGENTS.md); parameter rules are in [parameter_
    - `'poly'`: metal (`subtract=False`) and ground cutouts (`subtract=True`, larger than the pad by at least `connection_gap`).
    - `'path'`: CPW lines with a `width`.
    - `'junction'`: a `LineString` with a `width` whose two ends touch metal. Never put junctions in `'path'`.
-5. **Clean booleans:** remove slivers and self-intersections (`_clean`) before `add_qgeometry`, or Ansys fails with *Cannot create rectangle with zero length/width*.
+5. **Clean booleans & corner rounding at creation time:** remove slivers (`_clean`) before `add_qgeometry`, and call `corner_rounding.round_corners(self)` (`corner_radius='5um'` default, [qcomponents.md](qcomponents.md) rule 6) as the last step of `make()`. Do **not** defer corner rounding to post-export GDS editing (`round_mask`), so simulation and fab share the exact same rounded geometry.
 6. **Pins:** use a trace-width `LineString` perpendicular to the line and an **outward** unit normal. Rotate and translate the line, but only rotate the normal. If mirrored, swap the point order. Pass `input_as_norm=True`, `width` and `gap`.
 7. **Junctions and simulation models:**
    - Draw all junction lines of a Dolan device in the same direction; Manhattan rules are in [ebeam_junction.md §6](ebeam_junction.md).

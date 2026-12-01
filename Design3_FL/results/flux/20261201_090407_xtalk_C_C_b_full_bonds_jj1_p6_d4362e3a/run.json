@@ -1,0 +1,458 @@
+{
+  "run_id": "20261201_090407_xtalk_C_C_b_full_bonds_jj1_p6_d4362e3a",
+  "design": "Design3_FL",
+  "category": "flux",
+  "started_at": "2026-12-01T09:04:07.480772+08:00",
+  "status": "completed",
+  "validation_status": "unknown",
+  "geometry_revision": null,
+  "entrypoint": "Design3_FL/simulation/flux/hfss_flux_crosstalk.py",
+  "command": [
+    "Design3_FL/simulation/flux/hfss_flux_crosstalk.py",
+    "--design",
+    "C",
+    "--label",
+    "C_b",
+    "--options",
+    "{\"FX1\":{},\"FX2\":{}}",
+    "--scope",
+    "full",
+    "--passes",
+    "6",
+    "--npts",
+    "2",
+    "--stop-mhz",
+    "20",
+    "--role",
+    "comparison",
+    "--bonds"
+  ],
+  "working_directory": "D:\\Jay PhD\\Code\\Christian Andersen lab metal\\andersen-lab-qiskit-metal-7ffcf333120ae557fdd8582a17358975285c58c2\\SQL HFSS",
+  "parameters": {
+    "revision": "2026-11-30_fl_r1",
+    "flux_design": "C",
+    "option_overrides": {
+      "FX1": {},
+      "FX2": {}
+    },
+    "label": "C_b",
+    "role": "comparison",
+    "scope": "full",
+    "components": [
+      "LPP1",
+      "LPP2",
+      "LPP3",
+      "LPP4",
+      "LPP5",
+      "LPP6",
+      "LPP7",
+      "LPP8",
+      "FX1",
+      "FX2",
+      "TC",
+      "tee_FX1",
+      "tee_FX2",
+      "feed_in",
+      "feed_FX1_FX2",
+      "feed_out",
+      "res_FX1",
+      "res_FX2",
+      "fl_FX1",
+      "fl_FX2",
+      "fl_TC",
+      "cl_FX1",
+      "cl_FX2",
+      "cl_TC"
+    ],
+    "port_list": [
+      [
+        "LPP1",
+        "bond",
+        50
+      ],
+      [
+        "LPP3",
+        "bond",
+        50
+      ],
+      [
+        "LPP6",
+        "bond",
+        50
+      ]
+    ],
+    "jj_to_port": [
+      [
+        "FX1",
+        "rect_jj",
+        50,
+        false
+      ],
+      [
+        "TC",
+        "rect_jj1",
+        50,
+        false
+      ],
+      [
+        "FX2",
+        "rect_jj",
+        50,
+        false
+      ]
+    ],
+    "open_terminations": [],
+    "array_inductance_nH": {
+      "FX1": 200,
+      "FX2": 220
+    },
+    "array_note": "FX2 220 nH only labels its port (design value 200 nH); no loop current with open JJ ports",
+    "substrate": {
+      "material": "silicon_eps11p45",
+      "eps_r": 11.45
+    },
+    "setup": {
+      "freq_ghz": 0.1,
+      "max_delta_s": 0.0002,
+      "max_passes": 6,
+      "min_passes": 6,
+      "min_converged": 1,
+      "pct_refinement": 20.0,
+      "basis_order": 1
+    },
+    "mesh_seed": {
+      "devices": {
+        "length_um": 6.0,
+        "objects": [
+          "flux_line_FX1",
+          "flux_line_FX2",
+          "array_end_FX1",
+          "array_end_FX2",
+          "flux_bias_line_TC",
+          "squid_ground_TC",
+          "tmon_TC"
+        ]
+      },
+      "lines": {
+        "length_um": 20.0,
+        "objects": "trace_* and return_trace_* of fl_*, LPP*"
+      }
+    },
+    "chip": "whole 10 x 10 mm chip (box_plus_buffer=False)",
+    "sweep": {
+      "type": "Discrete",
+      "start_ghz": 0.01,
+      "stop_ghz": 0.02,
+      "count": 2
+    },
+    "wire_bonds": {
+      "used": true,
+      "path_rows": 9,
+      "threshold": "350um"
+    },
+    "airbridges": "none (user, chat 2026-11-30)"
+  },
+  "upstream": [],
+  "git_commit": "691f092f64bf08af2f4230693a6bd21560fa4782",
+  "git_dirty": true,
+  "inputs": [
+    {
+      "source": "D:\\Jay PhD\\Code\\Christian Andersen lab metal\\andersen-lab-qiskit-metal-7ffcf333120ae557fdd8582a17358975285c58c2\\SQL HFSS\\Design3_FL\\design.json",
+      "snapshot": "inputs/0/design.json",
+      "sha256": "b2f530b8e27e596283e8e6a5f012deb5ed8aad6b9cde7ea163a741ce43b352f7"
+    },
+    {
+      "source": "D:\\Jay PhD\\Code\\Christian Andersen lab metal\\andersen-lab-qiskit-metal-7ffcf333120ae557fdd8582a17358975285c58c2\\SQL HFSS\\Design3_FL\\layout\\build.py",
+      "snapshot": "inputs/1/build.py",
+      "sha256": "06690958ac23103b72d3999d0a70aca3390a5871b0cfdb5531a00bc58d592109"
+    },
+    {
+      "source": "D:\\Jay PhD\\Code\\Christian Andersen lab metal\\andersen-lab-qiskit-metal-7ffcf333120ae557fdd8582a17358975285c58c2\\SQL HFSS\\Design3_FL\\layout\\placement.json",
+      "snapshot": "inputs/2/placement.json",
+      "sha256": "f524c8f5595491bb985c8754733ba8b2319de9d900fb3a387605fd6751167f10"
+    },
+    {
+      "source": "D:\\Jay PhD\\Code\\Christian Andersen lab metal\\andersen-lab-qiskit-metal-7ffcf333120ae557fdd8582a17358975285c58c2\\SQL HFSS\\Design3_FL\\layout\\routes.json",
+      "snapshot": "inputs/3/routes.json",
+      "sha256": "802f7535d12cc6cf1441572a464a2aecb807a9282dc7c98270faf5ebc2d55926"
+    },
+    {
+      "source": "D:\\Jay PhD\\Code\\Christian Andersen lab metal\\andersen-lab-qiskit-metal-7ffcf333120ae557fdd8582a17358975285c58c2\\SQL HFSS\\Design3_FL\\layout\\flux_designs.json",
+      "snapshot": "inputs/4/flux_designs.json",
+      "sha256": "2bee249b8529b2565a2cc5a1b8d1f333316e2fa89ec93e7b0dcff6b69b2d885a"
+    }
+  ],
+  "code": [
+    {
+      "path": "Design3_FL/layout/build.py",
+      "snapshot": "code/build.py",
+      "sha256": "06690958ac23103b72d3999d0a70aca3390a5871b0cfdb5531a00bc58d592109"
+    },
+    {
+      "path": "Design3_FL/layout/components/fluxonium_flux_variants.py",
+      "snapshot": "code/fluxonium_flux_variants.py",
+      "sha256": "8baabe4487898cdabc663e0fbcaea5ee0861195bafdf07fe0b42508b85d23962"
+    },
+    {
+      "path": "Design3_FL/layout/components/paired_flux_line.py",
+      "snapshot": "code/paired_flux_line.py",
+      "sha256": "f45b743829e2b88126136de71dd8a647269a9c2786c3d63c9014e05e0a10a8b9"
+    },
+    {
+      "path": "Design3_FL/simulation/flux/hfss_flux_crosstalk.py",
+      "snapshot": "code/hfss_flux_crosstalk.py",
+      "sha256": "630cf8792ac3fe969fc99057e582d9f4a9ae3fc6375362773e4a2962386dbae9"
+    },
+    {
+      "path": "code/aedt/aedt_session.py",
+      "snapshot": "code/aedt_session.py",
+      "sha256": "14ac0cc27265ef51f42752a49d3f65b0c52f595a67e579abf0c76187e327ec53"
+    },
+    {
+      "path": "code/aedt/hfss_dirs.py",
+      "snapshot": "code/hfss_dirs.py",
+      "sha256": "c75a8a056d5dc169fdbd392a2cfd3b29eda853185ef21d7985774e252598b916"
+    },
+    {
+      "path": "code/aedt/save_aedt.py",
+      "snapshot": "code/save_aedt.py",
+      "sha256": "b25ab4384be5d469dfa7660b4a14da5be771d3f520265e2735f9c1c8e54091de"
+    },
+    {
+      "path": "code/ebeam/ebeam_junction_placement.py",
+      "snapshot": "code/ebeam_junction_placement.py",
+      "sha256": "18b17ad0fde5a6d3561e6439ba9edd8c05b13d546b01a585cb308c06edd41c01"
+    },
+    {
+      "path": "code/general/project_paths.py",
+      "snapshot": "code/project_paths.py",
+      "sha256": "c006469c49fcb410ae1ab46cd0c82373323013a10d626af5c8ddfddc67c051a6"
+    },
+    {
+      "path": "code/general/run_record.py",
+      "snapshot": "code/run_record.py",
+      "sha256": "d204b43f7ce2a52e1b222e7e73de119686024cebd8d533371b019d2784a49286"
+    },
+    {
+      "path": "code/layout/check_keepouts.py",
+      "snapshot": "code/check_keepouts.py",
+      "sha256": "6508803713cd701f8eb7395ad23d5b928289cbab32bca1b932948499e8a15f3b"
+    },
+    {
+      "path": "code/layout/route_length_solver.py",
+      "snapshot": "code/route_length_solver.py",
+      "sha256": "ffb11bb694a3a0a8d51063c1bbaf1207a34aaf54fdac9941087aa8a073583811"
+    },
+    {
+      "path": "code/qubit/jj_resistance_model.py",
+      "snapshot": "code/jj_resistance_model.py",
+      "sha256": "fbced25d59413008f1ceecead02c6e5bf7f543f956bebd4e95f3aedf5a95b301"
+    },
+    {
+      "path": "pattern design/bondpad.py",
+      "snapshot": "code/bondpad.py",
+      "sha256": "313aa8dd184e6a895003ca56b66e653ccf7bfc0e85529b5ee55e6248a03b7a92"
+    },
+    {
+      "path": "pattern design/corner_rounding.py",
+      "snapshot": "code/corner_rounding.py",
+      "sha256": "07008a7ea1edb253b43a2c3ef1910251dc6f858aac0cbf47596c7c51e1473748"
+    },
+    {
+      "path": "pattern design/ebeam_junction/fluxonium_junction_dolan.py",
+      "snapshot": "code/fluxonium_junction_dolan.py",
+      "sha256": "89dcf7c8e8a2e145a1a0df747c2fdcdf3b8ddcd6d5ef69db352896b907f80d66"
+    },
+    {
+      "path": "pattern design/ebeam_junction/transmon_junction_dolan.py",
+      "snapshot": "code/transmon_junction_dolan.py",
+      "sha256": "3d6122ebd0abfb9a468e12be55f215a7423be8e04ca917801b99577caeb1f66c"
+    },
+    {
+      "path": "pattern design/ebeam_junction/transmon_junction_manhattan.py",
+      "snapshot": "code/transmon_junction_manhattan.py",
+      "sha256": "0c1916b6f585414b4832fc4d09bdb9e2d3eb06e660631e28a269c740594d6678"
+    },
+    {
+      "path": "pattern design/fluxonium/fluxonium_nthu_dolan.py",
+      "snapshot": "code/fluxonium_nthu_dolan.py",
+      "sha256": "3dcc615e66279f5b1e3e15e561a6357bbb5d653c76fbaedfe8a59b5de917838a"
+    },
+    {
+      "path": "pattern design/junction_test_coupon.py",
+      "snapshot": "code/junction_test_coupon.py",
+      "sha256": "1119f5668af013d5533aff3fccca991b4b86b8a98a4f976716f3331ff0fda2c3"
+    },
+    {
+      "path": "pattern design/marker/nthu_tiau_marker.py",
+      "snapshot": "code/nthu_tiau_marker.py",
+      "sha256": "d80027e4c42a0de50bdc0ce10d57b8470a9a3f9159aaa6eca6be08ce536dac9f"
+    },
+    {
+      "path": "pattern design/marker/tsri_a12_mark.py",
+      "snapshot": "code/tsri_a12_mark.py",
+      "sha256": "cfb4f99599ff58051adfc6b5ac61c09e959e00a39ceb17805f03bbaa4871d116"
+    },
+    {
+      "path": "pattern design/marker/xmark.py",
+      "snapshot": "code/xmark.py",
+      "sha256": "122e08a3eb83f66232f5cff10a6adcc2f6792a9fc7d64b0534258404fd8233ee"
+    },
+    {
+      "path": "pattern design/metal_width.py",
+      "snapshot": "code/metal_width.py",
+      "sha256": "bf7f60139165d663d00671723fd773729d37e744468ba683858b58d852005f56"
+    },
+    {
+      "path": "pattern design/transmon/bracket_tmon_dolan.py",
+      "snapshot": "code/bracket_tmon_dolan.py",
+      "sha256": "bd1f96e3f953a815499b3af5a9bf4af7d51d55b7139b6c73162b66125ee35528"
+    },
+    {
+      "path": "pattern design/transmon/fluxline.py",
+      "snapshot": "code/fluxline.py",
+      "sha256": "9acb665024c93b1b9e2a101aced465207b3d8c33014396e4b0775355b2a15435"
+    },
+    {
+      "path": "pattern design/transmon/manhattan_leads.py",
+      "snapshot": "code/manhattan_leads.py",
+      "sha256": "bcb2e53e1d360c54f3055164ee1c5b006815cea46d3a2ab5e12ee2d231089e63"
+    },
+    {
+      "path": "pattern design/transmon/tmon_coupler_dolan_nthu.py",
+      "snapshot": "code/tmon_coupler_dolan_nthu.py",
+      "sha256": "a8fc4b7efe8ac4324ff4fc2c6fdb1c5ac16383b3b8a02e33381e2ca1be4da0d1"
+    },
+    {
+      "path": "pattern design/transmon/tmon_coupler_dolan_nthu_fab.py",
+      "snapshot": "code/tmon_coupler_dolan_nthu_fab.py",
+      "sha256": "2434857f94cdcaf60d7b38a47004825fcfe99e2998dca2fdf29a3354118a5755"
+    }
+  ],
+  "environment": {
+    "python": "3.12.13 | packaged by conda-forge | (main, Mar  5 2026, 16:36:12) [MSC v.1944 64 bit (AMD64)]",
+    "executable": "C:\\Users\\QEL\\miniforge-pypy3\\envs\\qmetal\\python.exe",
+    "packages": {
+      "addict": "2.4.0",
+      "annotated-types": "0.7.0",
+      "ansys-api-edb": "0.3.0",
+      "ansys-edb-core": "0.3.1",
+      "ansys-tools-common": "0.5.0",
+      "asttokens": "3.0.1",
+      "attrs": "26.1.0",
+      "certifi": "2026.5.20",
+      "charset-normalizer": "3.4.7",
+      "click": "8.4.1",
+      "colorama": "0.4.6",
+      "comm": "0.2.3",
+      "contourpy": "1.3.3",
+      "cycler": "0.12.1",
+      "debugpy": "1.8.20",
+      "decorator": "5.3.1",
+      "defusedxml": "0.7.1",
+      "descartes": "1.1.0",
+      "dill": "0.4.1",
+      "executing": "2.2.1",
+      "flexcache": "0.3",
+      "flexparser": "0.4",
+      "fonttools": "4.63.0",
+      "gdspy": "1.6.13",
+      "gdstk": "1.0.0",
+      "geopandas": "1.1.3",
+      "gmsh": "4.15.2",
+      "grpcio": "1.76.0",
+      "idna": "3.17",
+      "ipykernel": "7.2.0",
+      "ipython": "9.14.0",
+      "ipython_pygments_lexers": "1.1.1",
+      "ipywidgets": "8.1.8",
+      "jedi": "0.20.0",
+      "jsonschema": "4.26.0",
+      "jsonschema-specifications": "2025.9.1",
+      "jupyterlab_widgets": "3.0.16",
+      "jupyter_client": "8.8.0",
+      "jupyter_core": "5.9.1",
+      "kiwisolver": "1.5.0",
+      "matplotlib": "3.10.9",
+      "matplotlib-inline": "0.2.2",
+      "mpmath": "1.3.0",
+      "multiprocess": "0.70.19",
+      "nest-asyncio": "1.6.0",
+      "numpy": "1.26.4",
+      "packaging": "26.0",
+      "pandas": "2.2.3",
+      "parso": "0.8.7",
+      "pathos": "0.3.5",
+      "pillow": "12.2.0",
+      "Pint": "0.25.3",
+      "pip": "26.1.2",
+      "platformdirs": "4.4.0",
+      "pox": "0.3.7",
+      "ppft": "1.7.8",
+      "prompt_toolkit": "3.0.52",
+      "protobuf": "6.33.6",
+      "psutil": "7.2.2",
+      "pure_eval": "0.2.3",
+      "pyaedt": "0.23.0",
+      "pydantic": "2.12.5",
+      "pydantic_core": "2.41.5",
+      "pyedb": "0.76.0",
+      "pyEPR-quantum": "0.9.6",
+      "Pygments": "2.20.0",
+      "pyogrio": "0.12.1",
+      "pyparsing": "3.3.2",
+      "pyproj": "3.7.2",
+      "PySide6": "6.11.1",
+      "PySide6_Addons": "6.11.1",
+      "PySide6_Essentials": "6.11.1",
+      "python-dateutil": "2.9.0.post0",
+      "pytz": "2026.2",
+      "pywin32": "311",
+      "PyYAML": "6.0.3",
+      "pyzmq": "27.1.0",
+      "QDarkStyle": "3.2.3",
+      "QtPy": "2.4.3",
+      "quantum-metal": "0.7.4",
+      "qutip": "5.3.0",
+      "referencing": "0.37.0",
+      "requests": "2.34.2",
+      "rpds-py": "2026.5.1",
+      "scipy": "1.17.1",
+      "scooby": "0.11.2",
+      "scqubits": "4.3.1",
+      "seaborn": "0.13.2",
+      "setuptools": "82.0.1",
+      "shapely": "2.1.2",
+      "shiboken6": "6.11.1",
+      "six": "1.17.0",
+      "stack-data": "0.6.3",
+      "sympy": "1.14.0",
+      "toml": "0.10.2",
+      "tomli_w": "1.2.0",
+      "tornado": "6.5.6",
+      "tqdm": "4.67.3",
+      "traitlets": "5.15.0",
+      "typing_extensions": "4.15.0",
+      "typing-inspection": "0.4.2",
+      "tzdata": "2026.2",
+      "urllib3": "2.7.0",
+      "wcwidth": "0.7.0",
+      "wheel": "0.46.3",
+      "widgetsnbextension": "4.0.15",
+      "xarray": "2026.4.0",
+      "xmltodict": "1.0.4",
+      "autocommand": "2.2.2",
+      "backports.tarfile": "1.2.0",
+      "importlib_metadata": "8.7.1",
+      "jaraco.text": "4.0.0",
+      "jaraco.context": "6.1.0",
+      "jaraco.functools": "4.4.0",
+      "more-itertools": "10.8.0",
+      "tomli": "2.4.0",
+      "zipp": "3.23.0"
+    },
+    "solver_version": null
+  },
+  "source_scope": "Entrypoint and imported project Python modules (AST + runtime sys.modules); flat snapshots under code/ with original paths in run.json",
+  "finished_at": "2026-12-01T09:27:22.552550+08:00"
+}

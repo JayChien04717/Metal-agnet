@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "status": "draft",
+  "q3d": {
+    "enabled": false,
+    "settings": {}
+  },
+  "hfss_eigenmode": {
+    "enabled": false,
+    "settings": {}
+  },
+  "hfss_driven": {
+    "enabled": false,
+    "settings": {}
+  },
+  "quantum": {
+    "enabled": false,
+    "engine": null,
+    "settings": {}
+  },
+  "acceptance_criteria": {},
+  "note": "No EM solver has been run for this Design (Stage 1)."
+}

@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "design_id": "Design3_FL",
-  "status": "flux-line study; simulations in progress; nothing adopted",
-  "geometry_revision": "2026-11-30_fl_r1",
+  "status": "design C chosen by the user for Design3_FL; its flux results are not adopted",
+  "geometry_revision": "2026-12-01_fl_r2",
   "copied_from": {
     "design": "Design3_FTF_NTHU",
     "revision": "2026-11-30_r17",
@@ -32,14 +32,59 @@
     "layout": "layout",
     "flux_designs": "layout/flux_designs.json",
     "flux_simulation": "simulation/flux/hfss_flux_crosstalk.py",
-    "results": "results"
+    "results": "results",
+    "simple_model": "simulation/flux/simple_crosstalk_model.py",
+    "current_path_figure": "simulation/flux/plot_current_paths.py"
   },
   "gds": null,
   "adopted_results": [],
   "final_selection": {
-    "status": "pending"
+    "status": "design_selected",
+    "version": "C",
+    "geometry_revision": "2026-12-01_fl_r2",
+    "source": "user, chat 2026-12-01 (\"直接採用c\")",
+    "scope": "FX1 / FX2 flux-line shape in Design3_FL: the original C, not E1, E2 or E3. It does not adopt the flux results, change Design3_FTF_NTHU, or approve GDS, fabrication or Git operations."
   },
   "release_confirmation": {
     "status": "pending"
+  },
+  "geometry_note": "fl_r2 makes C the default flux line. The default layout is identical to fl_r1 with flux_design C (sim: all 95 QGeometry shapes; process: compared as well), so the fl_r1 runs of C apply. The TSRI marks were off in this comparison.",
+  "flux_simulation": {
+    "status": "recorded, not validated, not adopted",
+    "runs_not_adopted": "20261201_090407_xtalk_C_C_b_full_bonds_jj1_p6_d4362e3a",
+    "model": "HFSS DrivenModal, full layout, with bonds, TC jj1, 6 passes, 10 and 20 MHz, eps_r 11.45, no airbridges",
+    "M_pH": {
+      "FX1<-FX1": 0.5614,
+      "FX1<-TC": 0.0073,
+      "FX1<-FX2": -0.0045,
+      "TC<-FX1": 0.0803,
+      "TC<-TC": 0.7008,
+      "TC<-FX2": 0.076,
+      "FX2<-FX1": -0.0045,
+      "FX2<-TC": -0.0085,
+      "FX2<-FX2": 0.5723
+    },
+    "flux_ratio_pct": {
+      "FX1<-TC": 1.04,
+      "FX1<-FX2": -0.78,
+      "TC<-FX1": 14.31,
+      "TC<-FX2": 13.27,
+      "FX2<-FX1": -0.8,
+      "FX2<-TC": -1.21
+    },
+    "I_phi0_mA": {
+      "FX1": 3.68,
+      "TC": 2.95,
+      "FX2": 3.61
+    },
+    "mesh_note": "6 passes at 20 % refinement instead of 12 to 15 at 30 %: pass 1 already had about 170k elements, and the PC has 33 GB. Two 3 um runs without bonds ran out of memory.",
+    "limits": [
+      "Only one TC port (jj1) and one mesh (6 passes) for this C geometry. Final Delta S 0.0008, target 0.0002 not reached. The mesh, pass and jj2 checks used E2 in the flux-line-only model, not this geometry.",
+      "C with the full layout was run only with bonds, at modelled positions (350 um threshold). There is no bond plan.",
+      "TC -> FX and FX1 <-> FX2 are about 0.004 to 0.009 pH. Their mesh error was not checked for this geometry.",
+      "FX -> TC is 14.3 / 13.3 %. E3 (9.2 / 8.6 %), E1 and E2 were lower with the same model, but the user chose C.",
+      "The flux line is 14 um from the lower qubit pad. Its capacitance, its effect on T1, its impedance and the resonators were not simulated.",
+      "B with the full layout was cancelled when the user chose C. B was compared only with the flux-line-only model."
+    ]
   }
 }
