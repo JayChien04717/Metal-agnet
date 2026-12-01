@@ -4,6 +4,62 @@
 
 ![Design3_FTF_NTHU whole chip](fig/chip.png)
 
+**r17 resonator route fix (2026-11-30, current layout; no GDS yet, final selection pending).** In `res_FX1` and `res_FX2`, the leg to the qubit moves 10 µm closer to the qubit. Its spacing to the last meander turn is now **303 µm** trench-to-trench (293 µm in r14 – r16), so B7 passes.
+
+- **Checks (built layout, no GDS check):** B2, B6, B7 and the keep-outs pass (minimum 179 µm). Both resonator lengths are within 0.01 µm of their targets. FX1, TC and FX2 are identical to r16.
+- **Not exported:** `python -X utf8 -B Design3_FTF_NTHU/layout/export_draft.py` would write the r17 simulation GDS. This waits until the user accepts the flux results. The GDS and [figures](fig/README.md) are still r16.
+- **Needs revalidation:** readout frequencies, readout coupling and full-chip crosstalk. The r16 flux results below describe the same FX1, TC and FX2 geometry. Record: `b7_route_candidate` in [design.json](design.json).
+
+**Substrate εr = 11.45 (2026-11-30, user decision; r17 geometry unchanged, no EM rerun).** The chip material is now `silicon_eps11p45`; it was the Ansys `silicon` (11.9). This applies to the r17 layout, the older `placement.json` and `ftf_layout.py` layouts, and the simulations that use them.
+
+- **Earlier results keep their own εr:** all r14 and r16 flux runs used 11.9. Only a small effect on M is expected because it is mainly magnetic, but no run at 11.45 has checked this.
+- **Needs revalidation at 11.45:** capacitance, E_C, couplings, κ, readout and qubit frequencies, ZZ and CZ.
+- **Resonator lengths have not changed** (9.337 / 9.047 mm). As a rough estimate, the same lengths give frequencies about 1.8 % higher at 11.45 than at 11.9. New lengths would be a new revision and need approval.
+- **Direct runs:** `hfss_mutual_fx.py`, `q3d_ftf.py`, `hfss_eigen_res.py` and `q3d_kappa.py` now open `D3F.aedt` first, which creates the material. Leave `SI_EPS` unset. Record: `substrate` in [design.json](design.json).
+
+**Historical layout: r16 rounded-corner candidate (2026-11-30, Stage 2, flux runs done but TC M not converged; r17 changes only the resonator routes).** r15 with the new default of the shared QComponents: every base-metal corner of FX1, FX2, TC and the launch pads is rounded with **R = 5 µm** (smaller on short edges), except at the junctions ([`corner_rounding.py`](../pattern%20design/corner_rounding.py), [rules](../skill/qcomponents.md)).
+
+- **Design ID:** `FTF01` (was `FTF00`; delivered masks keep `FTF00`). `export_tsri.py` etches it into the fab mask; the simulation GDS has no ID.
+- **B7 fails (r14 – r16, fixed in r17):** in `res_FX1` and `res_FX2` the last meander turn and the leg to the qubit are 293 µm trench-to-trench (minimum 300 µm). The earlier check compared only the meander spacing option (358 µm) and passed. The flux fixture has no routes and is not affected.
+- **Crossing pockets:** `build.py` rounds FX1, FX2 and TC as one shape (`round_together`).
+- **Still square:** the junction sites, and 8 corners where a route's CPW slot enters a pocket. The fab mask step (`round_mask`) rounds remaining right angles.
+- **Checks:** a whole-chip XOR with r15 shows only corner pieces (at most 5.6 µm²), none within 3 µm of a junction. There are still 22 conductors. On all layer-1 metal, the 4 µm width result around the qubits is the same as r15. `check_metal_width.py` reads only `1/0` and reports 6 false cusps on this simulation GDS, because the electrodes they join are on `1/10`. B2, B6 and the keep-outs pass (minimum 179 µm); **B7 fails** (see r16).
+- **Source:** the r16 layout files are in the `inputs/` of its local flux runs, for example `results/flux/20261130_213121_mutual_r16_T_jj1_p12_9af853fb/inputs/`. `gds/Design3_2026-11-30_r16_sim.gds` is kept locally. There is no r16 fab GDS. `corner_radius='0um'` on these components gives the r15 square drawing.
+- **Flux results (local fixture, mean of both TC ports; TC M not converged, not adopted):**
+
+  | Case | TC M (pH) | Current for one Φ₀ (mA) | FX1 / FX2 → TC M (pH) | Relative to the TC line, equal current |
+  |---|---:|---:|---:|---:|
+  | r14, 12 passes | 0.486 | 4.26 | 0.223 / 0.218 | 45.9 % / 44.9 % |
+  | r16, 12 passes | 0.734 | 2.82 | 0.393 / 0.387 | 53.6 % / 52.7 % |
+  | r16, 15 passes | 0.749 | 2.76 | 0.392 / 0.387 | 52.4 % / 51.6 % |
+
+  - **Mesh:** from 12 to 15 passes, TC M changes by −0.67 % (jj1), **+5.05 % (jj2)** and +2.14 % (mean), so it fails the 1 % rule. FX1 / FX2 → TC changes by at most 0.70 % and passes.
+  - **Ground margin 0.2 → 1 mm (jj1, 12 passes):** TC M +0.75 %, FX1 / FX2 → TC about +4 %, FX1↔FX2 about +25 %.
+  - **Reading:** at 12 passes, TC M is 1.51 times the r14 value, but FX1 / FX2 → TC is 1.76 / 1.77 times. Less current is needed, but relative crosstalk is worse. The effects of the larger loop and the rounding are not separated. TC → FX is not resolved.
+- **Needs revalidation:** TC M convergence, Q3D, frequencies, full-chip crosstalk and CZ. Record: `rounded_corner_candidate` in [design.json](design.json).
+
+**Historical layout: r15 larger SQUID loop draft (2026-11-30, Stage 1, no EM rerun; r16 keeps this loop).** The TC loop opening grows from 20 × 24 µm to **36 × 30 µm** (2.25 times the area). It grows sideways and towards the stem, so its lower edge, the pocket, the 7.5 µm ground strip and the r14 `T` flux line do not move.
+
+- **Parameters** ([`placement_tsri.json`](layout/placement_tsri.json)): `squid_width` 40 → 56 µm (10 µm legs kept), `squid_loop_width` 20 → 36 µm, `squid_loop_height` 24 → 30 µm, `squid_shift_toward_stem` 2 → 5 µm. Junction spacing 30 → 46 µm; the junctions move 3 µm towards the stem. Only this file changed; `placement.json`, `ftf_layout.py` and the component defaults keep 20 × 24 µm.
+- **Checks:** a whole-chip XOR with r14 shows metal changes only in the TC SQUID electrodes. The gap from the SQUID to the pocket side is 9.5 µm (was 17.5 µm). There is no metal below 4 µm around the coupler. B2, B6 and the keep-outs pass (minimum 179 µm); **B7 fails** (see r16). Close-up: [`coupler_flux.png`](fig/coupler_flux.png).
+- **Source:** r16 without the corner rounding; `gds/Design3_2026-11-30_r15_sim.gds` is kept locally. There is no r15 fab GDS.
+- **Needs revalidation:** flux M and crosstalk, Q3D, TC frequency and CZ. The r14 flux results below used the 20 × 24 µm loop. Record: `squid_loop_candidate` in [design.json](design.json).
+
+**Historical layout: r14 T flux-line candidate (2026-11-30, Stage 2; `T` kept for now by the user after the flux results, final selection pending; local flux simulation only).** The TC flux line changes from `L` to the shared `T` line ([`T_FLUX_OPTIONS`](../pattern%20design/transmon/fluxline.py): `fbl_length` 100 µm, `fbl_x` 30 µm, `fbl_sep` 10.5 µm; mirrored, feed at x = −30 µm towards P3). One `fl_TC` anchor moves 9.5 µm to keep its 45° run. The 20 × 24 µm SQUID is unchanged.
+
+- **Base:** [`placement_tsri.json`](layout/placement_tsri.json) and [`routes_tsri.json`](layout/routes_tsri.json), the 380 µm meander layout of the delivered r12 / r13 masks. The older `placement.json` / `routes.json` have the same T edit but still fail DRC B7 (208 µm trench-to-trench).
+- **Source:** the current `placement_tsri.json` is r17. The r14 layout files are in the `inputs/` of its local flux runs, and `gds/Design3_2026-11-30_r14_sim.gds` is kept locally. There is no r14 fab GDS. TSRI A12 openings are off because the site is not chosen; both sites' keep-outs are checked.
+- **Checks:** only the TC flux line and `fl_TC` changed. The TC ground strip is 7.5 µm, with no metal below 4 µm. B2, B6 and the keep-outs pass (minimum 179 µm); **B7 fails** (see r16).
+- **Flux simulation (HFSS, 12 passes, mean of both TC ports, same local fixture for both lines):**
+
+  | TC line | M (pH) | I for one Φ₀ (mA) | M, FX1 / FX2 line → TC (pH) | Same, relative to the TC line at equal current |
+  |---|---:|---:|---:|---:|
+  | **T (r14)** | **0.486** | **4.26** | 0.223 / 0.218 | 45.9 % / 44.9 % |
+  | L (control) | 1.107 | 1.87 | 0.233 / 0.229 | 21.0 % / 20.6 % |
+
+- **Flux checks:** 12 → 15 passes changes the T `rect_jj1` M by -0.96 % (other cases not run at 15 passes). A 1.0 mm ground margin (was 0.2 mm) changes it by -3.1 %, and the FX1 / FX2 → TC M by +4.2 / +4.9 %. The Biot–Savart check did **not** pass, and the TC → FX coupling is too small to resolve. The fixture has no routes, wire bonds or air bridges. Script: [`hfss_mutual_matrix.py`](simulation/flux/hfss_mutual_matrix.py). Runs and limits: `t_flux_line_candidate.flux_simulation` in [design.json](design.json).
+- **Needs revalidation:** full-chip flux crosstalk, Q3D and CZ. The TC flux results in the sections below used the `L` line and are historical. The delivered r11 – r13 masks also have the `L` line. Record: `t_flux_line_candidate` in [design.json](design.json).
+
 **40 µm cheese fab mask (2026-11-23, no EM rerun).** Fab GDS (`gds/Design3_2026-11-23_wafer_r11_fab.gds`) is the parent mask (`gds/Design3_2026-11-18_wafer_r11_fab.gds`) with the ground perforation rebuilt on a 40 µm lattice (5 × 5 µm holes, was 20 µm). The KLayout comparison shows only moved holes; simulation geometry is unchanged. Used by the `Fabrication output/20261123` NTHU wafer. Record: `design.json` → `metal_width_candidate.fabrication_gds_cheese40`.
 
 Formerly `Design3_3`; renamed on 2026-11-18 when the former Design3_FTF_NTHU and Design3_2 were removed (git history keeps them). Files and records dated before the rename keep the `Design3_3_` prefix. The main FTF uses `layout/ftf_layout.py` (from Design3_2), the shared QComponents in `pattern design/`, and the local `layout/components/round_mask.py`.

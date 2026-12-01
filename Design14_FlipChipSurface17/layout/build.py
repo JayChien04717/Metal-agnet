@@ -21,7 +21,7 @@ Inherits the Design13-optimized shared QComponents and octilinear A* router:
         for 100% of qubits, including all interior qubits in d=3, d=5, d=7!).
       * Horizontal shared-bus Purcell filters along open rows between qubits and
         vertical couplers (ZERO airbridges on resonators or Purcell coupling legs).
-      * All XY + flux control lines routed by `FastOctiGrid` (`octilinear_router_fast.py`)
+      * All XY + flux control lines routed by `FastOctiGrid` (`code/layout/octi_pathfinder.py`)
         with >= 180 um CPW clearance, 90-deg-only 35 um-arch L20/L21 crossover airbridges,
         and L22/L23 ground-stitching airbridges every <= 550 um.
 
@@ -55,7 +55,7 @@ DESIGN = project_paths.design_dir(__file__)
 from qiskit_metal import Dict, designs
 from fluxline import T_FLUX_OPTIONS
 from indium_bump_launch import IndiumBumpLaunch
-from octilinear_router_fast import (
+from octi_pathfinder import (
     ADJACENT_SIDES, DX, DY, FastOctiGrid, RouteFailed, _seg_cross, dir_index,
 )
 from qec_coupler import QecCoupler

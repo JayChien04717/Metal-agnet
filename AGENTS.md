@@ -2,17 +2,22 @@
 
 ## Task entry points
 
-- Read the root README, the target Design README, and `design.json` when available (including any Design-specific rules or solver overrides).
-- For parameters, run storage, or final confirmation, read `skill/parameter_provenance.md`.
-- For QComponents or layouts, read `skill/skill.md`, `skill/layout_structure.md`, `skill/qcomponents.md`, and `skill/chip_drc.md`.
-- For EM simulation environments, solver defaults (Q3D 8 passes; HFSS eigenmode 6 passes; HFSS driven 4 passes with explicit mesh length), and wire bonds, read `skill/em_simulation.md`.
-- For single-die GDS (including launch pads, cheesing, test coupons) or layout figures, read `skill/gds_export.md` and `skill/layout_figures.md`.
-- For 4-inch wafer assembly and deliveries sent to fabrication (laser writer, NTHU / TSRI / NCKU e-beam), read `skill/fabrication_output.md`.
-- For Purcell filter / readout resonator channels, read `skill/purcell_resonator_design.md` and `note/purcell_filter_method.md`; build new channels with `PurcellReadout` (`pattern design/resonator/purcell_readout.py`; circuit model `code/resonator/purcell_readout_model.py`).
-- For e-beam junction masks (small JJ, JJ array, SQUID) or EJ → resistance → area → mask width, read `skill/ebeam_junction.md`; use `FluxoniumJunctionDolan` / `TransmonJunctionDolan` in `pattern design/ebeam_junction/` and `code/qubit/jj_resistance_model.py`.
-- For two-qubit gates (CZ, ZZ, tunable coupler, coupler flux), read `skill/two_qubit_gate_design.md` and `note/tunable_coupler_cz_method.md`.
-- For capacitance or mutual-inductance analysis, read `skill/cap_matrix_analysis.md` or `skill/mutual_inductance_analysis.md`, respectively.
-- Copy and complete `templates/Design/` for new designs; the template is not a finished design.
+First read the root README, the target Design README and its `design.json` (with any Design rules or solver overrides). Then read **only** what the current stage and task need. Files under "Only when" are not default reading.
+
+| Task | Read | Only when |
+|---|---|---|
+| Stage 1: QComponents and layout | `skill/skill.md`, `skill/layout_structure.md`, `skill/qcomponents.md`, `skill/chip_drc.md`, `skill/layout_figures.md` | `skill/airbridge.md` §1 and §4a: routing control lines. The rest: **the user says the chip uses airbridges** |
+| Stage 2: any Q3D / HFSS run | `skill/em_simulation.md` (solver defaults, mesh, substrate εr, wire bonds) | `skill/cap_matrix_analysis.md`: capacitance. `skill/mutual_inductance_analysis.md`: M or flux crosstalk (`code/flux/flux_crosstalk_model.py`) |
+| Purcell filter / readout | `skill/purcell_resonator_design.md`, `note/purcell_filter_method.md`; use `PurcellReadout` and `code/resonator/purcell_readout_model.py` | |
+| Two-qubit gates (CZ, ZZ, coupler flux) | `skill/two_qubit_gate_design.md`, `note/tunable_coupler_cz_method.md` | |
+| Stage 3: single-die fab GDS | `skill/gds_export.md`; in Stage 1, read only its launch-pad section if needed | `skill/ebeam_junction.md`: e-beam junctions. Dolan: `FluxoniumJunctionDolan` / `TransmonJunctionDolan`, sized with `code/qubit/jj_resistance_model.py`. Manhattan: `TransmonJunctionManhattan` + `manhattan_sites()` |
+| 4-inch wafer / delivery (laser writer; NTHU, TSRI, NCKU e-beam) | `skill/fabrication_output.md` | |
+| Parameters, run records, final confirmation, Git | `skill/parameter_provenance.md` | |
+
+- **Airbridges:** before routing a chip, **ask whether it uses airbridges**, unless the user or the Design already says. If not, draw no bridge layers and allow no crossings. Never assume airbridges (`skill/airbridge.md`).
+- **Si permittivity:** use **εr = 11.45** for new work: set the chip material to `silicon_eps11p45`, not the default `silicon` (11.9). See `skill/em_simulation.md` §2.
+- **Router:** `code/layout/octi_pathfinder.py` (`OctiPathfinder`) is the only octilinear router.
+- **New Designs:** copy and fill in `templates/Design/`; it is not a finished design.
 
 ## Skill routing
 
@@ -39,7 +44,7 @@
 ## Execution and delivery
 
 - **Follow the 3-stage gate workflow (`skill/skill.md` §2) — never jump ahead:**
-  1. **Stage 1 (Draft layout & figure review):** Build only simulation `QComponent`s and `layout/build.py`, verify basic layout DRC (pins outward, filleted lengths on target, no crossings, component-level 4 µm metal width), and render `fig/chip.png` + part figures from `*_sim.gds` ONLY. **Stop and wait for user review.** Do not create `*_fab.py` variants, place `FluxoniumJunctionDolan` / `TransmonJunctionDolan` e-beam layers, export `*_fab.gds` / test coupons / cheesing, or run EM simulations unless explicitly asked.
+  1. **Stage 1 (Draft layout & figure review):** Ask whether the chip uses airbridges, then build only simulation `QComponent`s and `layout/build.py`, verify basic layout DRC (pins outward, filleted lengths on target, no crossings, component-level 4 µm metal width), and render `fig/chip.png` + part figures from `*_sim.gds` ONLY. **Stop and wait for user review.** Do not create `*_fab.py` variants, place Dolan or Manhattan e-beam layers, export `*_fab.gds` / test coupons / cheesing, or run EM simulations unless explicitly asked.
   2. **Stage 2 (EM simulation & tuning):** Run Q3D / HFSS only after the user confirms the layout (or explicitly asks to simulate), iterating geometry until parameters are confirmed.
   3. **Stage 3 (Fab GDS & wafer delivery):** Only after simulation parameters are confirmed (or the user explicitly requests fab output), ask the `skill/gds_export.md` §2.1 checklist questions, build `*_fab` / e-beam layers, export `*_fab.gds`, and run full mask checks.
 - Use the Design-specified qmetal environment for layout/EM work and scqenv or another documented environment for quantum analysis.
@@ -56,7 +61,7 @@ This document and the provenance rules supersede the old conventions of using on
 
 Full rules live in `skill/parameter_provenance.md` (§4 and §6):
 - **Before commit/push:** prepare a reviewable summary (final candidate, parameters, adopted runs, GDS/figures, unvalidated items) and obtain explicit user confirmation; record `final_selection` and `release_confirmation` in `design.json`. Confirmation does not itself authorize Git operations.
-- **Directory and run layout:** shared tools in `code/{general,qubit,resonator,flux}/`; per-Design `layout/`, `simulation/{general,qubit,resonator,flux}/`, and matching `results/`. New runs store `run.json`, `code/`, `raw/`, and `summaries/` / `figures/` / `logs/` (plus `inputs/` when needed); never overwrite historical data or write solver side files to the repository root.
+- **Directory and run layout:** shared tools in `code/{general,aedt,layout,fab,ebeam,qubit,resonator,flux}/`; per-Design `layout/`, `simulation/{general,qubit,resonator,flux}/`, and matching `results/`. New runs store `run.json`, `code/`, `raw/`, and `summaries/` / `figures/` / `logs/` (plus `inputs/` when needed); never overwrite historical data or write solver side files to the repository root.
 - **What GitHub tracks** (`skill/parameter_provenance.md` §7): code (`layout/`, `simulation/`, shared tools), `design.json` / `parameters/`, and only the records (`run.json`, `summaries/`, `figures/`) of runs `design.json` references. GDS files and all other run data stay local; after changing adopted runs, run `code/general/sync_tracked_results.py --apply` before committing.
 
 ## Documentation language

@@ -95,8 +95,8 @@
   "Design3_FTF_NTHU": {
     "chips": {
       "main": {
-        "gds": "gds/Design3_2026-11-18_wafer_r11_sim.gds",
-        "revision": "2026-11-18_wafer_r11",
+        "gds": "gds/Design3_2026-11-30_r16_sim.gds",
+        "revision": "2026-11-30_r16",
         "parts": {
           "q1": {
             "label": "Fluxonium Q1",
@@ -125,22 +125,31 @@
               -640
             ]
           },
+          "coupler_flux": {
+            "label": "Coupler flux line (T)",
+            "window": [
+              -140,
+              100,
+              -1300,
+              -1025
+            ]
+          },
           "readout_q1": {
             "label": "Readout resonator Q1",
             "window": [
-              -2300,
-              -1400,
+              -1800,
+              -300,
               -400,
-              2600
+              2900
             ]
           },
           "readout_q2": {
             "label": "Readout resonator Q2",
             "window": [
-              1400,
-              2300,
+              300,
+              1800,
               -400,
-              2600
+              2900
             ]
           }
         }

@@ -37,6 +37,7 @@ import numpy as np
 from qiskit_metal import draw, Dict
 from metal_width import min_metal_width, require_strip
 from qiskit_metal.qlibrary.core import BaseQubit
+from corner_rounding import DEFAULT_CORNER_RADIUS, round_corners
 
 
 class MyFluxoniumDolan(BaseQubit):
@@ -74,6 +75,7 @@ class MyFluxoniumDolan(BaseQubit):
                               _qgeometry_table_junction='True')
 
     default_options = Dict(
+        corner_radius=DEFAULT_CORNER_RADIUS,    # base-metal corners (corner_rounding.py); '0um' = square
         pocket_width='300um',
         pocket_height='480um',
         pocket_top='',
@@ -161,6 +163,18 @@ class MyFluxoniumDolan(BaseQubit):
             self.make_readout_line()
         if self.p.charge_line_options.make_cl:
             self.make_charge_line()
+        round_corners(self, skip=('array_end',))
+
+    def corner_keep(self):
+        """Junction site kept square: the lead line, and the facing stem ends with their contact notches."""
+        p = self.p
+        unit = self.design.parse_value('1um')
+        half = p.lead_width / 2 + unit
+        keep = [draw.box(p.lead_x - half, -p.pad_gap / 2 - unit, p.lead_x + half, p.pad_gap / 2 + unit)]
+        if p.stem_width not in ('', None, 0):
+            x, y = p.stem_width / 2 + unit, p.stem_gap / 2 + 5 * unit
+            keep.append(draw.box(-x, -y, x, y))
+        return self._place(keep)
 
     def _loop(self):
         """Fluxonium loop in local coordinates (unplaced), the same for the mask and every

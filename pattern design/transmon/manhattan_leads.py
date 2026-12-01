@@ -102,6 +102,12 @@ def _upper_lead(y_root, base_w, tip_w, elbow_y, arm_u, tip_v, elbow_r, resolutio
     return _clean(draw.union(taper, arm))
 
 
+def manhattan_lead_keep(y_root, p, unit, x_offsets=(0.0,), yc=0.0):
+    """Local boxes around whole Manhattan lead pairs: ``corner_keep()`` uses them to keep the site unrounded."""
+    x, y = p.lead_base_width / 2.0 + unit, y_root + unit
+    return [draw.box(x0 - x, yc - y, x0 + x, yc + y) for x0 in x_offsets]
+
+
 def manhattan_lead_pair(y_root, p, x_offset=0.0):
     """Return ``(upper_lead, lower_lead, jj_line)`` for one Manhattan junction site.
 

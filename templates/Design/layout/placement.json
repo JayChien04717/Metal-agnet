@@ -2,7 +2,7 @@
   "schema_version": 1,
   "revision": "r1_draft",
   "chip": {
-    "material": "silicon",
+    "material": "silicon_eps11p45",
     "size_x": "10mm",
     "size_y": "10mm",
     "size_z": "-525um",

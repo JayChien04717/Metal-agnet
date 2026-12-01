@@ -95,13 +95,13 @@ def tapped_lambda4_f(L_mm, tap_mm, c_end_fF=0.0, stub_mm=0.0, c_stub_fF=0.0, cpw
     f_hi = lambda4_f(L_mm, 0, cpw) * 0.9999
     f_lo = lambda4_f(L_mm, c_end_fF + c_stub_fF, cpw) * 0.6
     fs = np.linspace(f_lo, f_hi, 600)
-    b = np.array([tap_susceptance(f, L_mm, tap_mm, c_end_fF, stub_mm, c_stub_fF, cpw) for f in fs])
-    roots = [i for i in range(len(fs) - 1) if b[i] < 0 < b[i + 1]]
-    if not roots:
+    b = tap_susceptance(fs, L_mm, tap_mm, c_end_fF, stub_mm, c_stub_fF, cpw)
+    roots = np.flatnonzero((b[:-1] < 0) & (b[1:] > 0))
+    if len(roots) == 0:
         raise ValueError('no quarter-wave root found; check lengths / loads')
-    i = roots[-1]
-    return brentq(lambda f: tap_susceptance(f, L_mm, tap_mm, c_end_fF, stub_mm, c_stub_fF, cpw), fs[i], fs[i + 1],
-                  xtol=1e-9)
+    i = int(roots[-1])
+    return float(brentq(lambda f: tap_susceptance(f, L_mm, tap_mm, c_end_fF, stub_mm, c_stub_fF, cpw),
+                        fs[i], fs[i + 1], xtol=1e-9))
 
 
 def length_for_f(f_ghz, tap_mm, c_end_fF=0.0, stub_mm=0.0, c_stub_fF=0.0, cpw='10/6'):
@@ -194,7 +194,7 @@ def hammer_fit_report():
 
 # ---- coupling -------------------------------------------------------------------------------------------------
 def j_hammer(f_ghz, cj_fF, L_p, tap_p, c_end_p, L_r, tap_r, c_end_r, cpw='10/6'):
-    """Closed-form J (MHz) of the hammer alone, code/general/purcell_j.py formula:
+    """Closed-form J (MHz) of the hammer alone (note/purcell_filter_method.md §2):
     J = (f/2) C_j cos(theta_p) cos(theta_r) / sqrt(C_eff,p C_eff,r), open-end loads as line extensions."""
     cl = line(cpw)['c_line']
     xp, xr = c_end_p / cl, c_end_r / cl
@@ -220,12 +220,35 @@ def kappa_readout(j_mhz, kappa_p_mhz, delta_mhz=0.0):
 
 
 # ---- parallel-run parasitic coupling -----------------------------------------------------------------------------
-# 2-D cross-section extraction of two parallel CPWs (code/resonator/cpw_pair_cap2d.py, eps_r 11.9; run
+# 2-D cross-section extraction of two parallel CPWs (code/resonator/cpw_pair_cap2d.py). Each CPW preset reads the
+# rows of its own eps_r (CPW_PAIR_KEY).
+# eps_r 11.45 and 11.5 rows: run 2026-11-30T22:27:04, script sha256 5d574d54..., Python 3.12.13 / numpy 1.26.4 /
+# scipy 1.17.1; that run reproduces the eps_r 11.9 rows exactly. eps_r 11.9 rows: run
 # 2026-11-18T23:12:15, script sha256 3dbe8160... = git 5964ee0, Python 3.12.13 / numpy 1.26.4 / scipy 1.17.1).
 # Rows: (centre spacing um, c'_m fF/mm, k_C, k_L). Grid check: c'_m changes < 1.3 % from h0 1 um to 0.25 um;
 # 16/9 at 200 um, eps_r 11.5 gives 0.546 fF/mm against 0.563 fF/mm from the legacy single-channel Purcell design (folder deleted 2026-11-25) Q3D pair coupons.
 # Regenerate with `python -I -B code/resonator/cpw_pair_cap2d.py --out <run dir>` and paste the rows here.
 CPW_PAIR_2D = {
+    '10_6_eps11.45': [
+        (150, 0.38605, 0.002322, 0.0022779),
+        (200, 0.2207, 0.0013274, 0.0012865),
+        (250, 0.14396, 0.00086585, 0.00082871),
+        (300, 0.102, 0.00061348, 0.00058064),
+        (400, 0.059343, 0.00035693, 0.00033348),
+        (500, 0.038623, 0.00023231, 0.00021822),
+        (600, 0.026725, 0.00016074, 0.00015507),
+        (800, 0.014022, 8.4337e-05, 9.0948e-05),
+    ],
+    '16_9_eps11.5': [
+        (150, 0.95916, 0.00567, 0.0055624),
+        (200, 0.54593, 0.0032272, 0.0031275),
+        (250, 0.35582, 0.0021033, 0.0020131),
+        (300, 0.25152, 0.0014868, 0.001407),
+        (400, 0.14617, 0.00086405, 0.00080705),
+        (500, 0.095125, 0.00056232, 0.00052803),
+        (600, 0.065815, 0.00038905, 0.00037517),
+        (800, 0.034524, 0.00020408, 0.00021999),
+    ],
     '10_6_eps11.9': [
         (150, 0.40008, 0.0023224, 0.0022779),
         (200, 0.22874, 0.0013278, 0.0012865),
@@ -249,10 +272,15 @@ CPW_PAIR_2D = {
 }
 
 
+CPW_PAIR_KEY = {'10/6': '10_6_eps11.45', '10/6_eps11.9': '10_6_eps11.9',
+                '16/9': '16_9_eps11.5', '16/9_eps11.9': '16_9_eps11.9'}
+
+
 def cm_per_length(spacing_um, cpw='10/6'):
     """2-D c'_m (fF/mm), k_C and k_L of two parallel CPWs at a centre spacing (log-interpolated in
-    CPW_PAIR_2D, eps_r 11.9). Returns dict(c_m, k_C, k_L)."""
-    key = {'10/6': '10_6_eps11.9', '16/9': '16_9_eps11.9'}[cpw.split('_')[0] if isinstance(cpw, str) else '10/6']
+    CPW_PAIR_2D, at the preset's eps_r; a custom line dict uses the 10/6, 11.45 rows).
+    Returns dict(c_m, k_C, k_L)."""
+    key = CPW_PAIR_KEY[cpw if isinstance(cpw, str) else '10/6']
     t = np.array(CPW_PAIR_2D[key], float)
     return {k: float(np.exp(np.interp(np.log(spacing_um), np.log(t[:, 0]), np.log(t[:, i]))))
             for i, k in ((1, 'c_m'), (2, 'k_C'), (3, 'k_L'))}
@@ -271,19 +299,21 @@ def parallel_j(f_ghz, runs, L_p, c_end_p, L_r, c_end_r, cpw='10/6'):
     cl = line(cpw)['c_line']
     xp, xr = c_end_p / cl, c_end_r / cl
     Lp, Lr = L_p + xp, L_r + xr
+    norm = 2 / np.sqrt(Lp * Lr)              # mode normalisation: int_0^L cos^2 = L / 2
     jc = jl = 0.0
     for run in runs:
         k = cm_per_length(run['spacing_um'], cpw)
-        n = 200
-        t = (np.arange(n) + 0.5) / n
-        zp = run['zp'][0] + (run['zp'][1] - run['zp'][0]) * t + xp
-        zr = run['zr'][0] + (run['zr'][1] - run['zr'][0]) * t + xr
-        dz = abs(run['zp'][1] - run['zp'][0]) / n
-        vp, vr = np.cos(np.pi / 2 * zp / Lp), np.cos(np.pi / 2 * zr / Lr)
-        ip, ir = np.sin(np.pi / 2 * zp / Lp), np.sin(np.pi / 2 * zr / Lr)
-        norm = 2 / np.sqrt(Lp * Lr)          # mode normalisation: int_0^L cos^2 = L / 2
-        jc += f_ghz * 1e3 / 2 * k['k_C'] * norm * np.sum(vp * vr) * dz
-        jl += f_ghz * 1e3 / 2 * k['k_L'] * norm * np.sum(ip * ir) * dz
+        zp0, zp1 = run['zp']
+        zr0, zr1 = run['zr']
+        L_seg = abs(zp1 - zp0)
+        ap_mid = (np.pi / (2 * Lp)) * (0.5 * (zp0 + zp1) + xp)
+        ar_mid = (np.pi / (2 * Lr)) * (0.5 * (zr0 + zr1) + xr)
+        dap = (np.pi / (2 * Lp)) * (zp1 - zp0)
+        dar = (np.pi / (2 * Lr)) * (zr1 - zr0)
+        i_minus = np.cos(ap_mid - ar_mid) * np.sinc((dap - dar) / (2 * np.pi))
+        i_plus = np.cos(ap_mid + ar_mid) * np.sinc((dap + dar) / (2 * np.pi))
+        jc += f_ghz * 1e3 / 2 * k['k_C'] * norm * (0.5 * (i_minus + i_plus) * L_seg)
+        jl += f_ghz * 1e3 / 2 * k['k_L'] * norm * (0.5 * (i_minus - i_plus) * L_seg)
     return dict(J_C=float(jc), J_L=float(jl), J_max=float(abs(jc) + abs(jl)), J_min=float(abs(abs(jc) - abs(jl))))
 
 

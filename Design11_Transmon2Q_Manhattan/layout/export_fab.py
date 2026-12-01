@@ -22,7 +22,6 @@ project_paths.configure(__file__)
 DESIGN = project_paths.design_dir(__file__)
 LAYOUT_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(LAYOUT_DIR))
-sys.path.insert(0, str(ROOT / 'Design3_FTF_NTHU' / 'layout' / 'components'))
 
 import gdstk
 import numpy as np

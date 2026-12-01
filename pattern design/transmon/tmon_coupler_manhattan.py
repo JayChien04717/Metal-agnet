@@ -28,7 +28,7 @@ Call ``manhattan_sites()`` after construction to get placed site centres for
 from qiskit_metal import Dict, draw
 from shapely.geometry import Point
 
-from manhattan_leads import DEFAULT_MANHATTAN_LEAD_OPTIONS, _clean, manhattan_lead_pair
+from manhattan_leads import DEFAULT_MANHATTAN_LEAD_OPTIONS, _clean, manhattan_lead_keep, manhattan_lead_pair
 from metal_width import min_metal_width, require_strip
 from tmon_coupler_dolan_nthu import TmonCouplerDolanNthu
 
@@ -105,6 +105,14 @@ class TmonCouplerManhattan(TmonCouplerDolanNthu):
 
         hole = draw.rectangle(max(sp - p.lead_base_width, unit), 2.0 * y_root, 0.0, yc)
         return squid_island, jj_pad_ground, hole, jj1, jj2
+
+    def corner_keep(self):
+        """Junction site kept square: the Manhattan leads."""
+        p = self.p
+        x_jj = p.squid_spacing / 2.0
+        yc = p.pad_head_length + p.jj_gap / 2.0 - p.squid_shift_toward_stem
+        return self._place(manhattan_lead_keep(p.jj_gap / 2.0 - p.squid_bar_height / 2.0, p,
+                                               self.design.parse_value('1um'), (-x_jj, x_jj), yc))
 
     def manhattan_sites(self):
         """Return placed Manhattan SQUID site metadata (in design units, mm) for e-beam placement."""

@@ -34,7 +34,7 @@ from qiskit_metal import Dict
 from shapely.geometry import Point
 
 from fixed_transmon_pocket_dolan import FixedTransmonPocketDolan
-from manhattan_leads import DEFAULT_MANHATTAN_LEAD_OPTIONS, manhattan_lead_pair
+from manhattan_leads import DEFAULT_MANHATTAN_LEAD_OPTIONS, manhattan_lead_keep, manhattan_lead_pair
 
 
 class FixedTransmonPocketManhattan(FixedTransmonPocketDolan):
@@ -63,6 +63,12 @@ class FixedTransmonPocketManhattan(FixedTransmonPocketDolan):
         overlap = min(p.pad_height / 4.0, 5.0 * unit)
         y_root = p.pad_gap / 2.0 + overlap
         return manhattan_lead_pair(y_root, p, x_offset=0.0)
+
+    def corner_keep(self):
+        """Junction site kept square: the Manhattan leads."""
+        p = self.p
+        return self._place(manhattan_lead_keep(p.pad_gap / 2.0, p, self.design.parse_value('1um'),
+                                               (0.0,)))
 
     def manhattan_sites(self):
         """Return placed Manhattan JJ site metadata (in design units, mm) for e-beam placement."""

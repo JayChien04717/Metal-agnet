@@ -1,73 +1,90 @@
 """Report metal narrower than the minimum width (default 4 um) in GDS masks.
 
-    python -I code/general/check_metal_width.py Design6_TXT/gds/<mask>.gds [--min-width 4]
-        [--layer 1 --datatype 0] [--window xmin ymin xmax ymax] [--png out.png]
+    python -I code/layout/check_metal_width.py <mask>.gds [--min-width 4]
+        [--layer 1] [--datatype N] [--window xmin ymin xmax ymax] [--png out.png]
         [--exempt xmin ymin xmax ymax ...]
 
-Exempt by rule (user decision 2026-11-18): resonator parts (readout / Purcell resonators, coupled-line
-tees, resonator capacitors; their coupling strips set kappa) and the etched die-ID / marker label.
-With a qiskit-metal design, design_exemptions(design) returns these regions; for a GDS alone, pass
-them with --exempt (um).
-
-Units: um. Checks one metal layer (positive metal, default 1/0) of the top cell. Rule and
-algorithm: pattern design/metal_width.py, skill/chip_drc.md C12a. Exit code 1 when any
-violation is found. Cheesed masks are slow; use --window to inspect a region.
+Exempt by rule (skill/chip_drc.md C12a): resonator parts (readout / Purcell resonators, coupled-line
+tees, resonator capacitors; their coupling strips set kappa), site alignment marker verniers, and
+etched die-ID / coupon labels. By default (`datatype=None`), all metal datatypes on `--layer` (`1/0`, `1/10`,
+`1/11`, `1/100`) are merged so both `*_sim.gds` and single-die `*_fab.gds` masks are checked completely.
+The qiskit-metal no-cheese region (`1/99`) is not metal and is left out: merging it would hide thin metal.
 """
 from pathlib import Path
 import argparse
 import sys
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path[:0] = [str(ROOT / 'pattern design' / g) for g in ('', 'fluxonium', 'transmon', 'resonator', 'marker', 'ebeam_junction')]
+if str(ROOT / 'code' / 'general') not in sys.path:
+    sys.path.insert(0, str(ROOT / 'code' / 'general'))
+import project_paths  # noqa: E402
 
-import gdstk
-from shapely.geometry import Polygon, box
-from shapely.ops import unary_union
+for _p in reversed(project_paths.pattern_design_paths()):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 
-from metal_width import MIN_METAL_WIDTH_UM, thin_metal
+import gdstk  # noqa: E402
+from shapely.geometry import Polygon, box  # noqa: E402
+from shapely.ops import unary_union  # noqa: E402
+
+from metal_width import MIN_METAL_WIDTH_UM, thin_metal  # noqa: E402
 
 
-def gds_metal(path, layer=1, datatype=0, window=None):
+NO_CHEESE_DATATYPE = 99
+
+
+def gds_metal(path, layer=1, datatype=None, window=None):
     library = gdstk.read_gds(str(path))
     if abs(library.unit - 1e-6) > 1e-12:
         raise ValueError(f'{path}: GDS unit {library.unit} m, expected 1e-6 (um)')
     top, = library.top_level()
-    polygons = top.get_polygons(layer=layer, datatype=datatype)
-    if window is not None:
+    if datatype is None:
+        polygons = [p for p in top.get_polygons() if p.layer == layer and p.datatype != NO_CHEESE_DATATYPE]
+    else:
+        polygons = top.get_polygons(layer=layer, datatype=datatype)
+    if window is not None and polygons:
         polygons = gdstk.boolean(polygons, gdstk.rectangle(window[:2], window[2:]), 'and', precision=1e-3)
-    return unary_union([Polygon(p.points).buffer(0) for p in polygons])
+    elif not polygons:
+        raise ValueError(f'{path}: no metal on layer {layer}, datatype {"any" if datatype is None else datatype}')
+    return unary_union([Polygon(p.points).buffer(0) for p in polygons]) if polygons else Polygon()
 
 
-RESONATOR_CLASSES = {'RouteMeander', 'CoupledLineTee', 'HammerCap', 'EnclosingCap', 'InterdigitalCap',
-                     'ResEnd', 'OpenToGround', 'ShortToGround', 'TapJunction'}
+RESONATOR_CLASSES = {
+    'RouteMeander', 'CoupledLineTee', 'HammerCap', 'EnclosingCap', 'InterdigitalCap',
+    'PurcellReadout', 'ResEnd', 'OpenToGround', 'ShortToGround', 'TapJunction',
+}
+MARKER_ARTWORK_CLASSES = {'TiAuChipMarker', 'TiAuWaferMarker', 'TSRIA12Mark'}
+LABEL_CLASSES = {'XMark', 'HookedTestJunction', 'ManhattanTestJunction'}
 
 
 def design_exemptions(design, min_width=MIN_METAL_WIDTH_UM):
-    """Exempt regions (um) of a qiskit-metal design: resonator components (RESONATOR_CLASSES or a class
-    defined in pattern design/resonator) grown by min_width, and XMark labels grown by min_width."""
+    """Exempt regions (um) of a qiskit-metal design: resonator components, site marker verniers, and labels."""
     from shapely.affinity import scale
     unit = design.parse_value('1um')
     regions = []
     for component in design.components.values():
         cls = type(component)
         module = getattr(sys.modules.get(cls.__module__), '__file__', '') or ''
-        resonator = cls.__name__ in RESONATOR_CLASSES or Path(module).parent.name == 'resonator'
+        full_exempt = (
+            cls.__name__ in RESONATOR_CLASSES
+            or cls.__name__ in MARKER_ARTWORK_CLASSES
+            or Path(module).parent.name == 'resonator'
+        )
         for kind in ('poly', 'path'):
             table = design.qgeometry.tables[kind]
             rows = table[table.component == component.id]
-            if not resonator:
-                rows = rows[rows['name'].str.startswith('label')] if cls.__name__ == 'XMark' else rows.iloc[0:0]
+            if not full_exempt:
+                rows = rows[rows['name'].str.startswith('label')] if cls.__name__ in LABEL_CLASSES else rows.iloc[0:0]
             for row in rows.itertuples():
                 geom = row.geometry
-                if kind == 'path':      # route 'cut' rows already carry width + 2 gap
+                if kind == 'path':
                     geom = geom.buffer(row.width / 2, cap_style=2)
                 regions.append(scale(geom, 1 / unit, 1 / unit, origin=(0, 0)).buffer(min_width))
     return unary_union(regions) if regions else None
 
 
-def check(path, min_width=MIN_METAL_WIDTH_UM, layer=1, datatype=0, window=None, exempt=None):
-    """[(region, width_um)] below min_width; regions cut by the window edge, and regions inside
-    `exempt` (shapely geometry or list of (xmin, ymin, xmax, ymax), um), are dropped."""
+def check(path, min_width=MIN_METAL_WIDTH_UM, layer=1, datatype=None, window=None, exempt=None):
+    """[(region, width_um)] below min_width; window-clipped and `exempt` regions are dropped."""
     metal = gds_metal(path, layer, datatype, window)
     found = thin_metal(metal, min_width)
     if window is not None:
@@ -81,7 +98,7 @@ def check(path, min_width=MIN_METAL_WIDTH_UM, layer=1, datatype=0, window=None, 
     return found
 
 
-def plot(path, found, png, layer=1, datatype=0, pad=25):
+def plot(path, found, png, layer=1, datatype=None, pad=25):
     import matplotlib
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
@@ -92,9 +109,10 @@ def plot(path, found, png, layer=1, datatype=0, pad=25):
         win = (x0 - pad, y0 - pad, x1 + pad, y1 + pad)
         metal = gds_metal(path, layer, datatype, win)
         for g in getattr(metal, 'geoms', [metal]):
-            ax.fill(*g.exterior.xy, color='#9aa3ad')
-            for hole in g.interiors:
-                ax.fill(*hole.xy, color='white')
+            if not g.is_empty:
+                ax.fill(*g.exterior.xy, color='#9aa3ad')
+                for hole in g.interiors:
+                    ax.fill(*hole.xy, color='white')
         for g in getattr(region, 'geoms', [region]):
             ax.fill(*g.exterior.xy, color='red')
         ax.set_xlim(win[0], win[2]); ax.set_ylim(win[1], win[3]); ax.set_aspect('equal')
@@ -109,7 +127,7 @@ if __name__ == '__main__':
     parser.add_argument('gds', type=Path, nargs='+')
     parser.add_argument('--min-width', type=float, default=MIN_METAL_WIDTH_UM)
     parser.add_argument('--layer', type=int, default=1)
-    parser.add_argument('--datatype', type=int, default=0)
+    parser.add_argument('--datatype', type=int, default=None, help='optional datatype filter (default: all metal on layer)')
     parser.add_argument('--window', type=float, nargs=4)
     parser.add_argument('--png', type=Path, help='plot every violation (first file only)')
     parser.add_argument('--exempt', type=float, nargs=4, action='append', default=[],

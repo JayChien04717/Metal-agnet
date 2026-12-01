@@ -32,7 +32,7 @@ Call ``manhattan_sites()`` after construction to get placed site centres for
 from qiskit_metal import Dict, draw
 from shapely.geometry import Point
 
-from manhattan_leads import DEFAULT_MANHATTAN_LEAD_OPTIONS, _clean, manhattan_lead_pair
+from manhattan_leads import DEFAULT_MANHATTAN_LEAD_OPTIONS, _clean, manhattan_lead_keep, manhattan_lead_pair
 from tunable_transmon_pocket_dolan import TunableTransmonPocketDolan
 
 
@@ -70,6 +70,12 @@ class TunableTransmonPocketManhattan(TunableTransmonPocketDolan):
         u1, l1, jj1 = manhattan_lead_pair(y_root, p, x_offset=-x_jj)
         u2, l2, jj2 = manhattan_lead_pair(y_root, p, x_offset=+x_jj)
         return _clean(draw.union(u1, u2)), _clean(draw.union(l1, l2)), jj1, jj2
+
+    def corner_keep(self):
+        """Junction site kept square: the Manhattan leads."""
+        p = self.p
+        return self._place(manhattan_lead_keep(p.pad_gap / 2.0, p, self.design.parse_value('1um'),
+                                               (-p.squid_spacing / 2.0, p.squid_spacing / 2.0)))
 
     def manhattan_sites(self):
         """Return placed Manhattan SQUID site metadata (in design units, mm) for e-beam placement."""

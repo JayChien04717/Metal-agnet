@@ -20,7 +20,7 @@ Operating procedure for selecting parameters and verifying a flux-activated CZ g
 4. **Choose idle (ZZ-off) point and CZ scheme** (Section 3). Record the adopted scheme and user decision source.
 5. **Run time-domain dynamics:** scan gate time T (coarse grid, then refine around optimum) and record conditional phase, leakage, coherent fidelity F, flat-top frequencies, whether amplitude hits its bound, and peak populations of |20⟩, |02⟩, and coupler-excited states.
 6. **Record via `code/general/run_record.py`:** set `upstream` to the EM run, log all `parameters` (levels, `dt`, bounds, `dissipation`), and tag `status_of_inputs` (`target` / `proposal` / `result`).
-7. **Update Design records:** add a row to `results/index.csv`, summarize in the Design's CZ note, and mark earlier-geometry results `historical`.
+7. **Update Design records:** reference the run in `design.json` (candidate or adopted), summarize in the Design's CZ note, and mark earlier-geometry results `historical`.
 
 ---
 

@@ -5,7 +5,7 @@ Programmatically generates any rotated distance-d surface code:
   - d=5: 49 qubits (25 data + 24 ancillas), 80 couplers -> 129 control lines on 30 x 30 mm die (pitch 2.2 mm)
   - d=7: 97 qubits (49 data + 48 ancillas), 168 couplers -> 265 control lines on 48 x 48 mm die (pitch 2.6 mm)
 
-Routes ALL control lines using the general `FastOctiGrid` (`code/general/octilinear_router_fast.py`)
+Routes ALL control lines using the general `FastOctiGrid` (`code/layout/octi_pathfinder.py`)
 with strict >= 180 um CPW clearance and 90-deg-only crossover airbridges (L20), verifies zero
 unbridged/oblique crossings, exports KLayout-ready GDS files, and renders overview PNG figures.
 """
@@ -31,7 +31,7 @@ import project_paths
 project_paths.configure(__file__)
 DESIGN = project_paths.design_dir(__file__)
 
-from octilinear_router_fast import (
+from octi_pathfinder import (
     DX, DY, FastOctiGrid, RouteFailed, _count_crossings, _poly_bbox, _seg_cross, dir_index,
 )
 

@@ -65,7 +65,7 @@ def build_fx_design(fx_options=None):
     """One FluxoniumArrayJJDolan with the FX1 options (+ overrides) at the origin."""
     design = designs.DesignPlanar()
     design.overwrite_enabled = True
-    design.chips.main.material = 'silicon'
+    design.chips.main.material = 'silicon_eps11p45'     # eps_r 11.45 (user 2026-11-30; 11.9 before)
     design.chips.main.size.size_z = '-525um'
     design.variables['cpw_width'] = CPW_WIDTH
     design.variables['cpw_gap'] = CPW_GAP
@@ -159,4 +159,6 @@ def run_design(tag, design, qubit, flux_pin, jj, open_pins=(), setup=None, info=
 
 
 if __name__ == '__main__':
+    import save_aedt
+    save_aedt.use_project(_P('Design3_FTF_NTHU/simulation/aedt/D3F.aedt'))      # creates silicon_eps11p45
     run(*(sys.argv[1:2] or ['mutual_fx']))

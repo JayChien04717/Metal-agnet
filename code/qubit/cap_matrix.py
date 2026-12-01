@@ -21,7 +21,7 @@ from pathlib import Path as _ProjectPath
 import sys as _project_sys
 _project_root = _ProjectPath(__file__).resolve().parents[2]
 _project_sys.path.insert(0, str(_project_root / 'code' / 'general'))
-from project_paths import path as _P, string_path as _S, relocate as _relocate, configure as _configure, import_path as _I
+from project_paths import configure as _configure
 _configure(__file__)
 import numpy as np
 import pandas as pd

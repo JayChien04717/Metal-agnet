@@ -31,7 +31,7 @@ Explicitly label E/h in GHz. Distinguish f from ω and κ from κ/2π. Specify t
 
 ### 3.1 Standard three-tier parameter presentation (README and delivery PDF)
 
-Both `Design<N>/README.md` and per-design sheets in fabrication report PDFs (`skill/fabrication_output.md` §5) must separate parameters into **three explicit tiers** so fabrication engineers and circuit designers can read their exact numbers without cross-referencing mixed tables:
+This is the only full definition. Use these **three separate tiers** in every `Design<N>/README.md` and in each design sheet of a fab report PDF ([fabrication_output.md §5](fabrication_output.md#5-delivery-readme-and-manifestjson)):
 
 1. **Tier 1 — Fabrication Team Targets (`fab_junction_targets`):**
    - Only what is needed to fabricate and inspect the chip: chip/die ID, revision, source fab GDS + SHA256, marker / test-junction / logo summary, and per-device junction targets.
@@ -54,7 +54,7 @@ Both `Design<N>/README.md` and per-design sheets in fabrication report PDFs (`sk
 
 ## 4. Directory structure and per-run records
 
-- **Shared tools:** `code/general/`, `code/qubit/`, `code/resonator/`, `code/flux/`.
+- **Shared tools:** `code/{general,aedt,layout,fab,ebeam,qubit,resonator,flux}/` ([contents](../code/README.md)).
 - **Per-Design categories:** `layout/`, `simulation/{general,qubit,resonator,flux}/`, and matching `results/{general,qubit,resonator,flux}/`. Do not add `jobs/`, `support/`, `release/`, or `sweep/` layers.
 - **New runs (`code/general/run_record.py`):** under a unique run ID, store `run.json`, `code/`, `raw/`, and `summaries/` / `figures/` / `logs/` (plus `inputs/` when input snapshots are needed). Record time/timezone, command, working directory, environment/versions, geometry revision, commit/dirty state, input hashes, upstream runs, execution status, and validation evidence.
 - **Scoped, flat `code/` snapshots:** `<run>/code/` must snapshot **only** the entrypoint and the project Python modules it actually imports (via AST + runtime `sys.modules`), stored flat under `code/` (parent-prefixed only on basename collisions), with original repo-relative `path`, `snapshot`, and `sha256` recorded in `run.json`. Never mirror the entire repository tree or copy unrelated Design folders into `<run>/code/` (avoids bloat and Windows `MAX_PATH` failures). Pass non-Python inputs (e.g., `geometry.json`, GDS) explicitly via `inputs=`.

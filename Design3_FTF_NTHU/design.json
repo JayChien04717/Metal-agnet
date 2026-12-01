@@ -1,6 +1,340 @@
 {
   "schema_version": 1,
   "design_id": "Design3_FTF_NTHU",
+  "substrate": {
+    "eps_r": 11.45,
+    "material": "silicon_eps11p45",
+    "role": "input (EM substrate)",
+    "previous": "silicon (Ansys library material, eps_r 11.9) in these files until 2026-11-30",
+    "source": "user, chat 2026-11-30: use 11.45, the approximate value for a low-temperature silicon wafer; change Design3 after the HFSS runs",
+    "changed": "2026-11-30, after run 20261130_230350_mutual_r16_T_jj1_p12_gnd1mm_0feb2a17 completed",
+    "files": [
+      "layout/placement_tsri.json",
+      "layout/placement.json",
+      "layout/ftf_layout.py",
+      "simulation/flux/hfss_mutual_fx.py",
+      "simulation/qubit/q3d_ftf.py",
+      "simulation/resonator/hfss_eigen_res.py",
+      "simulation/resonator/q3d_kappa.py"
+    ],
+    "geometry": "unchanged (r17)",
+    "em_rerun": false,
+    "earlier_runs": "Not relabelled. All r14 and r16 flux runs (hfss_mutual_matrix.py) used eps_r 11.9. For older runs, use the material in their own records; if it is not recorded, it is unknown.",
+    "flux_M": "The extracted M (10 MHz) is mainly magnetic, so only a small eps_r effect is expected. No run at 11.45 has checked this. The r16 TC M was already not mesh-converged.",
+    "needs_revalidation": "at eps_r 11.45: capacitance, E_C, charge and readout couplings, kappa, linear frequencies, qubit frequencies, ZZ and CZ",
+    "resonator_lengths": "Unchanged (9.337 / 9.047 mm) and not revalidated. The length formula in ftf_layout.py already uses the 11.45 phase velocity, but its hfss_scale factors come from earlier HFSS results. Rough CPW estimate: at 11.45 instead of 11.9, the same length gives a frequency about 1.8 % higher (sqrt(6.45 / 6.225)), without the change in end loads. Any new length is a new geometry revision that the user must approve."
+  },
+  "b7_route_candidate": {
+    "revision": "2026-11-30_r17",
+    "parent_revision": "2026-11-30_r16",
+    "stage": "layout fix applied and checked; simulation GDS not exported (waits until the user accepts the flux results)",
+    "requested_by": "user, chat 2026-11-30 (apply B7 to the leg to the qubit and fix the routes; the 10 um move was chosen by the assistant)",
+    "change": "res_FX1 and res_FX2: the y offset of the last two anchors from the readout_line pin is 0.30 -> 0.29 mm, so the leg moves 10 um closer to the qubit. Die ID stays FTF01.",
+    "layout": [
+      "layout/placement_tsri.json",
+      "layout/routes_tsri.json",
+      "layout/build.py"
+    ],
+    "simulation_gds": null,
+    "fabrication_gds": null,
+    "figures": "fig/ still shows r16",
+    "checks": {
+      "date": "2026-11-30",
+      "scope": "build_design(sim) and route_checks() of export_draft.py on the built layout, TSRI A12 openings off, no GDS export and no GDS-level check",
+      "B2_B6_B7": "passed; B7 303 um trench-to-trench in both resonators (r16: 293 um)",
+      "resonator_length_mm": {
+        "res_FX1": 9.337009,
+        "res_FX2": 9.047009
+      },
+      "resonator_length_error_um": 0.009,
+      "shortest_resonator_segment_um": 220.0,
+      "keepout_min_um": 179.0,
+      "geometry_vs_r16": "FX1, TC and FX2 polygons, junctions and pins identical (sim and process variants)"
+    },
+    "electrical_validation": "The r16 local flux results describe the same FX1, TC and FX2 geometry, with the same convergence limit. Readout frequencies, readout coupling and full-chip crosstalk: needs_revalidation (resonator routes moved). The substrate is now eps_r 11.45; see substrate for the other results that need revalidation. The r16 flux runs used 11.9.",
+    "older_masks": "r12 and r13 probably have the same 293 um spacing; their masks were not measured.",
+    "final_selection": {
+      "status": "pending"
+    }
+  },
+  "rounded_corner_candidate": {
+    "revision": "2026-11-30_r16",
+    "parent_revision": "2026-11-30_r15",
+    "stage": "2 (flux runs done 2026-11-30; TC M not mesh-converged; results not yet accepted by the user)",
+    "die_id": {
+      "text": "FTF01",
+      "previous": "FTF00 (up to r15 and on all delivered masks)",
+      "requested_by": "user, chat 2026-11-30 (layout changed)",
+      "note": "etched by layout/export_tsri.py; the simulation GDS has no die ID"
+    },
+    "requested_by": "user, chat 2026-11-30 (round every corner by default in the QComponents, except at the junctions; the 5 um radius was chosen by the assistant)",
+    "change": "Base-metal corners of FX1, FX2, TC and the launch pads are rounded in the QComponents: corner_radius 5 um (smaller on short edges). FX1, FX2 and TC are rounded as one shape because their pockets cross (round_together in build.py). Otherwise the same options as r15; corner_radius 0um on these components gives the r15 square drawing.",
+    "layout": [
+      "layout/placement_tsri.json",
+      "layout/routes_tsri.json",
+      "layout/build.py"
+    ],
+    "shared_code": [
+      "pattern design/corner_rounding.py"
+    ],
+    "simulation_gds": "gds/Design3_2026-11-30_r16_sim.gds",
+    "simulation_sha256": "63116987a67915fa9a20813db87e3b062e560f3c2b442156cd63631a5f696c73",
+    "fabrication_gds": null,
+    "exporter": "layout/export_draft.py (TSRI A12 openings off: target site not chosen)",
+    "checks": {
+      "date": "2026-11-30",
+      "solver_cleanup": "nanometre edges and overlaps removed before meshing (grounded and crossing overlaps 0.5 um); no difference wider than 5 nm from the r16 drawing the user saw (shapely XOR)",
+      "geometry_vs_r15": "whole-chip XOR (2 nm opening): 248 corner pieces, largest 5.6 um2, all below 5 um across; no change within 3 um of a junction annotation; junction annotations unchanged",
+      "conductor_count": "22 before and after",
+      "square_corners_left": "qubit area (x -520..520, y -1130..-540 um): 40 at the junction sites and 8 where a CPW slot of a route enters a pocket",
+      "min_metal_width_4um": "all layer-1 metal, window x -600..600, y -1350..-450 um: same result as r15 (only the 2 um junction leads / array ends and window-edge artefacts). check_metal_width.py reads 1/0 only and reports 6 false cusps here, because the electrodes they join are on 1/10.",
+      "B2_B6_B7": "B2 and B6 passed. B7 NOT passed (found 2026-11-30 after the check was extended): in res_FX1 and res_FX2 the last meander turn and the leg to the qubit are 293 um trench-to-trench (minimum 300 um). The earlier check compared only the meander spacing option (358 um). The resonator routes did not change from r14 to r16; fixed in r17 (b7_route_candidate).",
+      "keepout_min_um": 179.0,
+      "resonator_length_error_um": 0.009
+    },
+    "electrical_validation": "Flux M and crosstalk simulated in a local fixture (flux_simulation); TC self-M fails the 1 % mesh check. Q3D capacitance, frequencies, full-chip crosstalk and CZ: needs_revalidation.",
+    "final_selection": {
+      "status": "pending"
+    },
+    "layout_status": "historical: routes_tsri.json now holds r17 (b7_route_candidate); FX1, TC and FX2 are unchanged. The r16 layout files are in layout_snapshot",
+    "layout_snapshot": [
+      "results/flux/20261130_213121_mutual_r16_T_jj1_p12_9af853fb/inputs/2/placement_tsri.json",
+      "results/flux/20261130_213121_mutual_r16_T_jj1_p12_9af853fb/inputs/3/routes_tsri.json",
+      "results/flux/20261130_213121_mutual_r16_T_jj1_p12_9af853fb/inputs/1/build.py"
+    ],
+    "flux_simulation": {
+      "date": "2026-11-30",
+      "script": "simulation/flux/hfss_mutual_matrix.py",
+      "status": "TC<-TC not converged; not adopted; the user declined an 18-pass rerun (chat 2026-11-30), which does not accept these results",
+      "method": "same as r14: HFSS DrivenModal, 6 ports, 10 MHz value of a 10-100 MHz discrete sweep, 0.2 mm ground margin, no mesh seed; mean of the rect_jj1 and rect_jj2 ports",
+      "mean_12_passes": {
+        "M_TC_pH": 0.7336,
+        "I_phi0_TC_mA": 2.819,
+        "M_TC_from_FX1_pH": 0.393,
+        "M_TC_from_FX2_pH": 0.3868,
+        "TC_from_FX_equal_current_pct": [
+          53.6,
+          52.7
+        ],
+        "TC_from_FX_flux_ratio_pct": [
+          40.0,
+          39.4
+        ]
+      },
+      "mean_15_passes": {
+        "M_TC_pH": 0.7493,
+        "I_phi0_TC_mA": 2.76,
+        "M_TC_from_FX1_pH": 0.3924,
+        "M_TC_from_FX2_pH": 0.3865,
+        "TC_from_FX_equal_current_pct": [
+          52.4,
+          51.6
+        ],
+        "TC_from_FX_flux_ratio_pct": [
+          39.9,
+          39.3
+        ]
+      },
+      "M_TC_pH_by_port_12_15_passes": {
+        "jj1": [
+          0.7463,
+          0.7413
+        ],
+        "jj2": [
+          0.7209,
+          0.7573
+        ]
+      },
+      "checks": {
+        "pass_12_to_15_pct": {
+          "jj1": {
+            "TC<-TC": -0.67,
+            "TC<-FX1": -0.4,
+            "TC<-FX2": -0.7
+          },
+          "jj2": {
+            "TC<-TC": 5.05,
+            "TC<-FX1": 0.11,
+            "TC<-FX2": 0.55
+          },
+          "mean": {
+            "TC<-TC": 2.14,
+            "TC<-FX1": -0.15,
+            "TC<-FX2": -0.08
+          }
+        },
+        "one_percent_rule": "TC<-TC FAILED on jj2 and on the two-port mean; FX1 and FX2 to TC passed on both ports. The final delta S (at most 3.6e-6) did not show this.",
+        "ground_0p2_to_1p0_mm_jj1_pct": {
+          "TC<-TC": 0.75,
+          "TC<-FX1": 3.97,
+          "TC<-FX2": 3.99,
+          "FX1<-FX2": 24.75,
+          "FX2<-FX1": 25.54
+        },
+        "reciprocity_max_rel_err": 2.407900514709391e-05,
+        "TC_to_FX": "below 0.003 pH in all runs; not resolved",
+        "biot_savart": "not run for r16"
+      },
+      "r16_over_r14_mean_12_passes": {
+        "TC<-TC": 1.51,
+        "TC<-FX1": 1.76,
+        "TC<-FX2": 1.77
+      },
+      "comparison_note": "Combined effect of the larger loop (r15) and the corner rounding (r16); not separated. r14 jj2 was not run at 15 passes, so its TC M convergence on that port is unknown.",
+      "code_note": "Shared code changed between the runs. In the model and solver code, the routes are no longer built after the two 12-pass 0.2 mm runs (FX1, TC and FX2 are identical with and without them), and unused imports were removed from hfss_dirs.py and save_aedt.py. check_keepouts.py, metal_width.py, route_length_solver.py and run_record.py also differ between the snapshots.",
+      "limits": "Local ground only: no CPW routes, launches, wire bonds or air bridges; PEC.",
+      "runs": {
+        "T_jj1": "results/flux/20261130_213121_mutual_r16_T_jj1_p12_9af853fb",
+        "T_jj2": "results/flux/20261130_214422_mutual_r16_T_jj2_p12_e0969bbc",
+        "T_jj1_15_passes": "results/flux/20261130_215941_mutual_r16_T_jj1_p15_7e8fcb27",
+        "T_jj2_15_passes": "results/flux/20261130_223227_mutual_r16_T_jj2_p15_c7fd6e03",
+        "T_jj1_ground_1mm": "results/flux/20261130_230350_mutual_r16_T_jj1_p12_gnd1mm_0feb2a17"
+      }
+    }
+  },
+  "squid_loop_candidate": {
+    "layout_status": "historical: placement_tsri.json now holds r17 (b7_route_candidate), which keeps this SQUID loop",
+    "revision": "2026-11-30_r15",
+    "parent_revision": "2026-11-30_r14",
+    "stage": "1 (draft layout, pending user review)",
+    "requested_by": "user, chat 2026-11-30 (larger SQUID loop on Design3; the size was chosen by the assistant)",
+    "change": "TC SQUID loop opening 20 x 24 -> 36 x 30 um (area 480 -> 1080 um2, 2.25x): squid_width 40 -> 56 um (10 um legs kept), squid_loop_width 20 -> 36 um, squid_loop_height 24 -> 30 um, squid_shift_toward_stem 2 -> 5 um. The loop grows sideways and towards the stem; its lower edge, the pocket and the T flux line do not move.",
+    "layout": [
+      "layout/placement_tsri.json",
+      "layout/routes_tsri.json"
+    ],
+    "base_note": "Only placement_tsri.json has the larger loop. placement.json, ftf_layout.py and the shared component defaults keep 20 x 24 um.",
+    "simulation_gds": "gds/Design3_2026-11-30_r15_sim.gds",
+    "simulation_sha256": "fae0839b26da89ea9118b56599fcb1a1ac73a8926a1932aded6bc892c3e6366a",
+    "fabrication_gds": null,
+    "exporter": "layout/export_draft.py (TSRI A12 openings off: target site not chosen)",
+    "checks": {
+      "date": "2026-11-30",
+      "geometry_vs_r14": "whole-chip XOR (2 nm opening): only the TC SQUID electrodes differ; both junction annotations also move",
+      "polygon_count": "22 before and after",
+      "tc_ground_strip_um": 7.5,
+      "squid_to_pocket_side_clearance_um": {
+        "r14": 17.5,
+        "r15": 9.5
+      },
+      "junction_spacing_um": {
+        "r14": 30,
+        "r15": 46
+      },
+      "junction_shift_toward_stem_um": 3,
+      "min_metal_width_4um": "no violations in the window x -220..220, y -1300..-640 um (the only changed area is inside it)",
+      "B2_B6_B7": "B2 and B6 passed. B7 NOT passed (found 2026-11-30 after the check was extended): in res_FX1 and res_FX2 the last meander turn and the leg to the qubit are 293 um trench-to-trench (minimum 300 um). The earlier check compared only the meander spacing option (358 um). The resonator routes did not change from r14 to r16; fixed in r17 (b7_route_candidate).",
+      "keepout_min_um": 179.0,
+      "resonator_length_error_um": 0.009
+    },
+    "M_estimate": "T-arm filaments only (biot_savart_tc.py method): about 1.85x the r14 value. This method did not pass its check for r14, so this is not a result.",
+    "electrical_validation": "needs_revalidation: flux M and crosstalk (the r14 runs used the 20 x 24 um loop), Q3D capacitance, TC frequency and CZ. No EM rerun. A larger loop can also couple more to other flux lines and to flux noise.",
+    "parent_layout_snapshot": [
+      "results/flux/20261130_144804_mutual_T_jj1_p12_db514eb1/inputs/2/placement_tsri.json",
+      "results/flux/20261130_144804_mutual_T_jj1_p12_db514eb1/inputs/3/routes_tsri.json"
+    ],
+    "final_selection": {
+      "status": "pending"
+    }
+  },
+  "t_flux_line_candidate": {
+    "layout_status": "historical: placement_tsri.json now holds r17 (b7_route_candidate); the r14 layout is in the inputs/ of its flux runs",
+    "revision": "2026-11-30_r14",
+    "parent_revision": "2026-11-25_nthu_r13",
+    "stage": "2 (layout approved for simulation by the user, chat 2026-11-30; flux runs done; T kept for now by the user, final selection pending)",
+    "change": "TC flux line L (fbl_length 45 um, fbl_x 12 um) -> shared T_FLUX_OPTIONS T (fbl_length 100 um, fbl_x 30 um, fbl_sep 10.5 um, 10/6 um CPW), mirror True kept (feed at x = -30 um towards P3); fl_TC anchor y -2.7745 -> -2.7840 mm keeps the 45 degree run. SQUID (20 x 24 um loop) unchanged.",
+    "requested_by": "user, chat 2026-11-30",
+    "layout": [
+      "layout/placement_tsri.json",
+      "layout/routes_tsri.json"
+    ],
+    "base_note": "placement_tsri.json / routes_tsri.json hold the 380 um meander geometry of the delivered r12 / r13 masks; every long straight route segment was checked against the r13 mask before the edit. The older placement.json / routes.json got the same T edit but still fail DRC B7 in build.py (230 um meander spacing, 208 um trench-to-trench).",
+    "simulation_gds": "gds/Design3_2026-11-30_r14_sim.gds",
+    "simulation_sha256": "ef30796ffcbcc79328125466cacf8edb5f10fc1060bdf4fce2e7055de7f97309",
+    "fabrication_gds": null,
+    "exporter": "layout/export_draft.py (TSRI A12 openings off: target site not chosen)",
+    "checks": {
+      "date": "2026-11-30",
+      "geometry_vs_L": "only the TC flux line and fl_TC differ; other XOR pieces are numerical slivers, removed by a 2 nm opening",
+      "conductor_count": "22 before and after",
+      "tc_ground_strip_um": 7.5,
+      "flux_slot_to_tc_charge_line_slot_um": 121.0,
+      "min_metal_width_4um": "no violations (design exemptions applied)",
+      "B2_B6_B7": "B2 and B6 passed. B7 NOT passed (found 2026-11-30 after the check was extended): in res_FX1 and res_FX2 the last meander turn and the leg to the qubit are 293 um trench-to-trench (minimum 300 um). The earlier check compared only the meander spacing option (358 um). The resonator routes did not change from r14 to r16; fixed in r17 (b7_route_candidate).",
+      "keepout_min_um": 179.0,
+      "resonator_length_error_um": 0.009
+    },
+    "electrical_validation": "TC M and FX-to-TC crosstalk simulated in a local fixture (flux_simulation; T kept for now, not a final selection; limits listed there). Full-chip crosstalk, Q3D capacitance and CZ: needs_revalidation.",
+    "flux_simulation": {
+      "date": "2026-11-30",
+      "script": "simulation/flux/hfss_mutual_matrix.py",
+      "method": "HFSS DrivenModal, 6 ports, 10 MHz value of a 10-100 MHz discrete sweep, 12 adaptive passes, 0.2 mm ground margin, no mesh seed; mean of the rect_jj1 and rect_jj2 ports",
+      "T": {
+        "M_TC_pH": 0.4857,
+        "I_phi0_TC_mA": 4.258,
+        "M_TC_from_FX1_pH": 0.2229,
+        "M_TC_from_FX2_pH": 0.2182,
+        "TC_from_FX_equal_current_pct": [
+          45.9,
+          44.9
+        ],
+        "TC_from_FX_flux_ratio_pct": [
+          22.5,
+          22.0
+        ]
+      },
+      "L_control": {
+        "M_TC_pH": 1.1074,
+        "I_phi0_TC_mA": 1.867,
+        "M_TC_from_FX1_pH": 0.2327,
+        "M_TC_from_FX2_pH": 0.2285,
+        "TC_from_FX_equal_current_pct": [
+          21.0,
+          20.6
+        ],
+        "TC_from_FX_flux_ratio_pct": [
+          23.6,
+          23.0
+        ]
+      },
+      "T_over_L_M": 0.439,
+      "checks": {
+        "pass_12_to_15_T_jj1_pct": {
+          "TC<-TC": -0.96,
+          "TC<-FX1": -0.25,
+          "TC<-FX2": -0.41
+        },
+        "pass_check_scope": "T jj1 only (M change below 1 %); T jj2 and L not run at 15 passes",
+        "ground_0p2_to_1p0_mm_T_jj1_pct": {
+          "TC<-TC": -3.13,
+          "TC<-FX1": 4.18,
+          "TC<-FX2": 4.89,
+          "FX1<-FX2": 24.42,
+          "FX2<-FX1": 23.6
+        },
+        "reciprocity_max_rel_err": 5.063295776513951e-06,
+        "biot_savart": "NOT PASSED: arms-only filaments give T 0.56-0.80 pH and L 1.62-2.40 pH (no ground returns), above HFSS and outside the 10 % rule; simulation/flux/biot_savart_tc.py",
+        "TC_to_FX": "below 0.006 pH in all runs; not resolved (M varies by 12-410 % over the sweep)"
+      },
+      "limits": "Local ground only: no CPW routes, launches, wire bonds or air bridges; PEC. The origin of the FX-line to TC coupling is not identified.",
+      "model_check_runs_not_results": [
+        "*_mutual_check_T_53b6a2a8 (1 pass; stopped at port identification)",
+        "*_mutual_check_T6_* (6 passes)"
+      ],
+      "runs": {
+        "T_jj1": "results/flux/20261130_144804_mutual_T_jj1_p12_db514eb1",
+        "T_jj2": "results/flux/20261130_145513_mutual_T_jj2_p12_ac8326d6",
+        "L_jj1": "results/flux/20261130_150301_mutual_L_jj1_p12_f898561a",
+        "L_jj2": "results/flux/20261130_151111_mutual_L_jj2_p12_c4edc065",
+        "T_jj1_15_passes": "results/flux/20261130_151911_mutual_T_jj1_p15_ba9b7119",
+        "T_jj1_ground_1mm": "results/flux/20261130_153733_mutual_T_jj1_p12_gnd1mm_ce3cf829"
+      },
+      "adoption": "T line kept for now in the r14 candidate (user, chat 2026-11-30, after seeing these results); not a final selection or fabrication approval"
+    },
+    "final_selection": {
+      "status": "pending"
+    }
+  },
   "squid_ground_tail_candidate": {
     "revision": "2026-11-18_wafer_r10",
     "parent_revision": "2026-11-18_wafer_r9",

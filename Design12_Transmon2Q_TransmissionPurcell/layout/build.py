@@ -324,6 +324,7 @@ def build_design(variant='sim', overrides=None, channels=True, flux_as_ground=Fa
         XmonManhattan(design, name, options=dict(
             **_pos(sx * qx, YQ), **xmon_q[name],
             Lj_a=LJ[name + 'a'], Lj_b=LJ[name + 'b'],
+            corner_radius='0um',    # rounded below by round_component_polys
             jj_metal=jjm, flux_as_ground=fag,
             flux_bias_line_options=fbl,
             connection_pads=dict(readout=dict(q_ro, connector_location='90')),
@@ -339,6 +340,7 @@ def build_design(variant='sim', overrides=None, channels=True, flux_as_ground=Fa
     ClawCouplerManhattan(design, 'TC', options=dict(
         **_pos(x_tc, YQ), pad_arm_length=f'{L_bar * 1e3:.4f}um',
         qubit_arm_width=xmon_opt['cross_width'], Lj=LJ['TC'],
+        corner_radius='0um',    # rounded below by round_component_polys
         jj_metal=jjm, flux_as_ground=fag, **coupler_opt,
     ))
     round_component_polys(design.components['TC'], 5e-3)

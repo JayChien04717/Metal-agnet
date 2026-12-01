@@ -94,4 +94,6 @@ def run(tag='kappa'):
 
 
 if __name__ == '__main__':
+    import save_aedt
+    save_aedt.use_project(_P('Design3_FTF_NTHU/simulation/aedt/D3F.aedt'))      # creates silicon_eps11p45
     run(sys.argv[1] if len(sys.argv) > 1 else 'kappa')

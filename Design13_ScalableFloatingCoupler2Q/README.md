@@ -7,7 +7,7 @@ Rotated distance-3 surface code (**Surface-17**) layout on a `30 × 30 mm` die:
 - **control lines:** 41, routed with planar `90°` airbridge crossovers (no flip-chip);
 - **EM unit cell:** an extracted `10 × 10 mm` `2Q + 1TC` cell for Stage 2 EM.
 
-> **Status (2026-11-29): Stage 1 layout `r9+` (upgraded `QecQubit` / `QecCoupler`, fixed Purcell & inner λ/2 readout, `octilinear_router_fast`) — awaiting user review.** Small-model Q3D / HFSS checks were rerun for the updated $C_2$ dual-rail notched coupler + centered `150 µm` T-flux line. No full-chip EM simulation and no Stage 3 fab GDS have been produced. Revision history: [notes/revision_history.md](notes/revision_history.md).
+> **Status (2026-11-29): Stage 1 layout `r9+` (upgraded `QecQubit` / `QecCoupler`, fixed Purcell & inner λ/2 readout, `octi_pathfinder`) — awaiting user review.** Small-model Q3D / HFSS checks were rerun for the updated $C_2$ dual-rail notched coupler + centered `150 µm` T-flux line. No full-chip EM simulation and no Stage 3 fab GDS have been produced. Revision history: [notes/revision_history.md](notes/revision_history.md).
 
 ![Design13 r9 whole chip — 30 x 30 mm Surface-17](fig/chip.png)
 
@@ -34,7 +34,7 @@ Rotated distance-3 surface code (**Surface-17**) layout on a `30 × 30 mm` die:
 | **Flux line** | **Centered shorter straight T** (`fbl_t_x = 0 µm`, `fbl_t_length = 150 µm`, `x ∈ [-75, +75] µm`) under the hub's flat `-y` edge, both ends shorted | Symmetric return paths ($L_{\text{left}} \approx L_{\text{right}}$) cut nearest-neighbour crosstalk in half (`~-0.17%`) while maintaining own `M ≈ 0.86 pH` (`I_Φ0 ≈ 2.39 mA`) |
 | **JJ orientation** | Manhattan fingers strictly along x / y. Qubit JJs 0/180°; coupler SQUID JJs follow the coupler orientation (0/90/180/270°) | Fab rule (Manhattan two-angle evaporation). 90° is allowed on one chip without extra test coupons (user, 2026-11-28); 45° is never allowed |
 | **Readout** | 4 diagonal shared-bus λ/2 Purcell filters (`u_purcell = 5.85 mm`, `PF_XC_MM = 7.15 mm`, `~8.65 mm` cavity, zero self-intersections) + 12 outer λ/4 (`ShortToGround`) & 5 inner λ/2 (`OpenToGround`) readout resonators (`6.85–7.17 GHz`); no airbridges on any resonator / Purcell line | Preserves resonator Q_i and resolves the 5 inner-qubit length overruns |
-| **Control routing** | 17 XY + 24 flux lines routed by [`code/general/octilinear_router_fast.py`](../code/general/octilinear_router_fast.py) (or legacy `octilinear_router.py`, [`skill/airbridge.md`](../skill/airbridge.md) §4a) | `≥ 180 µm` CPW clearance by construction, crossings only at `90°` with `35 µm`-arch bridges (`108` L20 crossovers with `fast` vs `152` with v1, `-28.9%`), ground stitching on every line |
+| **Control routing** | 17 XY + 24 flux lines routed by [`code/layout/octi_pathfinder.py`](../code/layout/octi_pathfinder.py) ([`skill/airbridge.md`](../skill/airbridge.md) §4a) | `≥ 180 µm` CPW clearance by construction, crossings only at `90°` with `35 µm`-arch bridges (`108` L20 crossovers with `fast` vs `152` with v1, `-28.9%`), ground stitching on every line |
 
 ---
 

@@ -19,11 +19,18 @@ Modules use flat names (e.g. `from tmon_coupler_dolan_nthu import TmonCouplerDol
 ## Rules for every component
 
 1. **ASCII sketch** of the geometry (orientation 0) with pins and option names in the module or class docstring.
-2. **Minimum metal width 4 µm** ([chip_drc.md C12a](chip_drc.md)): enforce every option-defined ground strip with `metal_width.require_strip()` in `make()`. Exempt: resonator parts (including `CoupledLineTee` / coupled-line tees, readout & Purcell resonators, resonator capacitors) and the die-ID label; junction metal is outside this rule.
+2. **Minimum metal width 4 µm** ([chip_drc.md C12a](chip_drc.md)): enforce every option-defined ground strip with `metal_width.require_strip()` in `make()`. Exemptions are listed there.
 3. **Mask vs. simulation:** `jj_metal='False'` drops junction metal (junction-free mask); fab variants (`*_fab.py`) add contact notches only (create `*_fab.py` only in Stage 3 when preparing fab exports, not during Stage 1 draft layout); `flux_as_ground='True'` merges a shorted flux line into ground for Q3D.
 4. **Labels:** die / design ID height `LABEL_SIZE_UM` = 150 µm (`marker/xmark.py`).
-5. **Post-edit check:** in Stage 1, verify with `metal_width.require_strip()` / `check_component()`; in Stage 3 (fab mask export), run `python -I code/layout/check_metal_width.py <mask>.gds` (or `design_exemptions(design)` + `check()`).
+5. **Post-edit check:** in Stage 1, verify with `metal_width.require_strip()` / `check_component()`; mask checks are Stage 3 only ([chip_drc.md §D](chip_drc.md)).
 6. **Keep-out polygons (markers and coupons):** marker and coupon `QComponent`s (`marker/*`, `junction_test_coupon.py`) must expose their keep-out regions (e.g. a `keepouts()` method returning Shapely polygons in design units, or named ground-opening polygons) so QGeometry-level clearance checks (`check_keepouts`, [layout_structure.md](layout_structure.md)) can verify route clearance in Stage 1 before GDS export.
+7. **Rounded corners by default:** base-metal corners, convex and concave, are rounded with `corner_radius` (default `5um`, the fab mask radius; smaller on short edges; `'0um'` = square).
+   - **How:** call `round_corners(self)` ([`corner_rounding.py`](../pattern%20design/corner_rounding.py)) as the last step of `make()`. It rounds the bare region (all etches minus all metal), so a grounded electrode gets no notch at the pocket edge. Do not round its polygons one by one.
+   - **Kept square:** junction sites and CPW pins. If the junction lines do not cover the whole site (stem ends, hooks, Manhattan leads), return the placed polygons from `corner_keep()`. Pass labels and junction metal as `skip`.
+   - **Crossing etches:** when the etches of several components cross, call `round_together([...])` once at the end of the layout build. A later `design.rebuild()` of these components undoes it.
+   - **Not covered:** markers, logos, e-beam masks, resonator parts (they keep their own radius options because it affects the coupling), the already filleted `Qec*` parts, the legacy `TmonDelft`, qiskit-metal library parts, and the corners where a route's CPW slot enters a pocket.
+   - **Layouts with their own rounding step** must set `corner_radius='0um'` on those components.
+   - **Existing layouts:** a rebuild gives rounded corners, so treat the result as a new revision. Set `corner_radius='0um'` to reproduce an earlier square drawing.
 
 ## Component inventory
 
@@ -31,8 +38,9 @@ Modules use flat names (e.g. `from tmon_coupler_dolan_nthu import TmonCouplerDol
 |---|---|---|
 | `pcbport.py`, `wafer_pcbport.py` | `pcb_ports`, `wafer_pcb_ports` | PCB anchors; standard 8-port wafer ports at ±2 mm on all four sides (4 mm pitch) |
 | `bondpad.py` | `BondPad`, `add_bond_pad` | [Standard wire-bond launch pad](gds_export.md#wire-bond-launch-pad-standard) |
-| `junction_test_coupon.py` | `HookedTestJunction` | Corner / standalone test-junction coupon: floating pads, landing stems, optional Dolan recesses, and upright upper-right `F`/`T` etched label (`label='auto'`; [gds_export.md §6](gds_export.md#6-corner-test-junction-coupons)) |
+| `junction_test_coupon.py` | `HookedTestJunction`, `ManhattanTestJunction` | Dolan (`F`/`T`) and 4-probe Manhattan (`M`) test coupons ([gds_export.md §6](gds_export.md#6-corner-test-junction-coupons)) |
 | `metal_width.py` | `require_strip`, `thin_metal`, `check_component` | 4 µm minimum-metal check |
+| `corner_rounding.py` | `round_corners`, `round_together` | Default corner rounding of the base metal (rule 7) |
 | `fluxonium/fluxonium_nthu_dolan.py` | `MyFluxoniumDolan`, `FluxoniumArrayJJDolan` | Planar (NTHU) fluxonium (charge strip `cl_sep - cpw_gap` ≥ 4 µm) and its simulation model (`flux_as_ground`, arms/closure array models) |
 | `fluxonium/fluxonium_nthu_dolan_fab.py` | `MyFluxoniumDolanFab` | Adds Dolan contact notches; `contact_hooks()` returns placed notches and array direction |
 | `fluxonium/fluxonium_delft_dolan.py` | `FluxoniumDelftDolan` | **Stage 1 draft (electrically unvalidated):** standalone lab (Delft / Andersen) round-pad fluxonium (`flux_line_options.signal_leg` 'top' / 'bottom'): pocket, round pads on stems, left-wall U-loop flux line, pill readout pad, offset charge line (defaults reproduce the lab-mask Q1 base metal). No Manhattan JJ drawing; JJ + array = NTHU hairpin (`MyFluxoniumDolan._loop`, towards the flux line); `jj_metal='False'` drops leads and hairpin end. Check: `code/qubit/preview_fluxonium_delft.py` |
@@ -69,4 +77,4 @@ Modules use flat names (e.g. `from tmon_coupler_dolan_nthu import TmonCouplerDol
 | `marker/tsri_a12_mark.py` | `TSRIA12Mark` | TSRI A12 chip marks: 4 fine-cross groups + 4 coarse crosses within ±4.8 mm (layer 2), 50 µm ground opening per group; corner L marks are street artwork ([fab rules](fabrication_output.md#tsri-a12-marks)) |
 | `interconnect/indium_bump_launch.py` | `IndiumBumpLaunch` | 50-ohm flip-chip CPW-to-Indium-bump vertical GSG transition: circular UBM pad (`L1`), C1-tangent linear taper (`< 15°`), tunable concentric anti-pad, `L31` signal bump + flanking `L30` ground-return bumps (optional rear bump) |
 
-Related shared tools (in `code/`): `code/qubit/jj_resistance_model.py`, `code/ebeam/check_ebeam_junctions.py`, `code/resonator/purcell_readout_model.py`, `code/resonator/cpw_pair_cap2d.py`, `code/layout/gds_tools.py`, `code/layout/check_metal_width.py`, `code/layout/check_keepouts.py`, `code/layout/route_length_solver.py`, and `code/fab/check_marker_references.py` (marker QComponents vs. `Fabrication output/Template/` references).
+Related shared tools (in `code/`): `code/qubit/jj_resistance_model.py`, `code/ebeam/check_ebeam_junctions.py`, `code/resonator/purcell_readout_model.py`, `code/resonator/cpw_pair_cap2d.py`, `code/layout/gds_tools.py`, `code/layout/check_metal_width.py`, `code/layout/check_keepouts.py`, `code/layout/route_length_solver.py`, `code/layout/octi_pathfinder.py`, `code/layout/cpw_clearance.py`, `code/layout/round_mask.py`, `code/flux/flux_crosstalk_model.py`, and `code/fab/check_marker_references.py` (marker QComponents vs. `Fabrication output/Template/` references).

@@ -46,6 +46,7 @@ class RoutePolyline(QRoute):
 from bondpad import BondPad, add_bond_pad
 from bracket_tmon_dolan import BracketTmonCouplerDolan, BracketTmonCouplerDolanFab
 from check_keepouts import check_keepouts, collect_keepouts
+from corner_rounding import round_together
 from fluxonium_nthu_dolan import FluxoniumArrayJJDolan, MyFluxoniumDolan
 from fluxonium_nthu_dolan_fab import MyFluxoniumDolanFab
 from junction_test_coupon import HookedTestJunction
@@ -227,6 +228,9 @@ def build_design(variant='sim', overrides=None, placement_path=None, routes_path
         res = _build_route(design, route_name, spec, default_fillet, route_overrides.get(route_name))
         if res is not None:
             length_report[route_name] = res
+
+    # The pockets cross, so their corners are rounded as one shape (after the last rebuild of the length solver).
+    round_together([design.components[n] for n in ('FX1', 'FX2', 'TC')])
 
     if ebeam_junctions:
         from ebeam_junction_placement import add_ebeam_junctions

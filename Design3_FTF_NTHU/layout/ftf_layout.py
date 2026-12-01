@@ -249,7 +249,7 @@ def build_design(for_process=False, fx_options=None, tmon_options=None, fx_x=Non
     y_tc = Y0 - pg / 2 - ph / 2
     design = designs.DesignPlanar()
     design.overwrite_enabled = True
-    design.chips.main.material = 'silicon'
+    design.chips.main.material = 'silicon_eps11p45'     # eps_r 11.45 (user 2026-11-30; 11.9 before)
     design.variables['cpw_width'] = CPW_WIDTH
     design.variables['cpw_gap'] = CPW_GAP
     design.chips.main.size.size_x = '10mm'

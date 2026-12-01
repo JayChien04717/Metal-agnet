@@ -1,167 +1,159 @@
 # Skill: Single-die GDS export, launch pads, cheesing, and test coupons
 
-How a single-die mask GDS is built and exported for any Design. Design-specific export options, port assignments, and F/T coupon assignments belong in each Design's `README.md` / `design.json` / `notes/`.
-
-For 4-inch wafer assembly (streets, placement IDs, tone inversion, e-beam site markers, and delivery packaging), see [fabrication_output.md](fabrication_output.md).
+How to export one die of any Design. Design-specific options, ports and coupon choices stay in `Design<N>/`. Wafer assembly and deliveries are in [fabrication_output.md](fabrication_output.md).
 
 ---
 
-## 1. Electrical geometry and fabrication
+## 1. Simulation and fab geometry
 
-The fab draws every Josephson junction, junction array, and test junction. The base-metal mask therefore holds **no junction cell and no junction-related metal** (leads, JJ stubs, array closing ends, SQUID blocks), unless a Design explicitly keeps landing electrodes for the fab. Drawn e-beam junction layers (11–14, [ebeam_junction.md](ebeam_junction.md)) are added only when chosen in step 3 of Section 2.1.
-
-* Every component with junction-related metal has a `jj_metal` option (default `'True'` for simulations). The mask GDS is built with `jj_metal=False`.
-* `export_gds` empties the `junction` QGeometry table, so no JJ library is needed.
-* Q3D and HFSS render the unnotched simulation `QComponent` directly from QGeometry (the junction table provides lumped elements). A GDS export cannot encode those boundary conditions—never import a GDS into a solver.
-* A companion simulation/reference GDS (`*_sim.gds`) preserves solver geometry on layer 1 and annotates lumped junction sheets on layer 50/0 (record and figure source only).
-* Fabrication `QComponent` variants (`*_fab.py`, enabled via `fab_contacts=True`) add Dolan contact hooks (2 µm wide × 4 µm deep; transmon ground-side cuts use a signed +2 µm local x offset). Confirm clear junction gaps and that hooks do not sever the landing pads. Resonator-only chips need no junction hooks.
+* **The base-metal mask has no junctions or junction metal** (leads, stubs, array ends, SQUID blocks), unless the Design explicitly keeps landing electrodes. Build it with `jj_metal=False`; `export_gds` also empties the `junction` table. E-beam junction layers (11–14) are added only if chosen in §2.1.
+* **Q3D and HFSS render the simulation `QComponent`s directly.** Never import a GDS into a solver: it has no lumped elements or boundaries.
+* **`*_sim.gds`** records the solver geometry on layer 1 and marks the junction sheets on `50/0`. It is for records and figures only.
+* **Fab variants** (`*_fab.py`, `fab_contacts=True`) add Dolan hooks, 2 µm wide × 4 µm deep; transmon ground-side cuts use a signed +2 µm local x offset. Check that the junction gaps are clear and that no hook cuts a pad. Manhattan sites and resonator-only chips have no hooks.
 
 ---
 
 ## 2. How to export
 
-There is one geometry source: the Design's `layout/` `build_design()`. Simulations render it directly into Q3D / HFSS (`jj_metal=True`, lumped junctions, no hooks, no cheese). GDS files are a separate render of the **same** `build_design()`. Never edit a GDS by hand.
+Simulations and GDS files both come from the same `build_design()`. Never edit a GDS by hand. In Stage 1, export only `*_sim.gds` ([skill.md §2.0](skill.md#20-three-stage-gate-rule-do-not-jump-ahead)).
 
-> **Stage gate reminder ([skill.md §2.0](skill.md#20-three-stage-gate-rule-do-not-jump-ahead)):** During **Stage 1 (draft layout & visual review)**, export **only** the clean reference `*_sim.gds` so `code/layout/plot_design_figs.py` can render `fig/chip.png` for user inspection. Do **not** build `*_fab.py` hooks, place e-beam junctions, export `*_fab.gds`, or run fab mask checks until **Stage 3** (after the user has reviewed the layout figures, confirmed simulation parameters, and requested fabrication output).
-
-### 2.1 Fab GDS workflow (Stage 3 only)
+### 2.1 Fab GDS workflow
 
 <a id="21-fab-gds-workflow"></a>
 
-Produce a fab GDS in this order—do not skip or reorder steps:
+**Stage 3 only.** Follow these steps in order:
 
-1. **Simulation parameters confirmed:** the Design's `design.json` records adopted runs and `final_selection` ([parameter_provenance.md](parameter_provenance.md)). Use those exact `build_design()` options with no geometry retuning. If unconfirmed, stop and ask.
-2. **Swap to fab components:** build with `jj_metal=False` and `fab_contacts=True` (plus any Design-specified landing-pad option). Only this swap differs from the simulation geometry.
-3. **Ask the user** about each item below (unless already specified for this export) and record the answers:
+1. **Confirmed parameters:** `design.json` must have the adopted runs and `final_selection` ([parameter_provenance.md](parameter_provenance.md)). Use exactly those options, with no retuning. If they are not confirmed, stop and ask.
+2. **Fab components:** use `jj_metal=False` and `fab_contacts=True` (where supported), plus any landing-pad option set by the Design. Change nothing else.
+3. **Ask the user** about every item that has not been decided for this export, and record the answers:
 
    | Item | Question | Rules |
    |---|---|---|
-   | Single die or wafer | One 10 mm die, or a 4-inch wafer assembly (which grid)? | Section 3, [fabrication_output.md](fabrication_output.md) |
-   | E-beam site | NTHU, TSRI, or NCKU? | [fabrication_output.md §2](fabrication_output.md#2-alignment-markers-by-e-beam-site) |
-   | Alignment markers | Site markers and bare rectangles (NTHU TiAu wafer + chip; TSRI pending; NCKU none) | [fabrication_output.md §2](fabrication_output.md#2-alignment-markers-by-e-beam-site) |
-   | E-beam junction layers | Draw junctions (`FluxoniumJunctionDolan` / `TransmonJunctionDolan`) or leave empty for fab? If drawn: per-JJ EJ and layer map | [ebeam_junction.md](ebeam_junction.md) |
-   | Corner test junctions | Include the four F/T coupons? Which corner gets F / T? | Section 6 |
-   | Die ID / design ID | Label text (must not start with a component name) | Section 3 |
+   | Single die or wafer | One 10 mm die or a 4-inch wafer? Which grid? | §3, [fabrication_output.md](fabrication_output.md) |
+   | E-beam site and markers | NTHU, TSRI or NCKU? Which site markers? | [fabrication_output.md §2](fabrication_output.md#2-alignment-markers-by-e-beam-site) |
+   | Airbridges | Use the Stage 1 answer; ask if there is none. If yes, which bridge layers go to the fab? If no, none | [airbridge.md](airbridge.md) |
+   | E-beam junctions | Draw them (Dolan or Manhattan) or leave the sites empty? If drawn, what are the per-JJ EJ and layers? | [ebeam_junction.md](ebeam_junction.md) |
+   | Test coupons | Include any? Which types (`F`, `T`, `M`) and how many? **They go in open ground that passes `check_keepouts`, not at fixed corners** | §6 |
+   | Design ID | What text? It must not start with a component name | §3 |
 
-4. **Render** with `export_gds(design, path, fab=True)` from `code/layout/gds_tools.py` (always pass `fab=True` so `short_segments_to_not_fillet = False` fillets every CPW corner):
-   - **Corner rounding (`R = 5 µm`):** apply `round_mask(raw, rounded, radius_um=5.0)` (from `Design3_FTF_NTHU/layout/components/round_mask.py`) to the uncheesed positive layer-1 metal so all 90° interior/exterior corners are rounded (`R = 5 µm`, auto-scaled on short edges such as 2 µm Dolan hooks), then run `write_wafer_gds()` to restore the exact ±5000 µm die perimeter corners, and etch the standalone die ID afterwards so text stays crisp.
-   - **Cheese goes in last**, after rounding, hooks, coupons, junction layers, and marker openings are final, so its 50 µm keep-out sees every etch.
-   - Single die: `fab=True` cheeses the ground (Section 4).
-   - Wafer: render with `fab=True, cheese=False`, apply `round_mask(..., 5.0)` + `write_wafer_gds()`, and rebuild the ground grid on the die with `wafer_cheese_grid.replace_wafer_cheese(..., launches=wafer_pcb_ports, rounded=True)` (Section 3).
-5. **Check** per Section 3, then package deliveries per [fabrication_output.md](fabrication_output.md).
+4. **Render**, always with `fab=True` so every CPW corner is filleted:
+   1. If junctions are drawn, add them inside `build_design()` (below).
+   2. Run `export_gds(design, raw, fab=True, cheese=False)`.
+   3. Run [`round_mask(raw, rounded, radius_um=5.0)`](../code/layout/round_mask.py). It rounds 90° layer-1 corners to `R = 5 µm` (less on short edges such as hooks) and copies all other layers unchanged.
+   4. Run `write_wafer_gds()` to restore the sharp ±5000 µm die outline. It sets layer-1 metal to datatype 0 and keeps the other layers. Artwork outside the die outline makes it raise an error.
+   5. Etch the die ID after rounding, so the text stays sharp.
+   6. Open the marker rectangles, then **cheese last**, once every etch is final. On wafer dies use `wafer_cheese_grid.replace_wafer_cheese(..., launches=wafer_pcb_ports, rounded=True)` (§3). The renderer's own cheese (§4) is only for a standalone die and must never be delivered on a wafer.
+   7. List the layers in the final GDS and check that every required one is there.
+5. **Check** (§3), then prepare deliveries with [fabrication_output.md](fabrication_output.md).
 
-**E-beam junction layers in the render:** when drawn junctions are chosen in step 3, place them inside `build_design()` via [`code/ebeam/ebeam_junction_placement.py`](../code/ebeam/ebeam_junction_placement.py) `add_ebeam_junctions()`, reading placed hooks from `MyFluxoniumDolanFab.contact_hooks()` / `TmonCouplerDolanNthuFab.contact_hooks()` on layers 11–14. Render with `export_gds(design, path, fab=True, datatype0_layers=(11, 12, 13, 14))` so positive shapes write as datatype 0. A simulation build must refuse `ebeam_junctions=True`.
+**Drawn junctions:** call [`add_ebeam_junctions()`](../code/ebeam/ebeam_junction_placement.py). It reads `contact_hooks()` (Dolan, layers 11–14) or `manhattan_sites()` (Manhattan, layers 11–12). Export with `datatype0_layers=(11, 12, 13, 14)` so these layers use datatype 0. Simulation builds must refuse `ebeam_junctions=True`.
 
 ### 2.2 Code rules
 
-1. Use only the shared functions in `code/layout/gds_tools.py` (`export_gds`, `apply_fab_gds_options`, `plot_gds`, `junction_window`). Never copy them into a Design.
-2. `export_gds` mutates the design in place (emptying the junction table), so build a fresh design for each output file.
-3. In **Stage 1 (draft layout)**, write only the unnotched reference / simulation GDS (`*_sim.gds`) required by `plot_design_figs.py`. In **Stage 3 (fab export)**, write the matching pair: `*_sim.gds` and `*_fab.gds`.
+1. Use the shared functions in `code/layout/gds_tools.py` (`export_gds`, `apply_fab_gds_options`, `plot_gds`, `junction_window`) and never copy them into a Design.
+2. `export_gds` changes the design object, so build a new design for each file.
+3. Stage 1 writes only `*_sim.gds`. Stage 3 writes a matching `*_sim.gds` and `*_fab.gds`.
 
 ### 2.3 Which GDS files may be written
 
-Write a GDS only when something downstream consumes it. Every GDS left on disk must be one of these:
-
-| Role | Where | When | Consumer |
+| Role | Where | When | Used by |
 |---|---|---|---|
-| `<Design>_<date>[_<variant>]_rN_sim.gds` | `Design<N>/gds/` | Stage 1 onward | layout figures, record of solver geometry |
-| `<Design>_<date>[_<variant>]_rN_fab.gds` | `Design<N>/gds/` | Stage 3 only | fab / wafer assembly input |
-| Delivery files (`_positive`, `_etch`, `_ebeam_<SITE>`) | `Fabrication output/<date>/` | Stage 3, on request | the fab ([fabrication_output.md §4](fabrication_output.md#4-folder-layout-and-marker-references)) |
-| Fixed marker references | `Fabrication output/Template/` | never rewritten | scripts read them in place |
+| `<Design>_<date>[_<variant>]_rN_sim.gds` | `Design<N>/gds/` | From Stage 1 | Figures, solver-geometry record |
+| `<Design>_<date>[_<variant>]_rN_fab.gds` | `Design<N>/gds/` | Stage 3 | Fab / wafer assembly |
+| `_positive`, `_etch`, `_ebeam_<SITE>` | `Fabrication output/<date>/` | Stage 3, on request | The fab ([§4](fabrication_output.md#4-folder-layout-and-marker-references)) |
+| Marker references | `Fabrication output/Template/` | Never rewritten | Scripts read them in place |
 
-Rules:
+1. **One file per role and revision.** Use `_<variant>` only for a different chip that will be simulated or made.
+2. **No inspection files.** Do not save previews, marker-only layers, overlays, diffs, extracts or intermediate booleans as GDS; use PNG or JSON. Write intermediates to a temporary folder and delete them when the script ends (as `invert_wafer_tone.py` does). Options such as `--marker-gds` stay off unless the user asks.
+3. **Write the final name directly.** Never copy or rename a GDS or put it in another folder; point the script at the original. Two files with the same SHA256 are an error. The optional `Single die gds/` copies ([fabrication_output.md §4](fabrication_output.md#4-folder-layout-and-marker-references)) are the only exception, and only if the user asks for them.
+4. **Each new revision gets a new `rN`.** Move older files to `gds/previous/` unless `design.json` still uses them. Delete one only if the user agrees or the layout code at a recorded commit can rebuild it: GDS files are not on GitHub.
+5. **Before ending the turn,** list every GDS you wrote and its role. Delete any you wrote that do not fit the table.
 
-1. **One file per role per revision.** `_<variant>` is allowed only for a genuinely different chip that will itself be simulated or fabricated, not for a view of the same chip.
-2. **No inspection GDS.** Previews, marker-only layers, overlays, before/after diffs, single-layer extracts, and intermediate booleans are not saved as GDS. Show them as PNG figures or record the check in JSON. If a script needs an intermediate GDS, stage it in a temporary folder and delete it when the script ends (as `export_wafer_test_junctions.py` and `invert_wafer_tone.py` do). Script options that write extra GDS (e.g. `tiau_marker_overlay.py --marker-gds`) stay off unless the user asks.
-3. **Write the final name directly.** Never copy or rename a GDS to make another file; two files with the same SHA256 are an error.
-4. **Do not copy a GDS into another folder** to make it available; point the consuming script at the original path.
-5. **Superseded revisions:** a new revision gets a new `rN`; move superseded files out of the active `gds/` folder (`gds/previous/` or delete; git keeps history) unless `design.json` still adopts them.
-6. **Before ending the turn,** list every GDS written in the turn with its role, and delete anything that has no row in the table above.
-
-Older Designs contain legacy roles (`_reference`, `_mask`, `_ebj_preview`, `_ebeamjj`). Keep the existing files, but do not create new files with these suffixes: a reference is `_sim`, a drawn e-beam junction build is `_fab`, and a preview is a PNG.
+Keep older files named `_reference`, `_mask`, `_ebj_preview` or `_ebeamjj`, but do not make new ones. Use `_sim`, `_fab` or a PNG instead.
 
 ---
 
 ## 3. Checks after an export
 
-1. **KLayout check:** units µm, chip outline exact (10 × 10 mm die: −5000 … +5000 µm).
-2. **Junction sites:** empty gaps (or only explicitly requested landing electrodes).
-3. **Sync:** re-export after any geometry change; commit GDS and figures together ([layout_figures.md](layout_figures.md)).
-4. **Etch survival probe:** verify every etched feature survived export (e.g. `gdstk` `polygon.contain` inside each flux-line / CPW gap). **Known `qiskit_metal` pitfall:** a die-ID label starting with a component name (e.g. `TCZ00` when a component is named `TC`) causes the renderer to silently drop that component's flux-line and route etches. Never start a die ID with a component name.
+1. In KLayout, the units are µm and a 10 mm die spans exactly −5000 to +5000 µm.
+2. Junction gaps are empty, except for layers or landing electrodes that were asked for.
+3. Run the mask checks in [chip_drc.md §D](chip_drc.md). After any geometry change, export again and update the figures ([layout_figures.md](layout_figures.md)).
+4. **Every etch survived:** probe the inside of each flux-line and CPW gap (e.g. gdstk `polygon.contain`). **Known bug:** if a die ID starts with a component name (e.g. `TCZ00` with a component `TC`), `qiskit_metal` silently drops that component's etches.
 
 ### Wafer cheese grid and launch clearance profile
 
-For wafer fab exports, [`code/fab/wafer_cheese_grid.py`](../code/fab/wafer_cheese_grid.py) rebuilds ground perforations in the merged positive-metal ground (layer 1/0): the main ground **and every ground island of at least 1 mm²** (e.g. ground enclosed by a CPW loop and tied to the main ground only by air bridges). Smaller metal (signal lines, launches, qubit and coupon pads, all ≤ 0.6 mm² so far) is never perforated. To add cheese to the islands of a finished mask without touching its main ground, use `replace_wafer_cheese(..., islands_only=True)`. Every 5 × 5 µm hole (**40 µm pitch**, 20 µm axis offset so the lattice is symmetric about the die centre, 35 µm metal strip between holes) must have its **centre within x, y = ±4,500 µm** (hole edges within ±4,502.5 µm, a **497.5 µm unperforated margin** on all four sides of a 10 mm die; until 2026-11-25 the margin was 547.5 µm, i.e. centres within ±4,420 µm) and stay ≥ 50 µm from all other etches. The pitch was 20 µm (10 µm offset) until 2026-11-23; masks exported before then keep the 20 µm lattice until re-cheesed. Rationale: a metal strip of width w does not trap vortices when cooled below B ≈ 1.65 Φ₀ / w², so 35 µm strips are safe up to ≈ 2.8 µT residual field (assumes a magnetically shielded fridge; revisit if vortex loss is seen). Standalone test-junction masks keep their own renderer settings with a 500 µm edge keep-out.
+[`code/fab/wafer_cheese_grid.py`](../code/fab/wafer_cheese_grid.py) rebuilds the holes in layer-1/0 ground. This is the only definition of the wafer lattice:
 
-Around each populated wafer launch, apply the standard local cheese clearance profile (longitudinal distance measured inward from the nominal PCB anchor to the hole centre; transverse distance from launch centreline to closest hole edge, symmetric on both sides; interpolate between rows and carry the 50 µm row outward to the anchor):
+| Item | Value |
+|---|---|
+| Holes | 5 × 5 µm, **40 µm pitch**, 20 µm offset on both axes (symmetric about the die centre, 35 µm of metal between holes) |
+| Hole area | Centres within x, y = ±4,500 µm (edges within ±4,502.5 µm, leaving a 497.5 µm margin) |
+| Distance from other etches | `≥ 50 µm` |
+| Which metal | The main ground and **every ground island ≥ 1 mm²** (e.g. ground enclosed by a CPW loop). Smaller metal such as signal lines, launches and pads is never cheesed |
 
-| Inward distance from PCB anchor (µm) | Minimum transverse clearance to a hole edge (µm) |
-|---:|---:|
-| 50 | 397.5 |
-| 100 | 297.5 |
-| 150 | 247.5 |
-| 200 | 197.5 |
-| 250 | 97.5 |
-| 300 | 97.5 |
+- To add cheese only to the islands of a finished mask, use `replace_wafer_cheese(..., islands_only=True)`.
+- **Why 35 µm strips:** a strip of width `w` traps no vortices when cooled in a field below `1.65 Φ₀ / w²`, about 2.8 µT here. This assumes a shielded fridge; check again if vortex loss appears.
+- Masks from before 2026-11-23 have a 20 µm pitch, and those from before 2026-11-25 have a 547.5 µm margin, until they are re-cheesed.
+- Standalone test-junction masks keep their own settings and 500 µm edge margin.
+
+At each populated wafer launch, also keep this distance on both sides. The inward distance runs from the nominal PCB anchor to the hole centre; the clearance runs from the launch centreline to the nearest hole edge. Interpolate between rows, and use the 50 µm row out to the anchor.
+
+| Inward distance (µm) | 50 | 100 | 150 | 200 | 250 | 300 |
+|---|---:|---:|---:|---:|---:|---:|
+| Minimum clearance (µm) | 397.5 | 297.5 | 247.5 | 197.5 | 97.5 | 97.5 |
 
 ### 10 mm wafer die standard
 
-Every 10 mm wafer die mask follows the same frame:
-
-- **Die boundary & perimeter:** centred 10.000 × 10.000 mm square on layer 1/0, continuous ground perimeter reaching ±5000 µm on both axes.
-- **Launches:** nominal PCB anchors from [`pattern design/wafer_pcbport.py`](../pattern%20design/wafer_pcbport.py):
-  - Eight-port dies (4-fold symmetric, 4 mm pitch on all four sides for a centred 10 mm chip in a 10.4 × 10.4 mm package cutout): sides at x = ±4.5 mm, y = ±2.0 mm (P1/P6 at +2.0 mm, P2/P5 at −2.0 mm); top/bottom at x = ±2.0 mm, y = ±4.5 mm (P3/P8 at −2.0 mm, P4/P7 at +2.0 mm).
-  - Two-port dies: centred side ports at (±4.5, 0) mm.
-  - Spare ports are grounded at their neck.
-- **Test-junction coupons:** optional `HookedTestJunction` coupons (F/T styles, Section 6) placed in remaining open ground where they pass `code/layout/check_keepouts.py` (**≥ 100 µm** from both NTHU TiAu and TSRI A12 marker openings and active circuitry); omitted on resonator-only chips without junctions. (The legacy `(±4.20, ±4.00) mm` corner positions conflict with TSRI A12 coarse crosses and are retired for site-portable dies.)
-- **Standalone design ID:** placed in the upper-left margin, 50 µm inside both edges (150 µm height, `marker/xmark.py`). Assembled wafers add placement-specific IDs in the upper-right corner ([fabrication_output.md](fabrication_output.md#4-inch-wafer-placement-ids)).
-- **Reproducing a wafer die mask:** follow the design-agnostic pipeline in [layout_structure.md §4](layout_structure.md#4-shared-fab-export-pipeline) (`build_design(variant='fab') → export_gds → wafer_cheese_grid.replace_wafer_cheese → check_metal_width.py + check_keepouts.py`). Do not add new Design branches to the legacy `export_wafer_test_junctions.py`.
+- **Outline:** a centred 10.000 × 10.000 mm square on 1/0, with an unbroken ground edge out to ±5000 µm.
+- **Launches:** use the PCB anchors in [`wafer_pcbport.py`](../pattern%20design/wafer_pcbport.py).
+  - **Eight ports** (4 mm pitch on each side; 10.4 × 10.4 mm package cutout): sides at x = ±4.5, y = ±2.0 mm (P1/P6 at +2.0, P2/P5 at −2.0); top and bottom at x = ±2.0, y = ±4.5 mm (P3/P8 at −2.0, P4/P7 at +2.0).
+  - **Two ports:** (±4.5, 0) mm.
+  - Ground spare ports at their neck.
+- **Test coupons:** optional; see §6.
+- **Design ID:** 150 µm high (`marker/xmark.py`), 50 µm from the top and left edges. Wafer assembly adds its own ID at the upper right ([fabrication_output.md](fabrication_output.md#4-inch-wafer-placement-ids)).
 
 ### Wire-bond launch pad standard
 
-Use the shared `QComponent` in [`pattern design/bondpad.py`](../pattern%20design/bondpad.py): call `add_bond_pad` for nominal PCB anchors (it offsets the taper origin inward along the pad normal), or `BondPad` directly when the taper origin is specified explicitly.
+Use [`bondpad.py`](../pattern%20design/bondpad.py): `add_bond_pad` starts from a PCB anchor and moves the taper inward; `BondPad` takes the taper position directly.
 
-| Parameter | Standard value |
+| Parameter | Value (µm) |
 |---|---:|
-| Bonding metal width | 400 µm |
-| Bonding metal length along the route | 300 µm |
-| Side clearance from metal to ground | 200 µm each side |
-| Clearance behind the pad | 50 µm |
-| Linear taper length | 300 µm |
-| Straight lead between taper and `tie` pin | 30 µm |
-| Inward shift from nominal PCB anchor | 250 µm |
+| Bonding metal, width × length along the route | 400 × 300 |
+| Gap from metal to ground, each side | 200 |
+| Gap behind the pad | 50 |
+| Linear taper length | 300 |
+| Straight lead from taper to `tie` pin | 30 |
+| Inward shift from the PCB anchor | 250 |
 
-* The `tie` pin inherits the connected CPW width and gap; the `bond` pin sits on the back edge of the 400 µm pad facing the chip edge across the 50 µm gap.
-* On a 10 mm chip with nominal anchors at ±4.5 mm, the etch stops 100 µm from the die edge.
-* The 300 µm pad taper is exempt from the generic `< 15°` taper-angle DRC check ([chip_drc.md](chip_drc.md)).
-* Apply the local cheese clearance profile above around every populated wafer launch. Preserve existing solver results with their original launch geometry and re-render for any new whole-chip driven validation.
+* `tie` takes the CPW width and gap. `bond` is on the pad's back edge and faces the chip edge across the 50 µm gap.
+* With anchors at ±4.5 mm on a 10 mm chip, the etch stops 100 µm from the die edge. The taper is exempt from B4.
+* Existing results keep the launch geometry they were run with. New full-chip driven checks use the current one.
 
 ---
 
 ## 4. Fab / cheesing settings (`fab=True`)
 
-Implemented in `apply_fab_gds_options()` (`code/layout/gds_tools.py`, design units in mm so `0.005 = 5 µm`, `0.040 = 40 µm`):
+`apply_fab_gds_options()` in `gds_tools.py` sets these values (design units are mm):
 
 | Option | Value | Meaning |
 |---|---|---|
-| `short_segments_to_not_fillet` | `False` | Fillet every corner (keep every route segment ≥ 2 × fillet). |
-| `tolerance` | `1e-6` (1 µm) | Tolerance for filleted path outlines. |
-| `fabricate` | `True` | Write only the final mask; drop intermediate keep-out / hole cells. |
-| `negative_mask` | `dict(main=[2])` | Layer 1 (all metal) stays **positive**. |
-| `no_cheese['buffer']` | `'50um'` | No holes within 50 µm of any etched feature. |
-| `no_cheese['view_in_file']['main']` | `{1: False, 2: False}` | Keep-out region not written to file. |
-| `cheese['view_in_file']['main']` | `{1: True, 2: False}` | Cheese layer 1 ground only. |
-| `cheese_0_x`, `cheese_0_y` | `0.005` (5 × 5 µm) | Square holes. |
-| `delta_x`, `delta_y` | `0.040` (40 µm) | Hole pitch: **40 µm** (35 µm metal between holes), the same lattice as `code/fab/wafer_cheese_grid.py` (Section 3). Was `0.020` (20 µm) until 2026-11-23; masks exported before then keep the 20 µm lattice. |
-| `cheese['edge_nocheese']` | `'0.5mm'` | Base renderer margin. Wafer exports re-cheese with `wafer_cheese_grid.py` (hole centres within ±4,500 µm, 497.5 µm margin, lattice symmetric about the die centre); never deliver the renderer's own cheese. |
+| `short_segments_to_not_fillet` | `False` | Fillet every corner (needs B2) |
+| `tolerance` | `1e-6` (1 nm) | Path outline tolerance |
+| `fabricate` | `True` | Write only the final mask |
+| `negative_mask` | `dict(main=[2])` | Layer 1 stays **positive** |
+| `no_cheese['buffer']` | `'50um'` | Distance from holes to etches |
+| `no_cheese['view_in_file']['main']` | `{1: False, 2: False}` | Do not write the keep-out region (`1/99`, which is not metal) |
+| `cheese['view_in_file']['main']` | `{1: True, 2: False}` | Cheese only layer 1 (off with `cheese=False`) |
+| `cheese_0_x/y`, `delta_x/y` | `0.005`, `0.040` | 5 µm holes, 40 µm pitch |
+| `cheese['edge_nocheese']` | `'0.5mm'` | Margin for standalone dies only; wafer dies use the lattice in §3 |
 
-Fab GDS layers: `1/100` cheesed ground (`TOP_main_1_Cheese_100`), `1/10` and `1/11` pads/islands/CPW centre conductors. Without cheesing, ground is on `1/0`.
+**Fab layers:** `1/100` is cheesed ground (`TOP_main_1_Cheese_100`); `1/10` and `1/11` are pads, islands and CPW centre conductors. Without cheese, ground is on `1/0`. `check_metal_width.py` merges them all.
 
 ---
 
-## 5. Units and cell cleanup
+## 5. Units and cleanup
 
-`qiskit_metal` writes mm; `_prune_gds` re-reads with `units='convert'` and writes **µm** (`unit=1e-6`, `precision=1e-9`). (Using `gdspy`'s default `units='skip'` keeps mm numbers labelled as µm, making a 10 mm chip appear 10 µm wide in KLayout.) Unreferenced cells and the dangling `Cheese_diff` reference are pruned.
+`qiskit_metal` writes mm. `_prune_gds` reads the file with `units='convert'` and writes **µm** (`unit=1e-6`, `precision=1e-9`). With gdspy's default `units='skip'`, a 10 mm chip looks 10 µm wide. It also removes unused cells and the broken `Cheese_diff` reference.
 
 ---
 
@@ -169,14 +161,14 @@ Fab GDS layers: `1/100` cheesed ground (`TOP_main_1_Cheese_100`), `1/10` and `1/
 
 <a id="6-corner-test-junction-coupons"></a>
 
-Chips with Josephson junctions can include probe coupons for fabrication process monitoring wherever open ground remains (resonator-only chips without junctions omit them):
-- **Component:**
-  - **Dolan:** `HookedTestJunction` ([`pattern design/junction_test_coupon.py`](../pattern%20design/junction_test_coupon.py)), declared directly in each Design's `placement.json` ([layout_structure.md](layout_structure.md)).
-  - **Manhattan (4-probe):** `ManhattanTestJunction` ([`pattern design/junction_test_coupon.py`](../pattern%20design/junction_test_coupon.py)), two symmetric dual-pad electrodes (4 probe pads `120 × 120 µm`, `100 µm` inner gap, `5 µm` crossbar at `y = ±35 µm`, total `340 × 310 µm` in an etched pocket with default `'M'` label) with tapered 45° `manhattan_leads.py` landing leads and `manhattan_sites()` / `keepouts()`.
-- **Geometry:** two floating 100 × 300 µm pads with 10 µm landing stems, 2 × 4 µm Dolan recesses in each stem tip when `fab_contacts=True`, inside an etched 230 × 820 µm pocket.
-- **Styles & upper-right label:**
-  - **F** (fluxonium): 30 µm opening with recesses facing each other (room for a 60 µm array envelope).
-  - **T** (transmon): 5 µm opening with the upper recess offset by +2 µm.
-  - **Etched `F` / `T` label:** every coupon etches an upright `F` or `T` character (`label='auto'` by default in `HookedTestJunction`, `label_size='150um'`, `label_gap='40um'` to the right of the pocket's upper-right corner) so the style is visually identifiable on the mask and in the microscope. Included in `keepouts()`.
-- **Placement & clearance:** place coupons in open ground regions so every pocket passes `code/layout/check_keepouts.py` (**≥ 100 µm** from both NTHU TiAu and TSRI A12 marker openings and from active circuitry/routes). Avoid the legacy `(±4.20, ±4.00) mm` corner slots, which collide with TSRI A12 coarse crosses.
-- **Junction:** never drawn on the base-metal mask; 50 µm cheese keep-out applies around the pocket.
+Optional process monitors for chips with junctions, from [`junction_test_coupon.py`](../pattern%20design/junction_test_coupon.py). List them in `placement.json`.
+
+| | `HookedTestJunction` (Dolan) | `ManhattanTestJunction` (4-probe) |
+|---|---|---|
+| Geometry | Two floating 100 × 300 µm pads with 10 µm stems in a 230 × 820 µm pocket; 2 × 4 µm hooks in the stem tips with `fab_contacts=True` | Four 120 × 120 µm pads in two electrodes (100 µm inner gap, 5 µm crossbars at y = ±35 µm, 340 × 310 µm in total) with tapered 45° leads from `manhattan_leads.py` |
+| Label | **F** (fluxonium): 30 µm opening, hooks face each other (fits a 60 µm array). **T** (transmon): 5 µm opening, upper hook offset +2 µm | **M** |
+| Interface | `keepouts()` | `keepouts()`, `manhattan_sites()` |
+
+- **Label:** etched upright at the pocket's upper-right corner (`label='auto'`). For `F`/`T` it uses `label_size='150um'` and `label_gap='40um'`. It is part of `keepouts()`.
+- **Position:** open ground where `check_keepouts` passes (`≥ 100 µm` from both sites' marker openings and from active circuitry). Do not use the retired `(±4.20, ±4.00) mm` corners.
+- **Junctions** are never drawn in the base metal. Keep cheese 50 µm away from the pocket.

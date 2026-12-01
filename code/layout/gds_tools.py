@@ -8,14 +8,13 @@ All Designs use the same plot function, so their figures look identical: layer 1
 white, square 10 x 10 in figure, axes in mm (skill/layout_figures.md).
 """
 
-# Project paths: explicit migration map; solver/geometry parameters are unchanged.
 from pathlib import Path as _ProjectPath
 import sys as _project_sys
 _project_root = _ProjectPath(__file__).resolve().parents[2]
-_project_sys.path.insert(0, str(_project_root / 'code' / 'general'))
-from project_paths import path as _P, string_path as _S, relocate as _relocate, configure as _configure, import_path as _I
-_configure(__file__)
-import os
+if str(_project_root / 'code' / 'general') not in _project_sys.path:
+    _project_sys.path.insert(0, str(_project_root / 'code' / 'general'))
+import project_paths as _project_paths
+_project_paths.configure(__file__)
 
 
 def export_component_polygons(design, filename, component_names):

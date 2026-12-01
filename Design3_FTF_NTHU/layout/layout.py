@@ -15,7 +15,7 @@ from shapely.ops import unary_union
 
 sys.path.insert(0, _I('Design3_FTF_NTHU'))
 from run_q3d import Dict, build_variant, layout as baseline
-from fluxline import B2_FLUX_OPTIONS
+from fluxline import T_FLUX_OPTIONS
 
 
 # Upper and lower arms on each side share the same reach past the pad edge, in µm.
@@ -68,7 +68,7 @@ def build_design(rounded=True, arm_lengths=ARM_LENGTHS, tc_readout=False, ebeam_
     tmon_options = options.setdefault('tmon_options', {})
     tmon_options.setdefault('paddle_gap', '55um')
     tmon_options.setdefault('pad_head_width', '15um')
-    tmon_options.setdefault('flux_bias_line_options', Dict(B2_FLUX_OPTIONS, make_fbl=True))
+    tmon_options.setdefault('flux_bias_line_options', Dict(T_FLUX_OPTIONS, make_fbl=True, mirror='True'))  # r14: feed on the P3 side
     if not rounded:
         options.setdefault('include_test_junctions', False)
     if ebeam_junctions and (options.get('jj_metal', True) or not options.get('fab_contacts', False)):

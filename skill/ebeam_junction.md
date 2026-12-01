@@ -1,17 +1,17 @@
-# E-beam junction masks: EJ → resistance → area → drawn pattern
+# E-beam junction masks (Dolan and Manhattan): EJ → resistance → area → drawn pattern
 
-This skill covers drawing the Dolan-bridge junction layers for a fluxonium (small JJ + JJ array) or a transmon / coupler
-SQUID, sizing them from EJ, and placing them on a chip mask. Everything needed is in three files:
+How to draw and place e-beam junction layers, and how to size Dolan junctions from EJ. Sections 1–5 cover Dolan; §6 covers Manhattan.
 
 | File | Role |
 |---|---|
-| [`code/qubit/jj_resistance_model.py`](../code/qubit/jj_resistance_model.py) | EJ ↔ Rn ↔ overlap area ↔ mask widths (standard library only) |
-| [`pattern design/ebeam_junction/fluxonium_junction_dolan.py`](../pattern%20design/ebeam_junction/fluxonium_junction_dolan.py) | `FluxoniumJunctionDolan`: small JJ + array + funnel contacts ([options](../pattern%20design/ebeam_junction/fluxonium_junction_dolan.md)) |
-| [`pattern design/ebeam_junction/transmon_junction_dolan.py`](../pattern%20design/ebeam_junction/transmon_junction_dolan.py) | `TransmonJunctionDolan`: SQUID or single JJ ([options](../pattern%20design/ebeam_junction/transmon_junction_dolan.md)) |
+| [`jj_resistance_model.py`](../code/qubit/jj_resistance_model.py) | **Dolan only:** EJ ↔ Rn ↔ area ↔ mask widths (standard library only) |
+| [`fluxonium_junction_dolan.py`](../pattern%20design/ebeam_junction/fluxonium_junction_dolan.py) | `FluxoniumJunctionDolan`: small JJ, array and funnel contacts ([options](../pattern%20design/ebeam_junction/fluxonium_junction_dolan.md)) |
+| [`transmon_junction_dolan.py`](../pattern%20design/ebeam_junction/transmon_junction_dolan.py) | `TransmonJunctionDolan`: SQUID or single JJ ([options](../pattern%20design/ebeam_junction/transmon_junction_dolan.md)) |
+| [`transmon_junction_manhattan.py`](../pattern%20design/ebeam_junction/transmon_junction_manhattan.py) | `TransmonJunctionManhattan`: SQUID or single JJ ([options](../pattern%20design/ebeam_junction/transmon_junction_manhattan.md)) |
+| [`ebeam_junction_placement.py`](../code/ebeam/ebeam_junction_placement.py) | `add_ebeam_junctions()`: places either type on a chip |
+| [`check_ebeam_junctions.py`](../code/ebeam/check_ebeam_junctions.py), [`plot_ebeam_junction_parameters.py`](../code/ebeam/plot_ebeam_junction_parameters.py) | Checks and parameter figures |
 
-The checks are in [`code/ebeam/check_ebeam_junctions.py`](../code/ebeam/check_ebeam_junctions.py) and the parameter
-figures come from [`code/ebeam/plot_ebeam_junction_parameters.py`](../code/ebeam/plot_ebeam_junction_parameters.py).
-The geometry and parameter names were adopted from the NCKU fabrication team's EBL standard (2026-11).
+The Dolan geometry and parameter names come from the NCKU fabrication team's EBL standard (2026-11).
 
 ## 1. Geometry rules
 
@@ -79,22 +79,14 @@ jj_cross_electrode_width = A_actual / 110 nm - 70 nm      (rounded to the 1 nm g
 | `jj_cross_electrode_width` (nm) | Actual area (µm²) | Rn (kΩ) | EJ/h (GHz) |
 |---:|---:|---:|---:|
 | 80 | 0.01650 | 37.879 | 3.707 |
-| 100 | 0.01870 | 33.422 | 4.202 |
-| 120 | 0.02090 | 29.904 | 4.696 |
-| 150 | 0.02420 | 25.826 | 5.438 |
 | 200 | 0.02970 | 21.044 | 6.673 |
-| 250 | 0.03520 | 17.756 | 7.909 |
-| 300 | 0.04070 | 15.356 | 9.145 |
-| 350 | 0.04620 | 13.528 | 10.381 |
 | 400 | 0.05170 | 12.089 | 11.617 |
-| 450 | 0.05720 | 10.927 | 12.853 |
-| 500 | 0.06270 | 9.968 | 14.088 |
 | 600 | 0.07370 | 8.480 | 16.560 |
 
-To print the same table for another finger width, pass `--finger` (example below uses 100 nm):
+Full table for any finger width (nm):
 
-```bash
-python -I code/qubit/jj_resistance_model.py --sweep --finger 100
+```powershell
+python -I code/qubit/jj_resistance_model.py --sweep --finger 80
 ```
 
 ### SQUID from its asymmetry
@@ -197,3 +189,12 @@ These are geometric limits of the drawing, not process rules. The components rai
 | Fluxonium `array_contact_body_width` | Must cover the funnel mouth |
 | SQUID `squid_spacing` | The two branches must not overlap |
 | Upper contact body | Must reach the finger's right edge |
+
+## 6. Manhattan junctions (`TransmonJunctionManhattan`)
+
+1. **Geometry:** 45° landing pads of 4 × 8 µm. Orthogonal fingers along x and y cross at (+2, −2) µm and end in 1 µm stubs. The pads (5 × 9 µm boxes) and the finger tips have undercut / bandage boxes. In a SQUID, JJ2 is JJ1 moved by `squid_spacing` along +x, never mirrored.
+2. **Orientation:** one chip may mix 0°, 90°, 180° and 270° devices without extra coupons. **Never use 45°.** `add_ebeam_junctions()` currently accepts only components at 0° and raises an error for the others. Place rotated devices only with a rotation-aware step that has been checked; do not just remove the error.
+3. **Finger widths:** `jjN_finger_x_width` / `jjN_finger_y_width` (defaults 190 / 170 nm) are set per branch, so a SQUID can be asymmetric. The crossing centre stays fixed. **`jj_resistance_model.py` has no Manhattan calibration.** Its Dolan growth values and the default widths do not give an EJ; use widths from the fab or a Manhattan test-junction calibration, and record the source. Without one, EJ → width is `NOT SET`.
+4. **Base metal:** Manhattan components have tapered 45° leads from `manhattan_leads.py` and no Dolan hooks. `manhattan_sites()` returns the placed junction centres. The `ManhattanTestJunction` coupon has it too ([gds_export.md §6](gds_export.md#6-corner-test-junction-coupons)).
+5. **Placement:** use `add_ebeam_junctions(design, manhattan={'<component>': dict(jj1_finger_x_width='190nm', ...)})`. Main dose goes to layer 11 and undercut / bandage to layer 12 (component defaults are 1 / 2). **On a chip that also has Dolan junctions, layers 11 and 12 already hold the Dolan main dose and shadow.** Confirm the layer map with the fab and, if needed, pass other layers with `manhattan_layers`.
+6. Export as in [gds_export.md §2.1](gds_export.md#21-fab-gds-workflow), then run `check_ebeam_junctions.py`. §4 applies here too.

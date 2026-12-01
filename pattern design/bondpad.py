@@ -22,6 +22,8 @@ from math import cos, radians, sin
 from qiskit_metal import draw, Dict
 from qiskit_metal.qlibrary.terminations.launchpad_wb import LaunchpadWirebond
 
+from corner_rounding import DEFAULT_CORNER_RADIUS, round_corners
+
 
 LP = dict(chip='main', lead_length='30um', pad_width='400um', pad_height='300um',
           pad_gap='200um', taper_height='300um', back_gap='50um')
@@ -38,7 +40,7 @@ def add_bond_pad(design, name, placement, *, inset=LP_INSET, **options):
 
 
 class BondPad(LaunchpadWirebond):
-    default_options = Dict(LaunchpadWirebond.default_options, **LP)
+    default_options = Dict(LaunchpadWirebond.default_options, corner_radius=DEFAULT_CORNER_RADIUS, **LP)
 
     def make(self):
         p = self.p
@@ -59,3 +61,4 @@ class BondPad(LaunchpadWirebond):
         self.add_pin('tie', pin.coords, p.trace_width, gap=p.trace_gap)
         # 'bond': lumped-port reference plane across the back gap (HFSS pad S11, simulation/driven/hfss_pad.py)
         self.add_pin('bond', bond.coords, p.pad_width, gap=bg)
+        round_corners(self, pins=('tie',), min_turn_deg=20)     # 20: also the obtuse taper corners

@@ -8,7 +8,7 @@ funnel contacts. The rules, the EJ → area → width model and the workflow are
 ![FluxoniumJunctionDolan parameters](fluxonium_junction_dolan_parameters.png)
 
 Generate the figure with
-[`plot_ebeam_junction_parameters.py`](../../code/general/plot_ebeam_junction_parameters.py).
+[`plot_ebeam_junction_parameters.py`](../../code/ebeam/plot_ebeam_junction_parameters.py).
 
 ## Options
 

@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "design_id": "Design3_FL",
+  "status": "flux-line study; simulations in progress; nothing adopted",
+  "geometry_revision": "2026-11-30_fl_r1",
+  "copied_from": {
+    "design": "Design3_FTF_NTHU",
+    "revision": "2026-11-30_r17",
+    "requested_by": "user, chat 2026-11-30",
+    "source_sha256": {
+      "layout/build.py": "7933de02f5c05494c85c41284744208cb9667b54a33dcecd78217bb892adcc96",
+      "layout/placement_tsri.json": "1b054464314a2a7dea0f165f4f3b2068383e0a9c9c73215925778dc1e35314cd",
+      "layout/routes_tsri.json": "802f7535d12cc6cf1441572a464a2aecb807a9282dc7c98270faf5ebc2d55926"
+    },
+    "not_copied": "results, AEDT projects, GDS files, figures, notes, fab exporters and the older layouts. They belong to Design3_FTF_NTHU, and several of its scripts write to hard-coded Design3_FTF_NTHU paths.",
+    "check": "flux_design REF: all 95 QGeometry shapes identical to Design3_FTF_NTHU r17 (2026-11-30)"
+  },
+  "task": {
+    "source": "user, chat 2026-11-30",
+    "goal": "Compare three published fluxonium flux-line designs, and change and simulate them in Design3_FL to find the lowest crosstalk to the transmon coupler and to the other fluxonium.",
+    "stage": "2 (the user asked for changes and validation without a separate layout review)"
+  },
+  "airbridges": {
+    "use": false,
+    "source": "user, chat 2026-11-30 (all three designs, including C, whose paper shows airbridges)"
+  },
+  "substrate": {
+    "eps_r": 11.45,
+    "material": "silicon_eps11p45"
+  },
+  "paths": {
+    "layout": "layout",
+    "flux_designs": "layout/flux_designs.json",
+    "flux_simulation": "simulation/flux/hfss_flux_crosstalk.py",
+    "results": "results"
+  },
+  "gds": null,
+  "adopted_results": [],
+  "final_selection": {
+    "status": "pending"
+  },
+  "release_confirmation": {
+    "status": "pending"
+  }
+}

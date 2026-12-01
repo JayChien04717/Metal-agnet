@@ -27,7 +27,7 @@ Scalable **Flip-Chip (Indium micro-bumps) + C-tier Airbridge** architecture for 
      - Compact 4-leg DRC-B7 (`330 µm` pitch `≥ 322 µm`) `λ/4` meanders (`~0.95 × 0.99 mm`) achieve **`0.000 µm` length error** for **100% of qubits (including all interior qubits in `d = 3`, `d = 5`, and `d = 7`)**, coupled to straight horizontal shared-bus Purcell filters.
    - **Control-line routing + C-tier airbridges:**
      - Because a 2-chip flip-chip still has a single planar metal layer on C-tier, **Indium bumps alone cannot finish all routing** — control lines must still cross horizontal Purcell buses and orthogonal control lines on C-tier.
-     - Routed by [`code/general/octilinear_router_fast.py`](../code/general/octilinear_router_fast.py) with `≥ 180 µm` CPW clearance, `100%` `90°`-only `35 µm`-arch `L20/L21` crossover airbridges, and `L22/L23` ground-stitching airbridges every `≤ 550 µm`.
+     - Routed by [`code/layout/octi_pathfinder.py`](../code/layout/octi_pathfinder.py) with `≥ 180 µm` CPW clearance, `100%` `90°`-only `35 µm`-arch `L20/L21` crossover airbridges, and `L22/L23` ground-stitching airbridges every `≤ 550 µm`.
 
 ---
 
