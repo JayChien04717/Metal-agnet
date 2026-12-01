@@ -1,0 +1,241 @@
+{
+  "schema_version": 1,
+  "path_base": "Design root",
+  "parameters": [
+    {
+      "name": "film",
+      "value": "100 nm TiN on Si",
+      "unit": null,
+      "role": "input",
+      "source_kind": "user",
+      "source_ref": "user answer, 2026-12-01",
+      "method": "given",
+      "depends_on": [],
+      "constraints": {},
+      "status": "recorded",
+      "applicability": "current",
+      "geometry_revision": "2026-12-01_r1_draft",
+      "run_id": null
+    },
+    {
+      "name": "min_line_width",
+      "value": 1.5,
+      "unit": "um",
+      "role": "input",
+      "source_kind": "user",
+      "source_ref": "user request, 2026-12-01",
+      "method": "given",
+      "depends_on": [],
+      "constraints": {},
+      "status": "recorded",
+      "applicability": "current",
+      "geometry_revision": "2026-12-01_r1_draft",
+      "run_id": null
+    },
+    {
+      "name": "min_gap",
+      "value": 2.0,
+      "unit": "um",
+      "role": "input",
+      "source_kind": "user",
+      "source_ref": "user answer, 2026-12-01",
+      "method": "chosen option",
+      "depends_on": [],
+      "constraints": {},
+      "status": "recorded",
+      "applicability": "current",
+      "geometry_revision": "2026-12-01_r1_draft",
+      "run_id": null
+    },
+    {
+      "name": "pump_scheme",
+      "value": "4WM, no DC bias",
+      "unit": null,
+      "role": "input",
+      "source_kind": "user",
+      "source_ref": "user answer, 2026-12-01",
+      "method": "given",
+      "depends_on": [],
+      "constraints": {},
+      "status": "recorded",
+      "applicability": "current",
+      "geometry_revision": "2026-12-01_r1_draft",
+      "run_id": null
+    },
+    {
+      "name": "signal_band",
+      "value": "4-8",
+      "unit": "GHz",
+      "role": "target",
+      "source_kind": "assumption",
+      "source_ref": "default stated in the question; user did not change it",
+      "method": "default",
+      "depends_on": [],
+      "constraints": {},
+      "status": "draft",
+      "applicability": "current",
+      "geometry_revision": "2026-12-01_r1_draft",
+      "run_id": null
+    },
+    {
+      "name": "sheet_resistance_above_Tc",
+      "value": 5.7,
+      "unit": "ohm/sq",
+      "role": "input",
+      "source_kind": "literature",
+      "source_ref": "arXiv:2109.06491v1 Table 1 (100 nm film)",
+      "method": "other group's film, not the user film",
+      "depends_on": [],
+      "constraints": {},
+      "status": "draft",
+      "applicability": "unknown",
+      "geometry_revision": "2026-12-01_r1_draft",
+      "run_id": null
+    },
+    {
+      "name": "Tc",
+      "value": 4.5,
+      "unit": "K",
+      "role": "input",
+      "source_kind": "literature",
+      "source_ref": "arXiv:2109.06491v1 Table 1 (100 nm film)",
+      "method": "other group's film, not the user film",
+      "depends_on": [],
+      "constraints": {},
+      "status": "draft",
+      "applicability": "unknown",
+      "geometry_revision": "2026-12-01_r1_draft",
+      "run_id": null
+    },
+    {
+      "name": "Ls",
+      "value": 1.746,
+      "unit": "pH/sq",
+      "role": "derived",
+      "source_kind": "model",
+      "source_ref": "../code/resonator/ki_twpa_model.py: sheet_inductance",
+      "method": "hbar Rs / (pi 1.764 kB Tc). The paper lists 1.7 in Table 1 but 1.0 in its text (unresolved)",
+      "depends_on": [
+        "sheet_resistance_above_Tc",
+        "Tc"
+      ],
+      "constraints": {},
+      "status": "draft",
+      "applicability": "unknown",
+      "geometry_revision": "2026-12-01_r1_draft",
+      "run_id": null
+    },
+    {
+      "name": "stub",
+      "value": 31.0,
+      "unit": "um",
+      "role": "derived",
+      "source_kind": "model",
+      "source_ref": "../code/resonator/ki_twpa_model.py: FishboneLine.stub_for",
+      "method": "50 ohm, rounded",
+      "depends_on": [
+        "Ls"
+      ],
+      "constraints": {},
+      "status": "draft",
+      "applicability": "current",
+      "geometry_revision": "2026-12-01_r1_draft",
+      "run_id": null
+    },
+    {
+      "name": "load_stub",
+      "value": 11.1,
+      "unit": "um",
+      "role": "derived",
+      "source_kind": "model",
+      "source_ref": "../code/resonator/ki_twpa_model.py: FishboneLine.stub_for",
+      "method": "80 ohm, rounded",
+      "depends_on": [
+        "Ls"
+      ],
+      "constraints": {},
+      "status": "draft",
+      "applicability": "current",
+      "geometry_revision": "2026-12-01_r1_draft",
+      "run_id": null
+    },
+    {
+      "name": "load_period_and_cells",
+      "value": [
+        92,
+        [
+          16,
+          16,
+          4
+        ]
+      ],
+      "unit": "cells",
+      "role": "derived",
+      "source_kind": "model",
+      "source_ref": "../code/resonator/ki_twpa_model.py: bloch_k, gain_4wm",
+      "method": "small manual scan: first gap near 6 GHz, 3 fp inside the third gap, flat gain vs pump offset. The scan was not stored as a run; the chosen point is in the listed run",
+      "depends_on": [
+        "Ls"
+      ],
+      "constraints": {},
+      "status": "draft",
+      "applicability": "current",
+      "geometry_revision": "2026-12-01_r1_draft",
+      "run_id": "20261201_113753_line_model_abcc7685"
+    },
+    {
+      "name": "feed_cpw_width_gap",
+      "value": [
+        20,
+        7.8
+      ],
+      "unit": "um",
+      "role": "derived",
+      "source_kind": "model",
+      "source_ref": "conformal CPW formula plus Ls / w",
+      "method": "50 ohm including kinetic inductance; calculation not stored as a run",
+      "depends_on": [
+        "Ls"
+      ],
+      "constraints": {},
+      "status": "draft",
+      "applicability": "current",
+      "geometry_revision": "2026-12-01_r1_draft",
+      "run_id": null
+    },
+    {
+      "name": "I_star",
+      "value": 9.2,
+      "unit": "mA",
+      "role": "derived",
+      "source_kind": "model",
+      "source_ref": "../code/resonator/ki_twpa_model.py: i_star_bcs",
+      "method": "order-of-magnitude estimate; N0 = 8.7e9 /eV/um^3 assumed, no source checked",
+      "depends_on": [
+        "Ls",
+        "Tc"
+      ],
+      "constraints": {},
+      "status": "draft",
+      "applicability": "unknown",
+      "geometry_revision": "2026-12-01_r1_draft",
+      "run_id": "20261201_113753_line_model_abcc7685"
+    },
+    {
+      "name": "Ic",
+      "value": null,
+      "unit": "mA",
+      "role": "input",
+      "source_kind": "unknown",
+      "source_ref": null,
+      "method": "not measured; required before any gain claim",
+      "depends_on": [],
+      "constraints": {},
+      "status": "unknown",
+      "applicability": "unknown",
+      "geometry_revision": "2026-12-01_r1_draft",
+      "run_id": null
+    }
+  ],
+  "note": "No EM simulation and no measurement supports these values."
+}

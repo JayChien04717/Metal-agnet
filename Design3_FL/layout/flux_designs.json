@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "description": "Changes to placement.json ('components') and routes.json ('routes') for each FX1 / FX2 flux line. Used by build.py (flux_design=...).",
+  "designs": {
+    "REF": {
+      "label": "Design3 r17 U line, grounded at the pocket wall",
+      "source": "Design3_FTF_NTHU r17"
+    },
+    "A": {
+      "label": "Hairpin with a parallel return, grounded at the launch pad",
+      "source": "topology: PRL 129, 010502, Fig. 1a and S1b (arXiv:2111.13504); grounding: user proposal (launchpad_fluxline.py)",
+      "components": {
+        "FX1": {"options": {"fl_design": "A"}},
+        "FX2": {"options": {"fl_design": "A"}},
+        "LPP1": {"flux_return": {"return_side": "right", "lead_length": "75um"}},
+        "LPP6": {"flux_return": {"return_side": "left", "lead_length": "75um"}}
+      },
+      "routes": {
+        "fl_FX1": {"class": "PairedFluxRoute", "start": ["FX1", "flux_line"], "end": ["LPP1", "tie"], "jog_x": "-3.8mm"},
+        "fl_FX2": {"class": "PairedFluxRoute", "start": ["FX2", "flux_line"], "end": ["LPP6", "tie"], "jog_x": "3.8mm"}
+      }
+    },
+    "B": {
+      "label": "Single loop, grounded at the pocket wall beside the feed",
+      "source": "topology: PRL 132, 060602, Fig. 1d (arXiv:2308.16040)",
+      "components": {
+        "FX1": {"options": {"fl_design": "B"}},
+        "FX2": {"options": {"fl_design": "B"}}
+      }
+    },
+    "C": {
+      "label": "Split line beside the array, grounded on both sides, no airbridges",
+      "source": "topology: arXiv:2604.13363, Fig. 1b (its airbridges are left out: user, chat 2026-11-30)",
+      "components": {
+        "FX1": {"options": {"fl_design": "C"}},
+        "FX2": {"options": {"fl_design": "C"}}
+      }
+    }
+  }
+}

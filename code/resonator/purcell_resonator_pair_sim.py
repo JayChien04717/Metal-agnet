@@ -1,9 +1,10 @@
 """Shared Q3D / HFSS plumbing for PurcellReadout channels (Design5, Design6, Design11 drivers).
 
-Solver rules (skill.md sections 12-13): Q3D 8 passes; HFSS eigenmode 6 passes, driven 3 passes (a driver may pass a
-larger budget deliberately and records it), first order, 10 um length mesh on every rendered metal object, qiskit
-auto bonds every 350 um on every etched path, plus PEC straps at every PurcellReadout.strap_points() (hammer stubs
-and both sides of each T).
+Solver rules (skill/em_simulation.md §2 & §4): Q3D 8 passes; HFSS eigenmode 6 passes, driven 4 passes
+(wide Fast sweep only, fine=False by default; any Design-specific override must be recorded in run.json),
+first order, 10 um length mesh on every rendered metal object, qiskit auto bonds every 350 um on etched paths, plus
+PEC straps at every PurcellReadout.strap_points() (hammer stubs and both sides of each T). Driven runs draw no bonds
+on the PurcellReadout CPWs by default (prr_wirebonds=False; the caller sets hfss_wire_bonds False on those rows).
 
 Analysis (no fitted lengths or capacitances):
   invert(z1, z2)    two complex modes (GHz, Im = kappa/2 > 0) -> bare f_p, f_r, J, kappa_p (one lossy mode, real J)
@@ -233,8 +234,8 @@ def run_eigen(folder, d, comps, ports, opens, minf, n_modes, passes=6, tag='E'):
     return raw
 
 
-def run_driven(folder, d, comps, ports, opens, f0, band, passes=3, fine_step_ghz=0.00005, tag='S', max_delta_s=0.02,
-               fine=True, wide_step_ghz=0.001, iterative=False, rel_residual=1e-6,
+def run_driven(folder, d, comps, ports, opens, f0, band, passes=4, fine_step_ghz=0.00005, tag='S', max_delta_s=0.02,
+               fine=False, wide_step_ghz=0.001, iterative=False, rel_residual=1e-6,
                hammer_wb_exclude_um=300.0, prr_wirebonds=False):
     """Driven S21. fine=False: one Fast wide sweep at wide_step_ghz only; raw['s_file'] names the sweep to analyse.
     Mesh: uniform MESH length mesh on every object only; no local refinement (user 2026-11-26).

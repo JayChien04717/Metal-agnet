@@ -27,7 +27,7 @@ Call ``manhattan_sites()`` after construction to get placed site centres for
 from qiskit_metal import Dict, draw
 from shapely.geometry import Point
 
-from manhattan_leads import DEFAULT_MANHATTAN_LEAD_OPTIONS, _clean, manhattan_lead_pair
+from manhattan_leads import DEFAULT_MANHATTAN_LEAD_OPTIONS, _clean, manhattan_lead_keep, manhattan_lead_pair
 from metal_width import min_metal_width, require_strip
 from xmon_dolan import XmonDolan, _true
 
@@ -133,6 +133,18 @@ class XmonManhattan(XmonDolan):
                 self.add_qgeometry('poly', dict(jj_ground=l1), chip=p.chip)
             self.add_qgeometry('poly', dict(cross_etch=cross_etch), subtract=True, chip=p.chip)
             self.add_qgeometry('junction', dict(rect_jj=jj1), width=p.jj_width, chip=p.chip, hfss_inductance=p.Lj_a)
+
+    def corner_keep(self):
+        """Junction site kept square: the Manhattan leads."""
+        p, sq = self.p, self.p.squid
+        unit = self.design.parse_value('1um')
+        yc = p.cross_length + sq.jj_gap / 2.0 - sq.shift_toward_arm
+        if _true(sq.make):
+            x_jj = sq.squid_spacing / 2.0
+            keep = manhattan_lead_keep(sq.jj_gap / 2.0 - sq.squid_bar_height / 2.0, p, unit, (-x_jj, x_jj), yc)
+        else:
+            keep = manhattan_lead_keep(sq.jj_gap / 2.0, p, unit, yc=yc)
+        return self._place(keep)
 
     def manhattan_sites(self):
         """Return placed Manhattan JJ site metadata (in design units, mm) for e-beam placement."""

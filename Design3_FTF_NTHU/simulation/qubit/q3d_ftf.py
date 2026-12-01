@@ -137,6 +137,8 @@ class Q3DRunner:
 
 
 if __name__ == '__main__':
+    import save_aedt
+    save_aedt.use_project(_P('Design3_FTF_NTHU/simulation/aedt/D3F.aedt'))      # creates silicon_eps11p45
     r = Q3DRunner()
     r.run('baseline')
     r.close()

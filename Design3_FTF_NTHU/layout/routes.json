@@ -81,7 +81,7 @@
       "end": ["LPP3", "tie"],
       "anchors": [
         [{"pin": ["TC", "flux_bias_line"], "axis": "x"}, {"pin": ["TC", "flux_bias_line"], "axis": "y", "offset": -0.15}],
-        [-1.40, -2.7745],
+        [-1.40, -2.7840],
         [-1.40, -3.30],
         [{"pin": ["LPP3", "tie"], "axis": "x"}, -3.90]
       ]

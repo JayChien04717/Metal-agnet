@@ -4,7 +4,7 @@ r"""Export Design3 TSRI single-die fab GDS and review figure.
 Uses ``build.py`` with ``placement_tsri.json`` and ``routes_tsri.json``:
 - TSRI A12 bare-rectangle ground openings (via ``TSRIA12Mark``, no mark metal in 1/0)
 - 4 ``HookedTestJunction`` coupons (2x F, 2x T) in open ground regions
-- Upper-left die ID ``FTF00`` (clear of ``coarse_UL``)
+- Upper-left die ID ``FTF01`` (clear of ``coarse_UL``)
 - 40 um wafer cheese lattice via ``code/general/wafer_cheese_grid.py``
 - Keep-out clearance >= 100 um verified in QGeometry before export
 
@@ -46,11 +46,11 @@ from wafer_cheese_grid import replace_wafer_cheese
 from wafer_pcbport import wafer_pcb_ports
 from xmark import LABEL_SIZE_UM, label_geometry
 
-OUT_GDS = DESIGN_DIR / 'gds' / 'Design3_2026-11-24_tsri_r12_fab.gds'
-OUT_PNG = DESIGN_DIR / 'fig' / 'Design3_2026-11-24_tsri_r12_review.png'
+OUT_GDS = DESIGN_DIR / 'gds' / 'Design3_2026-11-30_tsri_r17_fab.gds'
+OUT_PNG = DESIGN_DIR / 'fig' / 'Design3_2026-11-30_tsri_r17_review.png'
 
 
-def _etch_upper_left_die_id(gds_path, text='FTF00', inset_um=50.0, height_um=LABEL_SIZE_UM):
+def _etch_upper_left_die_id(gds_path, text='FTF01', inset_um=50.0, height_um=LABEL_SIZE_UM):
     """Etch the standalone die ID in the upper-left margin (layer 1/0)."""
     lib = gdstk.read_gds(str(gds_path))
     top, = lib.top_level()
@@ -166,11 +166,11 @@ def main():
         raw = Path(tmp) / 'raw.gds'
         export_gds(design, str(raw), fab=False)
         write_wafer_gds(raw, OUT_GDS)
-    die_id_bounds = _etch_upper_left_die_id(OUT_GDS, text='FTF00')
+    die_id_bounds = _etch_upper_left_die_id(OUT_GDS, text='FTF01')
     cheese = replace_wafer_cheese(OUT_GDS, launches=wafer_pcb_ports)
     _render_review_png(
         OUT_GDS, OUT_PNG, design.metadata['keepout_check']['clearances'],
-        'Design3 (FTF00) TSRI r12: A12 openings + 4 test junctions + 40 um cheese',
+        'Design3 (FTF01) TSRI r17: A12 openings + 4 test junctions + 40 um cheese',
     )
     summary = {
         'gds': str(OUT_GDS.relative_to(_ROOT)),

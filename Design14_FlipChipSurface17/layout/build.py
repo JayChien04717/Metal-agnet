@@ -1,662 +1,1136 @@
 # -*- coding: utf-8 -*-
-"""Design14_FlipChipSurface17: Dual-Tier Flip-Chip Rotated d=3 Surface-17 Layout (Stage 1).
+r"""Stage 1 draft layout entry point for Design14_FlipChipSurface17 (r2).
 
-Architecture:
-  - Q-tier (Top Qubit Chip, 8 x 8 mm):
-      ONLY 17 pure circular wide-gap ScalablePadQubits (256 um pad, 46 um gap, NO coplanar readout pad)
-      + 24 FloatingTunableCouplers (flux_as_ground=True, NO on-chip flux lines, NO airbridges!)
-      + Indium micro-bump ground-stitching grid (Layer 30).
-  - C-tier (Bottom Control & Readout Interposer Chip, 16 x 16 mm):
-      56 perimeter launch pads + 4 shared-bus lambda/2 Purcell filters (6.85-7.18 GHz)
-      + 17 VerticalReadoutCouplers feeding 17 exact lambda/4 DRC-B7 readout resonators (zero series airbridges)
-      + 17 vertical XY drive stubs + 24 VerticalFluxLoops directly beneath every coupler SQUID
-      + matching Indium micro-bump grid (Layer 30).
+Scalable Flip-Chip (Indium micro-bumps) + C-tier Airbridge architecture for
+rotated distance-d surface codes (d = 3 Surface-17, d = 5 Surface-49, d = 7 Surface-97).
 
-Run (qmetal env):
-    python -I -X utf8 -B Design14_FlipChipSurface17/layout/build.py
+Inherits the Design13-optimized shared QComponents and octilinear A* router:
+  - Q-tier (top quantum chip, ZERO airbridges, ZERO routing):
+      * Circular wide-gap `QecQubit` (280 um island, 46 um pocket, vertical Manhattan JJ;
+        no keyhole needed because readout couples vertically from C-tier).
+      * Floating differential `QecCoupler` (C-arcs, 10/6 um CPW necks, fully filleted
+        C2-symmetric dual-rail notched hub, centered 150 um straight T-flux line).
+      * Galvanic GSG Indium micro-bumps (L31 signal + L30 flanking ground return) at
+        every coupler flux pin and every qubit SE XY corner.
+      * Uniform L30 ground-plane stitching Indium micro-bump grid (auto-cleared from
+        all Q-tier pockets/necks and C-tier CPWs/resonators).
+  - C-tier (bottom interposer, wire-bond perimeter):
+      * Vertical capacitive readout pads directly beneath each Q-tier qubit island
+        (5-10 um vacuum gap, ZERO signal Indium bumps -> preserves high Q_i).
+      * Exact-length lambda/4 DRC-B7 meandered readout resonators (0.000 mm length error
+        for 100% of qubits, including all interior qubits in d=3, d=5, d=7!).
+      * Horizontal shared-bus Purcell filters along open rows between qubits and
+        vertical couplers (ZERO airbridges on resonators or Purcell coupling legs).
+      * All XY + flux control lines routed by `FastOctiGrid` (`code/layout/octi_pathfinder.py`)
+        with >= 180 um CPW clearance, 90-deg-only 35 um-arch L20/L21 crossover airbridges,
+        and L22/L23 ground-stitching airbridges every <= 550 um.
+
+Stage 1 draft only: no fab hooks, no e-beam junction layers, no cheesing, no EM runs.
 """
 from __future__ import annotations
 
-import math
-import sys
+import argparse
 from collections import OrderedDict
+import json
+import math
 from pathlib import Path
+import sys
+import time
 
-import gdspy
+import gdstk
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
-from matplotlib.patches import Polygon as MplPoly, Rectangle as MplRect
+from matplotlib.patches import Circle, Patch, Polygon as MplPolygon, Rectangle
 import numpy as np
-from shapely.geometry import LineString, Point, Polygon
+from shapely.geometry import LineString, MultiPolygon, Point, Polygon, box
 from shapely.ops import unary_union
 
-HERE = Path(__file__).resolve().parent
-DESIGN_DIR = HERE.parent
-REPO_ROOT = DESIGN_DIR.parent
-D13_LAYOUT = REPO_ROOT / 'Design13_ScalableFloatingCoupler2Q' / 'layout'
-for _p in (
-    str(REPO_ROOT),
-    str(HERE),
-    str(D13_LAYOUT),
-    str(D13_LAYOUT / 'components'),
-    str(REPO_ROOT / 'pattern design' / 'ebeam_junction'),
-    str(REPO_ROOT / 'pattern design' / 'fluxline'),
-    str(REPO_ROOT / 'pattern design' / 'qubit'),
-):
-    if _p not in sys.path:
-        sys.path.insert(0, _p)
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / 'code' / 'general'))
+import project_paths
+project_paths.configure(__file__)
+DESIGN = project_paths.design_dir(__file__)
 
 from qiskit_metal import Dict, designs
-from qiskit_metal.qlibrary.terminations.open_to_ground import OpenToGround
-from qiskit_metal.qlibrary.terminations.short_to_ground import ShortToGround
-from qiskit_metal.qlibrary.tlines.straight_path import RouteStraight
+from fluxline import T_FLUX_OPTIONS
+from indium_bump_launch import IndiumBumpLaunch
+from octi_pathfinder import (
+    ADJACENT_SIDES, DX, DY, FastOctiGrid, RouteFailed, _seg_cross, dir_index,
+)
+from qec_coupler import QecCoupler
+from qec_qubit import QecQubit
 
-import importlib.util
-def _load_mod(path: Path, name: str):
-    spec = importlib.util.spec_from_file_location(name, str(path))
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return mod
+REVISION = 'r4'
+DATE_TAG = '2026-11-29'
+V_PH_MM_GHZ = 119.5  # lambda/4 (mm) = V_PH_MM_GHZ / (4 * f_GHz)
+FILLET_RO_MM = 0.045
+FILLET_CTL_MM = 0.045
+# Design15-validated (g78, max|S11| = -22.10 dB @ 0.1-10 GHz) IndiumBumpLaunch parameters
+BUMP_DIAM_UM = 25.0
+BUMP_UBM_DIAM_UM = 38.0
+BUMP_TAPER_UM = 40.0
+BUMP_LEAD_UM = 10.0
+BUMP_ANTIPAD_GAP_UM = 34.0
+BUMP_GSG_PITCH_MM = 0.078
+BUMP_PIN_OFFSET_MM = 0.069  # r_ubm (19) + taper (40) + lead (10) = 69 um
+BUMP_LAUNCH_OPT = dict(
+    cpw_width='10um',
+    cpw_gap='6um',
+    taper_length=f'{BUMP_TAPER_UM:.0f}um',
+    lead_length=f'{BUMP_LEAD_UM:.0f}um',
+    bump_diameter=f'{BUMP_DIAM_UM:.0f}um',
+    ubm_diameter=f'{BUMP_UBM_DIAM_UM:.0f}um',
+    antipad_gap=f'{BUMP_ANTIPAD_GAP_UM:.0f}um',
+    gsg_pitch=f'{BUMP_GSG_PITCH_MM * 1000.0:.0f}um',
+    rear_ground_bump='False',
+)
 
-_d13 = _load_mod(D13_LAYOUT / 'build.py', 'd13_build_helpers')
-BondPad = _d13.BondPad
-EnclosingCap = _d13.EnclosingCap
+# Preset scaling configurations for rotated surface codes d = 3, 5, 7
+PRESETS = {
+    3: dict(pitch_mm=2.2, qtier_mm=12.0, ctier_mm=24.0, grid_h=0.08, pad_margin_mm=1.6, cross_pen=1.0),
+    5: dict(pitch_mm=2.6, qtier_mm=26.0, ctier_mm=44.0, grid_h=0.09, pad_margin_mm=1.6, cross_pen=1.0),
+    7: dict(pitch_mm=3.4, qtier_mm=46.0, ctier_mm=74.0, grid_h=0.12, pad_margin_mm=2.0, cross_pen=0.65),
+}
 
-from scalable_pad_qubit import ScalablePadQubit
-from floating_tunable_coupler import FloatingTunableCoupler
-from airbridge_crossover import AirbridgeSpan
-from components.flipchip_couplers import VerticalReadoutCoupler, VerticalFluxLoop
+QUBIT_OPT = dict(
+    pad_diameter='280um',
+    pocket_gap='46um',
+    jj_corner='SE',
+    jj_gap='36um',
+    make_readout_pad='False',
+    Lj='10.8nH',
+)
 
-# Reuse verified geometry helpers and Surface-17 lattice spec from Design13
-SURFACE17_QUBITS = _d13.SURFACE17_QUBITS
-PITCH_MM = _d13.PITCH_MM
-CPW_RO = _d13.CPW_RO
-CPW_CTL = _d13.CPW_CTL
-ENC_OPT = _d13.ENC_OPT
-QUBIT_OPT = _d13.QUBIT_OPT
-COUPLER_OPT = _d13.COUPLER_OPT
-FILLET_S17 = _d13.FILLET_S17
-V_PH_MM_GHZ = _d13.V_PH_MM_GHZ
-_pos = _d13._pos
-_surface17_edges = _d13._surface17_edges
-_perimeter_pads_14mm = _d13._perimeter_pads_14mm
-_coupler_orientation = _d13._coupler_orientation
-_octilinear_fanout = _d13._octilinear_fanout
-_xy_to_diag_uv = _d13._xy_to_diag_uv
-_build_diag_lambda4_resonator = _d13._build_diag_lambda4_resonator
-_segment_intersections_general = _d13._segment_intersections_general
-_draw_overpass_with_bridges = _d13._draw_overpass_with_bridges
-_assert_no_acute_bends = _d13._assert_no_acute_bends
-_assert_zero_unbridged_cpw_crossings = _d13._assert_zero_unbridged_cpw_crossings
-_assert_max_airbridge_length = _d13._assert_max_airbridge_length
-_place_ground_airbridges = _d13._place_ground_airbridges
-
-REVISION = 'r1'
-DATE_TAG = '2026-11-27'
-QTIER_DIE_MM = 8.0
-CTIER_DIE_MM = 16.0
-BUMP_PITCH_MM = 0.35
-BUMP_SIZE_MM = 0.024
-BUMP_LAYER = 30
+COUPLER_BASE_OPT = dict(
+    qubit_pad_radius='140um',
+    c_sep='26um',
+    c_width='24um',
+    c_span_deg='28',
+    c_gap='18um',
+    neck_width='10um',
+    neck_gap='6um',
+    rect_width='240um',
+    rect_height='188um',
+    rect_corner='26um',
+    rect_pocket_gap='14um',
+    rect_pocket_gap_y='8um',
+    rect_ab_gap='10um',
+    rect_island_corner='14um',
+    rect_c2_dual_rail='True',
+    rect_c2_notch_h='42um',
+    squid_gap='20um',
+    squid_spacing='60um',
+    flux_line_options=Dict(make_fbl='True', mirror='False', **T_FLUX_OPTIONS),
+    fbl_t_length='150um',
+    fbl_t_x='0um',
+    Lj='6.5nH',
+)
 
 
-def _assert_ctier_zero_pad_collisions(design):
-    """Hard Stage-1 DRC: verify no C-tier CPW route intersects any VerticalReadoutCoupler, VerticalFluxLoop, or EnclosingCap."""
-    id_to_name = {c.id: n for n, c in design.components.items()}
-    poly_tbl = design.qgeometry.tables['poly']
-    path_tbl = design.qgeometry.tables['path']
+def rotated_surface_code_graph(d: int):
+    """Return `(qubits, edges)` for a rotated distance-d surface code (d odd: 3, 5, 7, ...)."""
+    assert d >= 3 and d % 2 == 1
+    qubits = OrderedDict()
+    for x in range(d):
+        for y in range(d):
+            u = x + y - (d - 1)
+            v = y - x
+            qubits[f'D{x * d + y + 1}'] = dict(role='data', i=u, j=v)
 
-    keepouts = []
-    for row in poly_tbl.itertuples():
-        cname = id_to_name.get(row.component, '')
-        if int(row.layer) != 1:
+    anc_idx = {'X': 0, 'Z': 0}
+    for x in range(d - 1):
+        for y in range(d - 1):
+            role = 'X' if (x + y) % 2 == 0 else 'Z'
+            anc_idx[role] += 1
+            u = x + y + 1 - (d - 1)
+            v = y - x
+            qubits[f'{role}{anc_idx[role]}'] = dict(role=role, i=u, j=v)
+
+    for x in range(d - 1):
+        if x % 2 == 1:
+            anc_idx['X'] += 1
+            qubits[f'X{anc_idx["X"]}'] = dict(role='X', i=x - (d - 1), j=-1 - x)
+        if (x + d - 1) % 2 == 0:
+            anc_idx['X'] += 1
+            qubits[f'X{anc_idx["X"]}'] = dict(role='X', i=x + d - (d - 1), j=(d - 1) - x)
+    for y in range(d - 1):
+        if y % 2 == 0:
+            anc_idx['Z'] += 1
+            qubits[f'Z{anc_idx["Z"]}'] = dict(role='Z', i=y - (d - 1), j=y + 1)
+        if (y + d - 1) % 2 == 1:
+            anc_idx['Z'] += 1
+            qubits[f'Z{anc_idx["Z"]}'] = dict(role='Z', i=(d - 1) + y + 1 - (d - 1), j=y - (d - 1))
+
+    by_ij = {(q['i'], q['j']): nm for nm, q in qubits.items()}
+    edges = []
+    seen = set()
+    for nm, q in qubits.items():
+        if q['role'] != 'data':
             continue
-        if not row.subtract and cname.startswith(('VRO_', 'VFL_')):
-            keepouts.append((cname, row.name, row.geometry))
-        elif row.subtract and cname.startswith('PF_c'):
-            keepouts.append((cname, 'cap_pocket', row.geometry.buffer(0.018)))
+        i, j = q['i'], q['j']
+        for di, dj in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            nb = by_ij.get((i + di, j + dj))
+            if nb and qubits[nb]['role'] != 'data':
+                key = tuple(sorted((nm, nb)))
+                if key not in seen:
+                    seen.add(key)
+                    qa, qb = qubits[nm], qubits[nb]
+                    edges.append((nm, nb) if (qa['i'], qa['j']) <= (qb['i'], qb['j']) else (nb, nm))
+    return qubits, edges
 
-    collisions = []
-    for row in path_tbl.itertuples():
-        if row.subtract or int(row.layer) != 1:
+
+def _poly_filleted_length(verts: list[tuple[float, float]], fillet_mm: float) -> float:
+    """Exact filleted centre-line length of a polyline."""
+    total = 0.0
+    for k in range(len(verts) - 1):
+        total += math.hypot(verts[k + 1][0] - verts[k][0], verts[k + 1][1] - verts[k][1])
+    for k in range(1, len(verts) - 1):
+        v1 = np.array(verts[k]) - np.array(verts[k - 1])
+        v2 = np.array(verts[k + 1]) - np.array(verts[k])
+        n1, n2 = float(np.linalg.norm(v1)), float(np.linalg.norm(v2))
+        if n1 < 1e-6 or n2 < 1e-6:
             continue
-        rname = id_to_name.get(row.component, str(row.component))
-        trace_poly = row.geometry.buffer(float(row.width) / 2.0, cap_style=2)
-        comp = design.components[rname] if rname in design.components else None
-        attached = set()
-        if comp is not None and 'pin_inputs' in comp.options:
-            for side_k in ('start_pin', 'end_pin'):
-                pi = comp.options.pin_inputs.get(side_k, {})
-                if pi and pi.get('component'):
-                    attached.add(pi['component'])
-        for cname, pname, geom in keepouts:
-            if cname != rname and cname not in attached and trace_poly.intersects(geom):
-                collisions.append((rname, cname, pname))
-    if collisions:
-        sample = ', '.join(f'{r}x{c}.{p}' for r, c, p in collisions[:12])
-        raise AssertionError(f'Found {len(collisions)} C-tier route-to-component collisions: {sample}')
+        cos_t = np.clip(float(np.dot(v1, v2) / (n1 * n2)), -1.0, 1.0)
+        turn = math.acos(cos_t)
+        if turn > 1e-4:
+            total -= fillet_mm * (2.0 * math.tan(0.5 * turn) - turn)
+    return total
 
 
-def _collect_keepout_union(design, buffer_mm: float = 0.11):
-    """Union of all Layer-1 etched pockets & CPW cuts buffered by buffer_mm for clean Indium bump placement."""
-    geoms = []
-    for row in design.qgeometry.tables['poly'].itertuples():
-        if int(row.layer) == 1:
-            geoms.append(row.geometry.buffer(buffer_mm))
-    for row in design.qgeometry.tables['path'].itertuples():
-        if int(row.layer) == 1:
-            w = float(row.width) * 0.5 + buffer_mm
-            geoms.append(row.geometry.buffer(w))
-    return unary_union(geoms) if geoms else Polygon()
+def _solve_resonator_meander(qx: float, qy: float, y_pf: float, target_len_mm: float,
+                             pitch_mm: float, fillet_mm: float = FILLET_RO_MM):
+    """Build a compact 4-leg exact-length lambda/4 DRC-B7 meander inside one C-tier unit cell.
 
-
-def compute_shared_indium_bumps(q_design, c_design, pitch_mm=BUMP_PITCH_MM, clearance_mm=0.105):
-    """Compute (x, y) coordinates inside the 8x8 mm Q-tier footprint that are clear ground on BOTH tiers."""
-    ku_q = _collect_keepout_union(q_design, buffer_mm=clearance_mm)
-    ku_c = _collect_keepout_union(c_design, buffer_mm=clearance_mm)
-    ku_all = ku_q.union(ku_c)
-    half = 0.5 * QTIER_DIE_MM - 0.25
-    xs = np.arange(-half, half + 1e-6, pitch_mm)
-    ys = np.arange(-half, half + 1e-6, pitch_mm)
-    pts = []
-    for x in xs:
-        for y in ys:
-            if not ku_all.contains(Point(float(x), float(y))):
-                pts.append((round(float(x), 4), round(float(y), 4)))
-    return pts
-
-
-def build_qtier(variant='sim'):
-    """Build Top Qubit Chip (8 x 8 mm): ONLY 17 circular qubits + 24 floating tunable couplers!"""
-    jjm = 'True' if variant == 'sim' else 'False'
-    design = designs.DesignPlanar()
-    design.overwrite_enabled = True
-    design.chips.main.material = 'silicon_eps11p45'
-    design.chips.main.size.update(dict(
-        size_x=f'{QTIER_DIE_MM:g}mm', size_y=f'{QTIER_DIE_MM:g}mm',
-        size_z='-500um', center_x='0mm', center_y='0mm',
-    ))
-
-    # 1. Place 17 PURE circular wide-gap ScalablePadQubits (NO coplanar readout pad!)
-    q_opt = dict(QUBIT_OPT, make_readout_pad='False')
-    for qname, qinfo in SURFACE17_QUBITS.items():
-        ScalablePadQubit(design, qname, options=dict(
-            **_pos(qinfo['i'] * PITCH_MM, qinfo['j'] * PITCH_MM),
-            Lj=qinfo['Lj'], jj_metal=jjm, **q_opt,
-        ))
-
-    # 2. Place 24 FloatingTunableCouplers with NO on-chip flux line (flux_as_ground=True -> pure floating coupler!)
-    edges = _surface17_edges()
-    for na, nb in edges:
-        qa, qb = SURFACE17_QUBITS[na], SURFACE17_QUBITS[nb]
-        xm = 0.5 * (qa['i'] + qb['i']) * PITCH_MM
-        ym = 0.5 * (qa['j'] + qb['j']) * PITCH_MM
-        is_horiz = (qa['j'] == qb['j'])
-        orient = _coupler_orientation(na, nb, xm, ym, is_horiz)
-        FloatingTunableCoupler(design, f'TC_{na}_{nb}', options=dict(
-            **_pos(xm, ym), orientation=orient, jj_metal=jjm, flux_as_ground='True', **COUPLER_OPT,
-        ))
-
-    design._design14_summary = dict(
-        tier='Q-tier', revision=REVISION, die_mm=(QTIER_DIE_MM, QTIER_DIE_MM),
-        n_qubits=len(SURFACE17_QUBITS), n_couplers=len(edges),
-        n_control_lines=0, n_resonators=0, n_airbridges=0,
+    Compact ~0.95 x 0.99 mm footprint leaves >= 1.36 mm (d=5) to 1.76 mm (d=7) wide open
+    vertical routing highways between adjacent resonators, while maintaining >= 322 um
+    center-to-center meander pitch (DRC B7: >= 300 um trench-to-trench).
+    Returns `(verts, drawn_len, coupling_leg_x0, coupling_leg_x1)`.
+    """
+    y1 = qy - 0.18
+    y2 = qy + 0.15   # dy = 330 um >= 322 um (DRC B7)
+    y3 = qy + 0.48   # dy = 330 um >= 322 um (DRC B7)
+    y4 = y_pf - 0.032  # 32 um center-to-center coupling gap to Purcell bus (y4 - y3 = 330 um)
+    assert (y2 - y1) >= 0.322 and (y3 - y2) >= 0.322 and (y4 - y3) >= 0.322, (
+        f'DRC B7 violated: dy={(y2-y1, y3-y2, y4-y3)}'
     )
-    return design
+    x_l = qx + 0.14
+    l_cpl = 0.45  # coupling leg length along Purcell bus
+
+    def _verts(w_leg: float):
+        xr = x_l + w_leg
+        return [
+            (qx, qy),
+            (qx, y1),
+            (xr, y1),
+            (xr, y2),
+            (x_l, y2),
+            (x_l, y3),
+            (xr, y3),
+            (xr, y4),
+            (xr - l_cpl, y4),
+        ]
+
+    # Binary search on W_leg for exact filleted lambda/4 length
+    lo, hi = 0.55, min(1.30, pitch_mm - 0.85)
+    for _ in range(40):
+        mid = 0.5 * (lo + hi)
+        if _poly_filleted_length(_verts(mid), fillet_mm) < target_len_mm:
+            lo = mid
+        else:
+            hi = mid
+    w_opt = 0.5 * (lo + hi)
+    pts = _verts(w_opt)
+    drawn = _poly_filleted_length(pts, fillet_mm)
+    xr_opt = x_l + w_opt
+    return pts, drawn, xr_opt - l_cpl, xr_opt
 
 
-def build_ctier(variant='sim'):
-    """Build Bottom Control & Readout Interposer Chip (16 x 16 mm) aligned to Q-tier."""
-    design = designs.DesignPlanar()
-    design.overwrite_enabled = True
-    design.chips.main.material = 'silicon_eps11p45'
-    design.chips.main.size.update(dict(
-        size_x=f'{CTIER_DIE_MM:g}mm', size_y=f'{CTIER_DIE_MM:g}mm',
-        size_z='-500um', center_x='0mm', center_y='0mm',
+def _shapely_to_gdstk(geom, layer: int, datatype: int = 0) -> list[gdstk.Polygon]:
+    """Convert Shapely Polygon / MultiPolygon (in mm) to gdstk Polygons (in um)."""
+    out = []
+    if geom is None or geom.is_empty:
+        return out
+    polys = [geom] if isinstance(geom, Polygon) else (list(geom.geoms) if isinstance(geom, MultiPolygon) else [])
+    for poly in polys:
+        if poly.area < 1e-10:
+            continue
+        ext = [(x * 1000.0, y * 1000.0) for x, y in list(poly.exterior.coords)[:-1]]
+        if not poly.interiors:
+            out.append(gdstk.Polygon(ext, layer=layer, datatype=datatype))
+        else:
+            holes = [[(x * 1000.0, y * 1000.0) for x, y in list(r.coords)[:-1]] for r in poly.interiors]
+            res = gdstk.boolean([gdstk.Polygon(ext)], [gdstk.Polygon(h) for h in holes], 'not',
+                                layer=layer, datatype=datatype)
+            out.extend(res)
+    return out
+
+
+def _build_master_qtier_cells(lib: gdstk.Library, pitch_mm: float):
+    """Instantiate real Qiskit Metal `QecQubit` and `QecCoupler` (0, 90 & 270 deg) into GDS master cells."""
+    d_metal = designs.DesignPlanar()
+    d_metal.overwrite_enabled = True
+    q = QecQubit(d_metal, 'Q_MASTER', Dict(**QUBIT_OPT))
+    c_opt = dict(COUPLER_BASE_OPT, qubit_distance=f'{0.5 * pitch_mm * 1000.0:.1f}um')
+    c0 = QecCoupler(d_metal, 'C0_MASTER', Dict(orientation='0', **c_opt))
+    c90 = QecCoupler(d_metal, 'C90_MASTER', Dict(orientation='90', **c_opt))
+    c270 = QecCoupler(d_metal, 'C270_MASTER', Dict(orientation='270', **c_opt))
+
+    pin_c0 = tuple(float(v) for v in c0.pins['flux_bias_line'].middle)
+    pin_c270 = tuple(float(v) for v in c270.pins['flux_bias_line'].middle)
+
+    cells = {}
+    hard_hulls = {}
+    for comp, cname in ((q, 'QEC_QUBIT'), (c0, 'QEC_COUPLER_H'), (c90, 'QEC_COUPLER_VE'), (c270, 'QEC_COUPLER_VW')):
+        cell = lib.new_cell(cname)
+        poly_tbl = d_metal.qgeometry.tables['poly']
+        sub_df = poly_tbl[poly_tbl['component'] == comp.id]
+        etch_geoms = []
+        for _, row in sub_df.iterrows():
+            lay = 2 if bool(row['subtract']) else 1
+            for gp in _shapely_to_gdstk(row['geometry'], layer=lay):
+                cell.add(gp)
+            if bool(row['subtract']):
+                etch_geoms.append(row['geometry'])
+        jj_tbl = d_metal.qgeometry.tables['junction']
+        jj_df = jj_tbl[jj_tbl['component'] == comp.id]
+        for _, row in jj_df.iterrows():
+            pts = [(x * 1000.0, y * 1000.0) for x, y in row['geometry'].coords]
+            w_um = float(row['width']) * 1000.0
+            cell.add(gdstk.FlexPath(pts, max(w_um, 1.0), layer=50))
+        cells[cname] = cell
+        hard_hulls[cname] = unary_union(etch_geoms) if etch_geoms else Point(0, 0).buffer(0.01)
+
+    return cells, hard_hulls, pin_c0, pin_c270
+
+
+def _assign_side(x: float, y: float) -> str:
+    if abs(x) >= abs(y):
+        return 'E' if x >= 0 else 'W'
+    return 'N' if y >= 0 else 'S'
+
+
+def _check_angle_and_crossings(routed_poly: dict[str, list[tuple[float, float]]],
+                               purcell_lines: list[list[tuple[float, float]]]):
+    """Find all crossings among control lines and Purcell buses; verify 0 oblique (<85 deg) & 0 acute bends."""
+    acute = 0
+    for nm, poly in routed_poly.items():
+        for k in range(1, len(poly) - 1):
+            v1 = (poly[k - 1][0] - poly[k][0], poly[k - 1][1] - poly[k][1])
+            v2 = (poly[k + 1][0] - poly[k][0], poly[k + 1][1] - poly[k][1])
+            n1, n2 = math.hypot(*v1), math.hypot(*v2)
+            if n1 > 1e-6 and n2 > 1e-6:
+                ang = math.degrees(math.acos(max(-1.0, min(1.0, (v1[0] * v2[0] + v1[1] * v2[1]) / (n1 * n2)))))
+                if ang < 88.0:
+                    acute += 1
+
+    ctl_names = list(routed_poly.keys())
+    all_lines = [routed_poly[nm] for nm in ctl_names] + purcell_lines
+    n_ctl = len(ctl_names)
+    crossings = []  # (cx, cy, overpass_name, overpass_angle_deg, crossing_angle_deg)
+    oblique = 0
+    for i in range(n_ctl):
+        pa = all_lines[i]
+        for j in range(i + 1, len(all_lines)):
+            pb = all_lines[j]
+            for si in range(len(pa) - 1):
+                a0, a1 = pa[si], pa[si + 1]
+                for sj in range(len(pb) - 1):
+                    b0, b1 = pb[sj], pb[sj + 1]
+                    if _seg_cross(a0, a1, b0, b1):
+                        ax, ay = a1[0] - a0[0], a1[1] - a0[1]
+                        bx, by = b1[0] - b0[0], b1[1] - b0[1]
+                        den = ax * by - ay * bx
+                        t = ((b0[0] - a0[0]) * by - (b0[1] - a0[1]) * bx) / den
+                        cx, cy = a0[0] + t * ax, a0[1] + t * ay
+                        dot = abs(ax * bx + ay * by) / (math.hypot(ax, ay) * math.hypot(bx, by))
+                        ang = math.degrees(math.acos(min(1.0, dot)))
+                        if ang < 85.0:
+                            oblique += 1
+                        # Control line i is overpass (priority >= 1; Purcell buses at j >= n_ctl are priority 0!)
+                        ov_ang = math.degrees(math.atan2(ay, ax))
+                        crossings.append((cx, cy, ctl_names[i], ov_ang, ang))
+    return acute, oblique, crossings
+
+
+def _place_ground_bridges(routed_poly: dict[str, list[tuple[float, float]]],
+                          crossings: list[tuple[float, float, str, float, float]],
+                          pitch_mm: float = 0.36):
+    """Place L22/L23 ground-stitching airbridges every ~360 um along all C-tier control lines."""
+    cross_pts = [(c[0], c[1]) for c in crossings]
+    bridges = []  # (bx, by, tang_angle_deg)
+    max_unstitched = 0.0
+    for nm, poly in routed_poly.items():
+        seg_lens = [math.hypot(poly[k + 1][0] - poly[k][0], poly[k + 1][1] - poly[k][1])
+                    for k in range(len(poly) - 1)]
+        total_len = sum(seg_lens)
+        if total_len < 0.25:
+            continue
+        # Collect arc-length positions of L20 crossings along this route (exempt per skill/airbridge.md 4)
+        s_anchors = [0.0, total_len]
+        s_acc = 0.0
+        for k, slen in enumerate(seg_lens):
+            p0, p1 = poly[k], poly[k + 1]
+            ang = math.degrees(math.atan2(p1[1] - p0[1], p1[0] - p0[0]))
+            dx, dy = (p1[0] - p0[0]) / max(slen, 1e-9), (p1[1] - p0[1]) / max(slen, 1e-9)
+            for cx, cy in cross_pts:
+                proj = (cx - p0[0]) * dx + (cy - p0[1]) * dy
+                if -0.02 <= proj <= slen + 0.02:
+                    perp = abs((cx - p0[0]) * (-dy) + (cy - p0[1]) * dx)
+                    if perp < 0.03:
+                        s_anchors.append(s_acc + max(0.0, min(slen, proj)))
+            margin = 0.055
+            if slen >= 2.0 * margin + 0.01:
+                usable = slen - 2.0 * margin
+                n_cand = max(1, int(math.ceil(usable / pitch_mm)))
+                for c_idx in range(n_cand):
+                    u = margin + (c_idx + 0.5) * usable / n_cand
+                    bx = p0[0] + u * dx
+                    by = p0[1] + u * dy
+                    if any(math.hypot(bx - cx, by - cy) < 0.080 for cx, cy in cross_pts):
+                        continue
+                    if any(math.hypot(bx - gx, by - gy) < 0.050 for gx, gy, _ in bridges):
+                        continue
+                    bridges.append((bx, by, ang))
+                    s_anchors.append(s_acc + u)
+            s_acc += slen
+        s_anchors.sort()
+        for a, b in zip(s_anchors[:-1], s_anchors[1:]):
+            # Subtract 0.12 mm exemption around crossing/pin anchors per skill/airbridge.md 4
+            gap = max(0.0, (b - a) - 0.12)
+            max_unstitched = max(max_unstitched, gap)
+    return bridges, max_unstitched
+
+
+def _add_airbridge_gds(cell: gdstk.Cell, cx_mm: float, cy_mm: float, ang_deg: float,
+                       arch_um: float, total_um: float, width_um: float, pier_um: float,
+                       arch_layer: int, pier_layer: int):
+    """Add an oriented airbridge arch + two piers to a gdstk cell."""
+    cx, cy = cx_mm * 1000.0, cy_mm * 1000.0
+    rad = math.radians(ang_deg)
+    arch = gdstk.rectangle((-0.5 * total_um, -0.5 * width_um), (+0.5 * total_um, +0.5 * width_um), layer=arch_layer)
+    arch.rotate(rad).translate(cx, cy)
+    cell.add(arch)
+    px_off = 0.5 * arch_um + 0.5 * pier_um
+    for sgn in (-1.0, +1.0):
+        pier = gdstk.rectangle((sgn * px_off - 0.5 * pier_um, -0.5 * pier_um),
+                               (sgn * px_off + 0.5 * pier_um, +0.5 * pier_um), layer=pier_layer)
+        pier.rotate(rad).translate(cx, cy)
+        cell.add(pier)
+
+
+def _build_bump_launch_cell(lib: gdstk.Library, cell_name: str = 'INDIUM_BUMP_LAUNCH_G78',
+                            draw_bumps: bool = True) -> gdstk.Cell:
+    """Build a gdstk master cell from the shared Design15-validated IndiumBumpLaunch (g78)."""
+    d_m = designs.DesignPlanar()
+    d_m.overwrite_enabled = True
+    ibl = IndiumBumpLaunch(d_m, 'IBL_MASTER', Dict(
+        pos_x='0um', pos_y='0um', orientation='0',
+        draw_bumps='True' if draw_bumps else 'False',
+        **BUMP_LAUNCH_OPT,
     ))
-    design.variables.update(cpw_width=CPW_RO['trace_width'], cpw_gap=CPW_RO['trace_gap'])
+    cell = lib.new_cell(cell_name)
+    poly_tbl = d_m.qgeometry.tables['poly']
+    sub_df = poly_tbl[poly_tbl['component'] == ibl.id]
+    for _, row in sub_df.iterrows():
+        lay = int(row['layer'])
+        if lay == 1 and bool(row['subtract']):
+            lay = 2  # Design14 convention: L1 = positive base metal, L2 = etch cutouts
+        for gp in _shapely_to_gdstk(row['geometry'], layer=lay):
+            cell.add(gp)
+    return cell
 
-    # 1. 56 perimeter launch pads on 16 x 16 mm interposer die
-    lp_opt = dict(pad_width='240um', pad_height='260um', pad_gap='110um',
-                  taper_height='200um', back_gap='50um', lead_length='30um', **CPW_CTL)
-    for pname, pdict in _perimeter_pads_14mm().items():
-        BondPad(design, 'LP_' + pname, options=dict(pdict, **lp_opt))
 
-    # 2. 17 VerticalReadoutCouplers positioned directly beneath each Q-tier qubit center
-    for qname, qinfo in SURFACE17_QUBITS.items():
-        qx, qy = qinfo['i'] * PITCH_MM, qinfo['j'] * PITCH_MM
-        VerticalReadoutCoupler(design, f'VRO_{qname}', options=dict(
-            **_pos(qx, qy), pad_diameter='100um', pocket_gap='28um',
-            ro_corner=qinfo['ro_corner'], lead_length='42um', **CPW_RO,
-        ))
+def _flux_bump_orientations(is_horiz: bool, d_s: int) -> tuple[float, float]:
+    """Return (q_ori_deg, c_ori_deg) for Q-tier (inward to T-bar) and C-tier (outward to route)."""
+    if is_horiz:
+        # Horizontal coupler (ori=0): flux pin at -y -> Q-tier launch points +y (+90), C-tier points -y (-90)
+        return 90.0, -90.0
+    if d_s == 0:
+        # Vertical East coupler (ori=90): flux pin at +x -> Q-tier points -x (180), C-tier points +x (0)
+        return 180.0, 0.0
+    # Vertical West coupler (ori=270): flux pin at -x -> Q-tier points +x (0), C-tier points -x (180)
+    return 0.0, 180.0
 
-    # 3. 24 VerticalFluxLoops positioned directly beneath each Q-tier coupler SQUID center!
-    edges = _surface17_edges()
-    vfl_list = []
-    for na, nb in edges:
-        qa, qb = SURFACE17_QUBITS[na], SURFACE17_QUBITS[nb]
-        xm = 0.5 * (qa['i'] + qb['i']) * PITCH_MM
-        ym = 0.5 * (qa['j'] + qb['j']) * PITCH_MM
-        is_horiz = (qa['j'] == qb['j'])
-        orient = _coupler_orientation(na, nb, xm, ym, is_horiz)
-        vfl_name = f'VFL_{na}_{nb}'
-        vfl_list.append((vfl_name, na, nb, xm, ym, orient))
-        VerticalFluxLoop(design, vfl_name, options=dict(
-            **_pos(xm, ym), orientation=orient, bar_length='72um', bar_width='6um',
-            bar_gap='6um', lead_length='55um', **CPW_CTL,
-        ))
 
-    # 4. 4 Diagonal (45-deg) Shared-Bus lambda/2 Purcell Filters
-    u_purcell = 4.95
-    purcell_quads = OrderedDict([
-        ('NW', dict(sx=-1, sy=+1, p_in='LP_N00', p_out='LP_W13', v_span=(-2.35, +2.35), cin_ori='-90', cout_ori='180')),
-        ('NE', dict(sx=+1, sy=+1, p_in='LP_E13', p_out='LP_N13', v_span=(-2.65, +2.65), cin_ori='180', cout_ori='90')),
-        ('SW', dict(sx=-1, sy=-1, p_in='LP_W00', p_out='LP_S00', v_span=(-2.35, +2.35), cin_ori='0',   cout_ori='-90')),
-        ('SE', dict(sx=+1, sy=-1, p_in='LP_S13', p_out='LP_E00', v_span=(-2.35, +2.35), cin_ori='90',  cout_ori='0')),
-    ])
-    planned_routes = []
+def build_flipchip_surface_d(d: int, overrides: dict | None = None,
+                             export_gds: bool = True, render_figs: bool = True) -> dict:
+    """Build rotated distance-d Flip-Chip + Airbridge layout, verify DRC, export GDS & PNG."""
+    t0 = time.perf_counter()
+    cfg = dict(PRESETS[d])
+    if overrides:
+        cfg.update(overrides)
+    pitch_mm = float(cfg['pitch_mm'])
+    qtier_mm = float(cfg['qtier_mm'])
+    ctier_mm = float(cfg['ctier_mm'])
+    grid_h = float(cfg['grid_h'])
+    q_half = 0.5 * qtier_mm
+    c_half = 0.5 * ctier_mm
 
-    for qk, qs in purcell_quads.items():
-        sx, sy = qs['sx'], qs['sy']
-        pin_in = design.components[qs['p_in']].pins['tie']
-        pin_out = design.components[qs['p_out']].pins['tie']
-        c_in_xy = tuple(np.asarray(pin_in.middle, float) + 0.45 * np.asarray(pin_in.normal, float))
-        c_out_xy = tuple(np.asarray(pin_out.middle, float) + 0.45 * np.asarray(pin_out.normal, float))
-        EnclosingCap(design, f'PF_cin_{qk}', options=dict(**_pos(*c_in_xy), orientation=qs['cin_ori'], **ENC_OPT, **CPW_RO))
-        EnclosingCap(design, f'PF_cout_{qk}', options=dict(**_pos(*c_out_xy), orientation=qs['cout_ori'], **ENC_OPT, **CPW_RO))
-        RouteStraight(design, f'pf_feed_in_{qk}', Dict(
-            pin_inputs=Dict(start_pin=Dict(component=qs['p_in'], pin='tie'),
-                            end_pin=Dict(component=f'PF_cin_{qk}', pin='a')), **CPW_RO,
-        ))
-        RouteStraight(design, f'pf_feed_out_{qk}', Dict(
-            pin_inputs=Dict(start_pin=Dict(component=f'PF_cout_{qk}', pin='b'),
-                            end_pin=Dict(component=qs['p_out'], pin='tie')), **CPW_RO,
-        ))
-        S = u_purcell * math.sqrt(2.0)
-        x_c = 6.05
-        y_c = S - x_c
-        x_outer = x_c + 0.42
-        cin_b = design.components[f'PF_cin_{qk}'].pins['b']
-        cout_a = design.components[f'PF_cout_{qk}'].pins['a']
-        b_xy = tuple(np.asarray(cin_b.middle, float))
-        a_xy = tuple(np.asarray(cout_a.middle, float))
-        if abs(cin_b.normal[0]) > 0.5:
-            pf_pts = [
-                (sx * x_outer, b_xy[1]), (sx * x_outer, sy * y_c), (sx * x_c, sy * y_c),
-                (sx * y_c, sy * x_c), (sx * y_c, sy * x_outer), (a_xy[0], sy * x_outer),
-            ]
-        else:
-            pf_pts = [
-                (b_xy[0], sy * x_outer), (sx * y_c, sy * x_outer), (sx * y_c, sy * x_c),
-                (sx * x_c, sy * y_c), (sx * x_outer, sy * y_c), (sx * x_outer, a_xy[1]),
-            ]
-        planned_routes.append(dict(
-            name=f'PF_body_{qk}', priority=0,
-            start=(f'PF_cin_{qk}', 'b'), end=(f'PF_cout_{qk}', 'a'),
-            anchors=pf_pts, cpw=CPW_RO, fillet='70um',
-        ))
+    qubits, edges = rotated_surface_code_graph(d)
+    n_q, n_tc = len(qubits), len(edges)
+    n_ctl = n_q + n_tc
+    print(f'\n=== Design14 Flip-Chip + Airbridge d={d}: {n_q}Q + {n_tc}TC = {n_ctl} control lines + {n_q} readout ===', flush=True)
+    print(f'    Q-tier={qtier_mm:.0f}x{qtier_mm:.0f} mm | C-tier={ctier_mm:.0f}x{ctier_mm:.0f} mm | pitch={pitch_mm:.2f} mm', flush=True)
 
-    # 5. 17 EXACT lambda/4 DRC-B7 Readout Resonators (ALL 17 straight out of VRO_* with ZERO coupler-neck bridges!)
-    quad_lists = {k: [] for k in purcell_quads}
-    for qname, qinfo in SURFACE17_QUBITS.items():
-        quad_lists[qinfo['ro_quad']].append(qname)
+    # 1. Build Qiskit Metal master cells (exact Design13 QecQubit + QecCoupler)
+    lib_q = gdstk.Library(unit=1e-6, precision=1e-9)
+    master_cells, master_hulls, pin_c0, pin_c270 = _build_master_qtier_cells(lib_q, pitch_mm)
+    flux_off_mm = abs(pin_c0[1])  # 0.275 mm exact from QecCoupler
 
-    res_report = {}
-    for quad, qnames in quad_lists.items():
-        sx, sy = purcell_quads[quad]['sx'], purcell_quads[quad]['sy']
-        qnames.sort(key=lambda qn: _xy_to_diag_uv(
-            SURFACE17_QUBITS[qn]['i'] * PITCH_MM, SURFACE17_QUBITS[qn]['j'] * PITCH_MM, sx, sy
-        )[1])
-        v_lo, v_hi = purcell_quads[quad]['v_span']
-        v_slots = np.linspace(v_lo + 0.48, v_hi - 1.05, len(qnames))
-        tang_deg = math.degrees(math.atan2(sx, -sy))
-        for qi, qname in enumerate(qnames):
-            qinfo = SURFACE17_QUBITS[qname]
-            L_target = V_PH_MM_GHZ / (4.0 * qinfo['f_ro_GHz'])
-            p_pin = tuple(np.asarray(design.components[f'VRO_{qname}'].pins['readout'].middle, float))
-            if qname == 'D5':
-                # Jog around VRO_D6 at (1.20, 1.20) on the NE diagonal cleanly (+0.38 mm lateral offset!)
-                p_jog1 = (0.52, 0.52)
-                p_jog2 = (0.85, 0.52)
-                p_jog3 = (1.55, 1.22)
-                m_anc, short_xy, L_tot = _build_diag_lambda4_resonator(
-                    p_jog3, sx, sy, float(v_slots[qi]), u_purcell, L_target - 1.55,
-                    fillet_mm=0.055, pitch_mm=0.35, coup_leg_mm=0.25,
-                )
-                m_anc = [p_jog1, p_jog2, p_jog3] + m_anc
-                L_tot += 1.55
-            else:
-                m_anc, short_xy, L_tot = _build_diag_lambda4_resonator(
-                    p_pin, sx, sy, float(v_slots[qi]), u_purcell, L_target,
-                    fillet_mm=0.055, pitch_mm=0.35, coup_leg_mm=0.25,
-                )
-            ShortToGround(design, f'ro_short_{qname}', options=dict(
-                **_pos(*short_xy), orientation=f'{tang_deg:.1f}', width=CPW_RO['trace_width'],
-            ))
-            planned_routes.append(dict(
-                name=f'ro_{qname}', priority=0,
-                start=(f'VRO_{qname}', 'readout'), end=(f'ro_short_{qname}', 'short'),
-                anchors=m_anc, cpw=CPW_RO, fillet=FILLET_S17,
-            ))
-            res_report[qname] = dict(f_GHz=qinfo['f_ro_GHz'], L_target_mm=round(L_target, 3), L_actual_mm=round(L_tot, 3))
+    # 2. Group qubits by horizontal row j for shared-bus Purcell filters on C-tier
+    rows_by_j: dict[int, list[str]] = {}
+    for qn, qi in qubits.items():
+        rows_by_j.setdefault(qi['j'], []).append(qn)
+    for j in rows_by_j:
+        rows_by_j[j].sort(key=lambda nm: qubits[nm]['i'])
+    sorted_rows = sorted(rows_by_j.keys())
 
-    # 6 & 7. MONOTONIC PERIMETER PAD SORTING (17 vertical XY + 24 vertical Flux sorted TOGETHER per side!)
-    pad_pools = {
-        'N': [f'N{k:02d}' for k in range(1, 13)],
-        'S': [f'S{k:02d}' for k in range(1, 13)],
-        'W': [f'W{k:02d}' for k in range(1, 13)],
-        'E': [f'E{k:02d}' for k in range(1, 13)],
-    }
-    side_exits = {'N': [], 'S': [], 'W': [], 'E': []}
-    P = PITCH_MM
-
-    for qname, qinfo in SURFACE17_QUBITS.items():
-        side = qinfo['xy_side']
-        qx, qy = qinfo['i'] * PITCH_MM, qinfo['j'] * PITCH_MM
-        if side == 'N':
-            if qname == 'X1':
-                sx, sy = qx - 0.18, qy + 0.04
-            elif qname == 'Z3':
-                sx, sy = qx - 0.16, qy + 0.10
-            else:
-                sx, sy = qx + 0.16, qy + 0.10
-            ori = '-90'
-        elif side == 'S':
-            if qname == 'X2':
-                sx, sy = qx + 0.18, qy - 0.04
-            elif qname == 'Z4':
-                sx, sy = qx + 0.16, qy - 0.10
-            else:
-                sx, sy = qx - 0.16, qy - 0.10
-            ori = '90'
-        elif side == 'W':
-            if qname == 'D5':
-                sx, sy = qx - 0.14, qy + 0.14
-            elif qname == 'Z1':
-                sx, sy = qx - 0.04, qy - 0.18
-            elif qname == 'X3':
-                sx, sy = qx - 0.10, qy - 0.16
-            else:
-                sx, sy = qx - 0.10, qy + 0.16
-            ori = '0'
-        else:
-            if qname == 'Z2':
-                sx, sy = qx + 0.04, qy + 0.18
-            elif qname == 'X4':
-                sx, sy = qx + 0.10, qy + 0.16
-            else:
-                sx, sy = qx + 0.10, qy - 0.16
-            ori = '180'
-        OpenToGround(design, f'vxy_{qname}', options=dict(
-            **_pos(sx, sy), orientation=ori, width=CPW_CTL['trace_width'], gap=CPW_CTL['trace_gap'],
-        ))
-        p0 = tuple(np.asarray(design.components[f'vxy_{qname}'].pins['open'].middle, float))
-        lead = 2.15 * P - abs(p0[1]) if (side in ('N', 'S') and abs(p0[1]) < 2.0 * P) else (
-               2.15 * P - abs(p0[0]) if (side in ('E', 'W') and abs(p0[0]) < 2.0 * P) else 0.35)
-        side_exits[side].append(dict(
-            sort_key=p0[0] if side in ('N', 'S') else p0[1],
-            name=f'xy_{qname}', start=(f'vxy_{qname}', 'open'),
-            p_exit=p0, pre=[], lead=max(0.35, lead),
-        ))
-
-    orient_to_side = {'180': 'N', '0': 'S', '270': 'W', '90': 'E'}
-    for vfl_name, na, nb, xm, ym, orient in vfl_list:
-        side = orient_to_side[orient]
-        pin_xy = tuple(np.asarray(design.components[vfl_name].pins['flux'].middle, float))
-        jog = []
-        if side in ('N', 'S') and abs(xm) < 1.5 * P and abs(ym) < 1.5 * P:
-            sign_x = +1.0 if xm >= 0 else -1.0
-            dx_off = (+0.26 if abs(ym) < 0.8 * P else -0.26) * sign_x
-            sy_dir = +1.0 if side == 'N' else -1.0
-            j1 = (pin_xy[0], pin_xy[1] + sy_dir * 0.14)
-            j2 = (pin_xy[0] + dx_off, pin_xy[1] + sy_dir * (0.14 + abs(dx_off)))
-            jog = [j1, j2]
-            p_start = j2
-        elif side in ('E', 'W') and abs(ym) < 1.5 * P and abs(xm) < 1.5 * P:
-            sign_y = +1.0 if ym >= 0 else -1.0
-            dy_off = (+0.26 if abs(xm) < 0.8 * P else -0.26) * sign_y
-            sx_dir = +1.0 if side == 'E' else -1.0
-            j1 = (pin_xy[0] + sx_dir * 0.14, pin_xy[1])
-            j2 = (pin_xy[0] + sx_dir * (0.14 + abs(dy_off)), pin_xy[1] + dy_off)
-            jog = [j1, j2]
-            p_start = j2
-        else:
-            p_start = pin_xy
-        lead = 2.15 * P - abs(p_start[1]) if (side in ('N', 'S') and abs(p_start[1]) < 2.0 * P) else (
-               2.15 * P - abs(p_start[0]) if (side in ('E', 'W') and abs(p_start[0]) < 2.0 * P) else 0.35)
-        side_exits[side].append(dict(
-            sort_key=p_start[0] if side in ('N', 'S') else p_start[1],
-            name=f'fl_{na}_{nb}', start=(vfl_name, 'flux'),
-            p_exit=p_start, pre=jog, lead=max(0.35, lead),
-        ))
-
-    for side, items in side_exits.items():
-        items.sort(key=lambda it: it['sort_key'])
-        pool = pad_pools[side]
-        n_it = len(items)
-        idxs = [int(round(k * (len(pool) - 1) / max(1, n_it - 1))) for k in range(n_it)] if n_it > 1 else [len(pool) // 2]
-        for it, pi in zip(items, idxs):
-            pad_id = pool[pi]
-            pad_xy = tuple(np.asarray(design.components['LP_' + pad_id].pins['tie'].middle, float))
-            pts = it['pre'] + _octilinear_fanout(it['p_exit'], pad_xy, side, lead_mm=it['lead'])
-            planned_routes.append(dict(
-                name=it['name'], priority=1,
-                start=it['start'], end=('LP_' + pad_id, 'tie'),
-                anchors=pts, cpw=CPW_CTL, fillet=FILLET_S17,
-            ))
-
-    # 8. Automatic AirbridgeSpan insertion at EVERY C-tier CPW-over-CPW crossing (0 on Purcell/readout!)
-    polylines = []
-    for r in planned_routes:
-        p0 = tuple(np.asarray(design.components[r['start'][0]].pins[r['start'][1]].middle, float))
-        p1 = tuple(np.asarray(design.components[r['end'][0]].pins[r['end'][1]].middle, float))
-        polylines.append([p0] + [tuple(pt) for pt in r['anchors']] + [p1])
-
-    raw_by_route_seg = {}
-    for i in range(len(planned_routes)):
-        for j in range(i + 1, len(planned_routes)):
-            xs = _segment_intersections_general(polylines[i], polylines[j])
-            for xc, yc, seg_i, seg_j, ang_i, ang_j, cross_ang in xs:
-                pi, pj = planned_routes[i]['priority'], planned_routes[j]['priority']
-                if pi == 0 and pj == 0:
-                    continue
-                if pi < pj:
-                    o_idx, o_seg, o_ang = j, seg_j, ang_j
-                elif pj < pi:
-                    o_idx, o_seg, o_ang = i, seg_i, ang_i
-                else:
-                    ai0, ai1 = polylines[i][seg_i], polylines[i][seg_i + 1]
-                    bj0, bj1 = polylines[j][seg_j], polylines[j][seg_j + 1]
-                    mi = min(math.hypot(xc - ai0[0], yc - ai0[1]), math.hypot(xc - ai1[0], yc - ai1[1]))
-                    mj = min(math.hypot(xc - bj0[0], yc - bj0[1]), math.hypot(xc - bj1[0], yc - bj1[1]))
-                    if mj >= mi:
-                        o_idx, o_seg, o_ang = j, seg_j, ang_j
-                    else:
-                        o_idx, o_seg, o_ang = i, seg_i, ang_i
-                a0 = polylines[o_idx][o_seg]
-                t_dist = math.hypot(xc - a0[0], yc - a0[1])
-                raw_by_route_seg.setdefault((o_idx, o_seg), []).append((t_dist, xc, yc, o_ang, cross_ang))
-
-    bridges_by_route = {i: [] for i in range(len(planned_routes))}
-    ab_count = 0
-    for (o_idx, o_seg), hits in raw_by_route_seg.items():
-        hits.sort(key=lambda h: h[0])
-        a0, a1 = polylines[o_idx][o_seg], polylines[o_idx][o_seg + 1]
-        seg_len = math.hypot(a1[0] - a0[0], a1[1] - a0[1])
-        ux = (a1[0] - a0[0]) / max(seg_len, 1e-9)
-        uy = (a1[1] - a0[1]) / max(seg_len, 1e-9)
-        # Non-chaining cluster guard: merge ONLY a tight pair < 92 um apart (NEVER chains into mega-bridges!)
-        clusters = []
-        for h in hits:
-            if clusters and (h[0] - clusters[-1][0][0]) < 0.092:
-                clusters[-1].append(h)
-            else:
-                clusters.append([h])
-        for cl in clusters:
-            t_lo, t_hi = cl[0][0], cl[-1][0]
-            t_mid = 0.5 * (t_lo + t_hi)
-            min_cross = min(h[4] for h in cl)
-            base_span = 32.0 if min_cross > 70.0 else 54.0
-            span_um = base_span + (t_hi - t_lo) * 1000.0
-            tot_um = span_um + 34.0
-            pad_half = 0.5 * tot_um / 1000.0
-            t_mid = max(pad_half + 0.018, min(seg_len - pad_half - 0.018, t_mid))
-            xc = a0[0] + ux * t_mid
-            yc = a0[1] + uy * t_mid
-            o_ang = cl[0][3]
-            u_rel = 0.0 if min_cross > 70.0 else (90.0 - min_cross)
-            ab_count += 1
-            ab_name = f'ABX_{ab_count:03d}'
-            AirbridgeSpan(design, ab_name, options=dict(
-                **_pos(xc, yc), orientation=f'{o_ang - 90.0:.2f}',
-                clear_span=f'{span_um:.1f}um', total_length=f'{tot_um:.1f}um',
-                pad_width='10um', pad_length='8um', bridge_width='8um', pier_size='6um',
-                under_angle=f'{u_rel:.1f}', under_keepout='16um',
-                **CPW_CTL,
-            ))
-            bridges_by_route[o_idx].append((o_seg, xc, yc, ab_name, 'over_bot', 'over_top'))
-
-    for idx, r in enumerate(planned_routes):
-        _draw_overpass_with_bridges(
-            design, r['name'], r['start'], r['end'], r['anchors'],
-            bridges_by_route[idx], r['cpw'], fillet=r['fillet'],
+    # Assign readout frequencies cleanly per row (6.80..7.28 GHz)
+    ro_data = OrderedDict()
+    purcell_buses = OrderedDict()
+    c_pad_edge = c_half - 0.65
+    for r_idx, j in enumerate(sorted_rows):
+        qlist = rows_by_j[j]
+        y_pf = j * pitch_mm + 0.842
+        purcell_buses[f'PF_row{r_idx:02d}'] = dict(
+            j=j, y=y_pf, x0=-c_pad_edge + 0.35, x1=+c_pad_edge - 0.35, qubits=qlist,
         )
+        n_r = len(qlist)
+        freqs = np.linspace(6.85, 7.28, n_r) if n_r > 1 else [7.00]
+        for qn, f_ghz in zip(qlist, freqs):
+            qi = qubits[qn]
+            qx, qy = qi['i'] * pitch_mm, qi['j'] * pitch_mm
+            l_tgt = V_PH_MM_GHZ / (4.0 * float(f_ghz))
+            pts, l_drawn, xc0, xc1 = _solve_resonator_meander(qx, qy, y_pf, l_tgt, pitch_mm)
+            ro_data[qn] = dict(
+                f_GHz=float(f_ghz), l_target=l_tgt, l_drawn=l_drawn,
+                delta=l_drawn - l_tgt, pts=pts, cpl_x0=xc0, cpl_x1=xc1, y_pf=y_pf,
+            )
 
-    _assert_ctier_zero_pad_collisions(design)
-    _assert_no_acute_bends(design, min_interior_deg=88.0)
-    _assert_zero_unbridged_cpw_crossings(design)
-    _assert_max_airbridge_length(design, max_l20_um=115.0)
-    n_gnd_ab = _place_ground_airbridges(design, spacing_mm=0.42)
-    design._design14_summary = dict(
-        tier='C-tier', revision=REVISION, die_mm=(CTIER_DIE_MM, CTIER_DIE_MM),
-        n_purcell_filters=4, n_readout_resonators=len(res_report),
-        n_xy_lines=17, n_flux_lines=len(vfl_list),
-        n_ctier_airbridges=ab_count, n_ground_airbridges=n_gnd_ab,
-        pad_collisions=0, unbridged_crossings=0,
-    )
-    return design
+    max_ro_err = max(abs(v['delta']) for v in ro_data.values())
+    assert max_ro_err < 1e-3, f'Readout lambda/4 length error {max_ro_err:.4f} mm!'
+    print(f'  Readout: {n_q} exact lambda/4 resonators on {len(purcell_buses)} horizontal Purcell buses '
+          f'(max |dL| = {max_ro_err*1000:.3f} um)', flush=True)
 
+    # 3. Collect all signal Indium bump transitions (flux + XY) and perimeter pad pools
+    xy_bumps = []    # (qname, bx, by, d_s)
+    flux_bumps = []  # (tc_name, xm, ym, is_horiz, bx, by, d_s)
+    raw_nets = []
+    side_counts = {'N': 0, 'S': 0, 'E': 0, 'W': 0}
 
-def _export_gds_with_bumps(design, gds_path: Path, bump_pts: list[tuple[float, float]]):
-    gds_path.parent.mkdir(parents=True, exist_ok=True)
-    gds = design.renderers.gds
-    gds.options['no_cheese']['buffer'] = '50um'
-    gds.options['cheese']['cheese_0_x'] = '0um'
-    gds.options['cheese']['cheese_0_y'] = '0um'
-    gds.options['cheese']['view_in_file'] = {'main': {1: False}}
-    gds.options['no_cheese']['view_in_file'] = {'main': {1: False}}
-    gds.options['short_segments_to_not_fillet'] = 'False'
-    gds.export_to_gds(str(gds_path))
+    for qn, qi in qubits.items():
+        qx, qy = qi['i'] * pitch_mm, qi['j'] * pitch_mm
+        # XY signal Indium bump on -x side (clear of +x readout meander): NW for qy >= 0, SW for qy < 0
+        if qy >= 0.0:
+            bx, by, d_s = qx - 0.25, qy + 0.25, 3  # NW (-1, +1)
+        else:
+            bx, by, d_s = qx - 0.25, qy - 0.25, 5  # SW (-1, -1)
+        side = _assign_side(bx, by)
+        side_counts[side] += 1
+        xy_bumps.append((qn, bx, by, d_s))
+        raw_nets.append(dict(
+            name=f'xy_{qn}', key=f'xy_{qn}', kind='xy', side=side,
+            start_xy=(bx, by), d_s=d_s, sort_key=bx if side in ('N', 'S') else by,
+        ))
 
-    # Inject shared Indium micro-bump UBM grid on Layer 30 (in mm, matching Qiskit Metal's 1e-3 GDS unit!)
-    lib = gdspy.GdsLibrary(infile=str(gds_path))
-    top = lib.top_level()[0]
-    half_mm = 0.5 * BUMP_SIZE_MM
-    for bx, by in bump_pts:
-        top.add(gdspy.Rectangle((bx - half_mm, by - half_mm), (bx + half_mm, by + half_mm), layer=BUMP_LAYER))
-    lib.write_gds(str(gds_path))
+    for na, nb in edges:
+        qa, qb = qubits[na], qubits[nb]
+        xm = 0.5 * (qa['i'] + qb['i']) * pitch_mm
+        ym = 0.5 * (qa['j'] + qb['j']) * pitch_mm
+        is_horiz = (qa['j'] == qb['j'])
+        # Place IndiumBumpLaunch (g78) so its Q-tier cpw pin lands EXACTLY on QecCoupler.flux_bias_line
+        # (0.275 mm from coupler center -> bump center at 0.275 + 0.069 = 0.344 mm, C-tier route starts at 0.413 mm)
+        if is_horiz:
+            bx, by, d_s = xm, ym - flux_off_mm - BUMP_PIN_OFFSET_MM, 6
+            start_xy = (bx, by - BUMP_PIN_OFFSET_MM)
+        else:
+            if xm >= 0.0:
+                bx, by, d_s = xm + flux_off_mm + BUMP_PIN_OFFSET_MM, ym, 0
+                start_xy = (bx + BUMP_PIN_OFFSET_MM, by)
+            else:
+                bx, by, d_s = xm - flux_off_mm - BUMP_PIN_OFFSET_MM, ym, 4
+                start_xy = (bx - BUMP_PIN_OFFSET_MM, by)
+        side = _assign_side(bx, by)
+        side_counts[side] += 1
+        tc_nm = f'TC_{na}_{nb}'
+        flux_bumps.append((tc_nm, xm, ym, is_horiz, bx, by, d_s))
+        raw_nets.append(dict(
+            name=f'fl_{tc_nm}', key=f'fl_{tc_nm}', kind='flux', side=side,
+            start_xy=start_xy, d_s=d_s, sort_key=bx if side in ('N', 'S') else by,
+        ))
 
+    # Balanced perimeter launch pad pools: single-side total ports <= total_ports // 4 + 1 (no wasted pads!)
+    pad_span = c_half - float(cfg['pad_margin_mm'])
+    pf_ys = sorted(pb['y'] for pb in purcell_buses.values())
+    n_total_ports = n_ctl + 2 * len(pf_ys)
+    n_per_side = n_total_ports // 4 + 1
+    cap_by_side = {
+        'N': n_per_side,
+        'S': n_per_side,
+        'E': n_per_side - len(pf_ys),
+        'W': n_per_side - len(pf_ys),
+    }
 
-def _polys_from_gds(gds_path: Path):
-    lib = gdspy.GdsLibrary(infile=str(gds_path))
-    top = lib.top_level()[0]
-    return top.get_polygons(by_spec=True)
+    # Rebalance corner nets if any side exceeds its exact capacity
+    by_side = {s: [] for s in ('N', 'S', 'E', 'W')}
+    for rn in raw_nets:
+        by_side[rn['side']].append(rn)
+    for side in ('E', 'W'):
+        while len(by_side[side]) > cap_by_side[side]:
+            # Spill the net with largest |y| to N or S
+            by_side[side].sort(key=lambda it: abs(it['start_xy'][1]))
+            moved = by_side[side].pop()
+            dst = 'N' if moved['start_xy'][1] >= 0.0 else 'S'
+            if len(by_side[dst]) >= cap_by_side[dst]:
+                dst = 'S' if dst == 'N' else 'N'
+            moved['side'] = dst
+            moved['sort_key'] = moved['start_xy'][0]
+            by_side[dst].append(moved)
+    for side in ('N', 'S'):
+        while len(by_side[side]) > cap_by_side[side]:
+            by_side[side].sort(key=lambda it: abs(it['start_xy'][0]))
+            moved = by_side[side].pop()
+            dst = 'E' if moved['start_xy'][0] >= 0.0 else 'W'
+            if len(by_side[dst]) >= cap_by_side[dst]:
+                dst = 'W' if dst == 'E' else 'E'
+            moved['side'] = dst
+            moved['sort_key'] = moved['start_xy'][1]
+            by_side[dst].append(moved)
 
+    xs_ns = np.linspace(-pad_span, +pad_span, cap_by_side['N'])
+    # Place exact cap_by_side['E'] control pads on E/W cleared by >= 0.42 mm from every Purcell bus y_pf
+    n_ew_need = cap_by_side['E']
+    ys_ew = []
+    for mult in range(2, 20):
+        cand = np.linspace(-pad_span, +pad_span, n_ew_need * mult)
+        valid = [float(y) for y in cand if all(abs(y - yp) > 0.42 for yp in pf_ys)]
+        if len(valid) >= n_ew_need:
+            pick = np.linspace(0, len(valid) - 1, n_ew_need)
+            ys_ew = [valid[int(round(idx))] for idx in pick]
+            break
+    assert len(ys_ew) == n_ew_need, f'Not enough E/W control pads: {len(ys_ew)} < {n_ew_need}'
 
-def _draw_layer(ax, polys_by_spec, layer_id, facecolor, edgecolor='none', lw=0.0, alpha=1.0, zorder=2):
-    for (lay, _dt), plist in polys_by_spec.items():
-        if lay != layer_id:
+    pad_pools_by_side = {
+        'N': [((float(x), +c_pad_edge - 0.35), 2, f'LP_N{k:02d}') for k, x in enumerate(xs_ns)],
+        'S': [((float(x), -c_pad_edge + 0.35), 6, f'LP_S{k:02d}') for k, x in enumerate(xs_ns)],
+        'E': [((+c_pad_edge - 0.35, float(y)), 0, f'LP_E{k:02d}') for k, y in enumerate(ys_ew)],
+        'W': [((-c_pad_edge + 0.35, float(y)), 4, f'LP_W{k:02d}') for k, y in enumerate(ys_ew)],
+    }
+    print(f'  Ports: total={n_total_ports} (ctl={n_ctl} + PF={2*len(pf_ys)}) -> max {n_per_side}/side '
+          f'(N={len(by_side["N"])}/{cap_by_side["N"]}, S={len(by_side["S"])}/{cap_by_side["S"]}, '
+          f'E={len(by_side["E"])}+{len(pf_ys)}/{n_per_side}, W={len(by_side["W"])}+{len(pf_ys)}/{n_per_side})',
+          flush=True)
+
+    # Monotonic initial pad assignment per side
+    nets = []
+    used_pads = set()
+    for side, items in by_side.items():
+        items.sort(key=lambda it: it['sort_key'])
+        pool = pad_pools_by_side[side]
+        n_it = len(items)
+        idxs = [int(round(k * (len(pool) - 1) / max(1, n_it - 1))) for k in range(n_it)]
+        # Deduplicate indices if dense
+        for k in range(1, len(idxs)):
+            if idxs[k] <= idxs[k - 1]:
+                idxs[k] = min(len(pool) - 1, idxs[k - 1] + 1)
+        for it, pi in zip(items, idxs):
+            used_pads.add(pool[pi][2])
+            nets.append(dict(
+                name=it['name'], key=it['key'], side=side,
+                prefix=[it['start_xy']], d_s=it['d_s'], fixed_goal=pool[pi],
+            ))
+
+    # 4. Populate C-tier FastOctiGrid (NO Q-tier qubit/coupler obstacles on C-tier!)
+    t_grid = time.perf_counter()
+    r_hard = 0.19   # enforces >= 180 um CPW clearance
+    r_soft = 0.25
+    grid = FastOctiGrid(-c_half, c_half, -c_half, c_half, h=grid_h)
+    grid.add_static_rect_outside(-c_pad_edge + 0.30, c_pad_edge - 0.30, -c_pad_edge + 0.30, c_pad_edge - 0.30)
+
+    # Hard obstacles on C-tier: vertical readout pads + resonator meanders + Purcell coupling-leg zones
+    for qn, rd in ro_data.items():
+        qi = qubits[qn]
+        qx, qy = qi['i'] * pitch_mm, qi['j'] * pitch_mm
+        grid.add_static_hard(Point(qx, qy).buffer(0.11, resolution=10))
+        ro_line = LineString(rd['pts'])
+        grid.add_static_hard(ro_line.buffer(0.13, cap_style=2, join_style=2))
+        # Protect Purcell coupling-leg zone (skill/airbridge.md 3.1: never cross a coupling leg!)
+        grid.add_static_hard(box(rd['cpl_x0'] - 0.08, rd['y_pf'] - 0.12, rd['cpl_x1'] + 0.08, rd['y_pf'] + 0.12))
+
+    # Horizontal Purcell buses: 90-deg crossable ONLY on open single-CPW segments!
+    purcell_polylines = []
+    for pb in purcell_buses.values():
+        y_pf = pb['y']
+        purcell_polylines.append([(pb['x0'], y_pf), (pb['x1'], y_pf)])
+        grid.add_static_line([(pb['x0'], y_pf), (pb['x1'], y_pf)], radius=r_hard, soft_radius=r_soft)
+
+    # Reserve short start-pin corridors for all signal Indium bumps
+    for n in nets:
+        p0 = n['prefix'][0]
+        d_res = n['d_s']
+        l_res = 0.10 if d_res % 2 == 0 else 0.09
+        nrm = math.hypot(DX[d_res], DY[d_res])
+        p1 = (p0[0] + l_res * DX[d_res] / nrm, p0[1] + l_res * DY[d_res] / nrm)
+        grid.add_static_line([p0, p1], radius=r_hard, soft_radius=r_soft, owner=n['key'])
+    print(f'  C-tier grid ({grid.nx}x{grid.ny}) built in {time.perf_counter() - t_grid:.2f} s', flush=True)
+
+    # 5. Route ALL C-tier control lines (innermost first, targeted rip-up + free-pad fallback)
+    t_route = time.perf_counter()
+    ordered = sorted(nets, key=lambda n: math.hypot(*n['prefix'][0]))
+    by_key = {n['key']: n for n in ordered}
+    assigned_goal = {n['name']: n['fixed_goal'] for n in ordered}
+    routed_poly: dict[str, list[tuple[float, float]]] = {}
+    queue = list(ordered)
+    rounds = {n['name']: 0 for n in ordered}
+    rip_count = 0
+    failed = []
+
+    c_pen = float(cfg.get('cross_pen', 1.0))
+    while queue:
+        n = queue.pop(0)
+        try:
+            poly, _ = grid.route(
+                n['key'], n['prefix'][0], n['d_s'], [assigned_goal[n['name']]],
+                cross_pen=c_pen, turn45=0.18, max_expand=250_000,
+            )
+            grid.set_dynamic_line(n['key'], poly, radius=r_hard, soft_radius=r_soft)
+            routed_poly[n['name']] = poly
             continue
-        for pts in plist:
-            arr = np.asarray(pts, float)
-            ax.add_patch(MplPoly(arr, closed=True, facecolor=facecolor, edgecolor=edgecolor,
-                                 linewidth=lw, alpha=alpha, zorder=zorder))
+        except RouteFailed as exc:
+            err = str(exc)
+        # Try any free pad on the same side, then adjacent sides, before ripping up neighbors
+        cand_sides = (n['side'],) + ADJACENT_SIDES[n['side']]
+        free_goals = [g for s in cand_sides for g in pad_pools_by_side[s] if g[2] not in used_pads]
+        if free_goals:
+            try:
+                poly, gid_sel = grid.route(
+                    n['key'], n['prefix'][0], n['d_s'], free_goals,
+                    cross_pen=c_pen, turn45=0.18, max_expand=250_000,
+                )
+                goal_by_id = {g[2]: g for g in free_goals}
+                used_pads.discard(assigned_goal[n['name']][2])
+                used_pads.add(gid_sel)
+                assigned_goal[n['name']] = goal_by_id[gid_sel]
+                grid.set_dynamic_line(n['key'], poly, radius=r_hard, soft_radius=r_soft)
+                routed_poly[n['name']] = poly
+                continue
+            except RouteFailed:
+                pass
+        rounds[n['name']] += 1
+        max_rips = max(50, len(nets))
+        if rounds[n['name']] > 4 or rip_count >= max_rips:
+            print(f"    [FAIL] {n['name']} (round={rounds[n['name']]}, goal={assigned_goal[n['name']][2]}): {err}", flush=True)
+            failed.append((n['name'], err))
+            continue
+        rip_keys = sorted(grid.blockers_near([n['prefix'][0], assigned_goal[n['name']][0]], n['key'], radius=0.95))
+        print(f"    [RIP #{rip_count+1}] {n['name']} -> {err} | blockers={rip_keys}", flush=True)
+        if not rip_keys:
+            failed.append((n['name'], err))
+            continue
+        rip_count += 1
+        ripped = []
+        for rk in rip_keys:
+            grid.remove_dynamic(rk)
+            m = by_key[rk]
+            if m['name'] in routed_poly:
+                routed_poly.pop(m['name'])
+                ripped.append(m)
+        queue = [n] + ripped + [q for q in queue if q not in ripped]
+
+    dt_route = time.perf_counter() - t_route
+    print(f'  Routed {len(routed_poly)}/{len(nets)} C-tier control lines in {dt_route:.2f} s '
+          f'(rip-ups={rip_count}, failed={len(failed)})', flush=True)
+    assert len(failed) == 0, f'Routing failed for {len(failed)} nets: {failed[:5]}'
+
+    # 6. Hard DRC: crossings, angles, ground-stitching airbridges
+    acute, oblique, crossings = _check_angle_and_crossings(routed_poly, purcell_polylines)
+    assert acute == 0, f'Acute bends found: {acute}'
+    assert oblique == 0, f'Oblique crossings (<85 deg) found: {oblique}'
+    gnd_bridges, max_unstitched = _place_ground_bridges(routed_poly, crossings)
+    print(f'  C-tier DRC: acute=0, oblique=0, L20 crossovers={len(crossings)} '
+          f'({len(crossings)/n_ctl:.2f}/line), L22 ground bridges={len(gnd_bridges)}, '
+          f'max_unstitched={max_unstitched*1000:.0f} um', flush=True)
+
+    # 7. Ground-plane stitching Indium micro-bump grid (L30) cleared from BOTH Q-tier & C-tier
+    # Method 2: XY is C-tier across-gap capacitive (ZERO XY signal In-bumps); ONLY coupler flux uses GSG In-bumps!
+    q_keepouts = []
+    for qi in qubits.values():
+        qx, qy = qi['i'] * pitch_mm, qi['j'] * pitch_mm
+        q_keepouts.append(Point(qx, qy).buffer(0.28, resolution=8))
+    for _nm, xm, ym, is_horiz, bx, by, _ds in flux_bumps:
+        hx, hy = (0.20, 0.18) if is_horiz else (0.18, 0.20)
+        q_keepouts.append(box(xm - hx, ym - hy, xm + hx, ym + hy))
+        hs = 0.5 * pitch_mm - 0.14
+        if is_horiz:
+            q_keepouts.append(box(xm - hs, ym - 0.08, xm + hs, ym + 0.08))
+        else:
+            q_keepouts.append(box(xm - 0.08, ym - hs, xm + 0.08, ym + hs))
+        q_keepouts.append(Point(bx, by).buffer(0.14, resolution=8))
+    c_keepouts = []
+    for rd in ro_data.values():
+        c_keepouts.append(LineString(rd['pts']).buffer(0.09, cap_style=2, join_style=2))
+    for pb in purcell_buses.values():
+        c_keepouts.append(LineString([(pb['x0'], pb['y']), (pb['x1'], pb['y'])]).buffer(0.09, cap_style=2))
+    for poly in routed_poly.values():
+        c_keepouts.append(LineString(poly).buffer(0.09, cap_style=2, join_style=2))
+    for _qn, bx, by, _ds in xy_bumps:
+        c_keepouts.append(Point(bx, by).buffer(0.10, resolution=8))
+    all_bump_keepout = unary_union(q_keepouts + c_keepouts)
+
+    bump_pitch = 0.44
+    b_coords = np.arange(-q_half + 0.55, q_half - 0.54, bump_pitch)
+    gnd_bumps = []
+    for bx in b_coords:
+        for by in b_coords:
+            if not all_bump_keepout.contains(Point(float(bx), float(by))):
+                gnd_bumps.append((float(bx), float(by)))
+    n_sig_bumps = len(flux_bumps)  # Method 2: Flux-only L31 signal In-bumps!
+    n_gsg_gnd_bumps = 2 * n_sig_bumps
+    print(f'  Indium micro-bumps (Method 2, Flux-only): {n_sig_bumps} signal (L31) + '
+          f'{len(gnd_bumps) + n_gsg_gnd_bumps} ground (L30)', flush=True)
+
+    # 8. Export Stage 1 GDS (Q-tier and C-tier)
+    gds_q_path = DESIGN / 'gds' / f'Design14_{DATE_TAG}_{REVISION}_d{d}_qtier_sim.gds'
+    gds_c_path = DESIGN / 'gds' / f'Design14_{DATE_TAG}_{REVISION}_d{d}_ctier_sim.gds'
+    if export_gds:
+        gds_q_path.parent.mkdir(parents=True, exist_ok=True)
+        um = 1000.0
+        # --- Q-tier GDS ---
+        q_bump_cell = _build_bump_launch_cell(lib_q, 'IBL_G78_QTIER', draw_bumps=True)
+        q_top = lib_q.new_cell(f'DESIGN14_D{d}_QTIER')
+        q_top.add(gdstk.rectangle((-q_half * um, -q_half * um), (q_half * um, q_half * um), layer=99))
+        for qi in qubits.values():
+            q_top.add(gdstk.Reference(master_cells['QEC_QUBIT'], (qi['i'] * pitch_mm * um, qi['j'] * pitch_mm * um)))
+        for _nm, xm, ym, is_horiz, bx, by, d_s in flux_bumps:
+            cname = 'QEC_COUPLER_H' if is_horiz else ('QEC_COUPLER_VE' if d_s == 0 else 'QEC_COUPLER_VW')
+            q_top.add(gdstk.Reference(master_cells[cname], (xm * um, ym * um)))
+            q_ori, _c_ori = _flux_bump_orientations(is_horiz, d_s)
+            q_top.add(gdstk.Reference(q_bump_cell, (bx * um, by * um), rotation=math.radians(q_ori)))
+        # Method 2: ZERO XY stubs and ZERO XY Indium bumps on Q-tier!
+        for gx, gy in gnd_bumps:
+            q_top.add(gdstk.ellipse((gx * um, gy * um), 0.5 * BUMP_DIAM_UM, tolerance=0.8, layer=30))
+        lib_q.write_gds(str(gds_q_path))
+
+        # --- C-tier GDS ---
+        lib_c = gdstk.Library(unit=1e-6, precision=1e-9)
+        c_bump_cell = _build_bump_launch_cell(lib_c, 'IBL_G78_CTIER', draw_bumps=True)
+        c_top = lib_c.new_cell(f'DESIGN14_D{d}_CTIER')
+        c_top.add(gdstk.rectangle((-c_half * um, -c_half * um), (c_half * um, c_half * um), layer=99))
+        # Q-tier footprint outline on L98 (reference only)
+        c_top.add(gdstk.rectangle((-q_half * um, -q_half * um), (q_half * um, q_half * um), layer=98))
+        # Vertical readout coupling pads + exact lambda/4 meanders (ZERO airbridges, ZERO signal bumps)
+        for qn, rd in ro_data.items():
+            qi = qubits[qn]
+            qx, qy = qi['i'] * pitch_mm * um, qi['j'] * pitch_mm * um
+            c_top.add(gdstk.ellipse((qx, qy), 55.0, tolerance=1.0, layer=1))
+            c_top.add(gdstk.ellipse((qx, qy), 75.0, tolerance=1.0, layer=2))
+            pts_um = [(x * um, y * um) for x, y in rd['pts']]
+            c_top.add(gdstk.FlexPath(pts_um, 10.0, bend_radius=FILLET_RO_MM * um, layer=1))
+            c_top.add(gdstk.FlexPath(pts_um, 22.0, bend_radius=FILLET_RO_MM * um, layer=2))
+        # Horizontal Purcell buses + E/W feedline launch pads
+        for pb in purcell_buses.values():
+            y_um = pb['y'] * um
+            c_top.add(gdstk.FlexPath([(pb['x0'] * um, y_um), (pb['x1'] * um, y_um)], 10.0, layer=1))
+            c_top.add(gdstk.FlexPath([(pb['x0'] * um, y_um), (pb['x1'] * um, y_um)], 22.0, layer=2))
+            for xp in (pb['x0'], pb['x1']):
+                c_top.add(gdstk.rectangle((xp * um - 120.0, y_um - 90.0), (xp * um + 120.0, y_um + 90.0), layer=1))
+        # Control CPWs + perimeter launch pads
+        for nm, poly in routed_poly.items():
+            pts_um = [(x * um, y * um) for x, y in poly]
+            c_top.add(gdstk.FlexPath(pts_um, 10.0, bend_radius=FILLET_CTL_MM * um, layer=1))
+            c_top.add(gdstk.FlexPath(pts_um, 22.0, bend_radius=FILLET_CTL_MM * um, layer=2))
+        for side, pool in pad_pools_by_side.items():
+            for (px, py), _de, pid in pool:
+                if pid not in used_pads:
+                    continue
+                pw, ph = (95.0, 125.0) if side in ('N', 'S') else (125.0, 95.0)
+                c_top.add(gdstk.rectangle((px * um - pw, py * um - ph), (px * um + pw, py * um + ph), layer=1))
+        # Matching Design15-validated IndiumBumpLaunch (g78) on C-tier: Flux-only L31 signal + L30 GSG ground
+        for _nm, _xm, _ym, is_horiz, bx, by, d_s in flux_bumps:
+            _q_ori, c_ori = _flux_bump_orientations(is_horiz, d_s)
+            c_top.add(gdstk.Reference(c_bump_cell, (bx * um, by * um), rotation=math.radians(c_ori)))
+        for qn, bx, by, d_s in xy_bumps:
+            qi = qubits[qn]
+            qx, qy = qi['i'] * pitch_mm, qi['j'] * pitch_mm
+            sy_xy = +1.0 if d_s == 3 else -1.0
+            # C-tier across-gap capacitive XY pad (Ø22 um) directly under Q-tier qubit island edge (0 bumps!)
+            px, py = qx - 0.105, qy + sy_xy * 0.105
+            c_top.add(gdstk.FlexPath([(bx * um, by * um), (px * um, py * um)], 10.0, layer=1))
+            c_top.add(gdstk.FlexPath([(bx * um, by * um), (px * um, py * um)], 22.0, layer=2))
+            c_top.add(gdstk.ellipse((px * um, py * um), 11.0, tolerance=0.8, layer=1))
+            c_top.add(gdstk.ellipse((px * um, py * um), 21.0, tolerance=0.8, layer=2))
+        for gx, gy in gnd_bumps:
+            c_top.add(gdstk.ellipse((gx * um, gy * um), 0.5 * BUMP_DIAM_UM, tolerance=0.8, layer=30))
+        # L20/L21 signal crossover airbridges (35 um suspended arch, 45 um total L20)
+        for cx, cy, _nm, ov_ang, _cang in crossings:
+            _add_airbridge_gds(c_top, cx, cy, ov_ang, 35.0, 45.0, 8.0, 5.0, 20, 21)
+        # L22/L23 ground-stitching airbridges (25 um arch, 35 um total L22, perpendicular to CPW)
+        for gx, gy, tang_ang in gnd_bridges:
+            _add_airbridge_gds(c_top, gx, gy, tang_ang + 90.0, 25.0, 35.0, 10.0, 5.0, 22, 23)
+        lib_c.write_gds(str(gds_c_path))
+
+    # 9. Render high-contrast Stage 1 overview (and unit-cell zoom for d=3)
+    fig_paths = []
+    if render_figs:
+        fig_dir = DESIGN / 'fig'
+        fig_dir.mkdir(parents=True, exist_ok=True)
+        ov_path = fig_dir / f'd{d}_flipchip_overview.png'
+        used_pad_pools = {
+            side: [g for g in pool if g[2] in used_pads]
+            for side, pool in pad_pools_by_side.items()
+        }
+        _render_overview_png(
+            ov_path, d, pitch_mm, qtier_mm, ctier_mm, qubits, flux_bumps, xy_bumps,
+            gnd_bumps, ro_data, purcell_buses, routed_poly, crossings, gnd_bridges,
+            used_pad_pools,
+        )
+        fig_paths.append(str(ov_path))
+        if d == 3:
+            zm_path = fig_dir / 'd3_unit_cell_zoom.png'
+            _render_unit_cell_zoom_png(
+                zm_path, pitch_mm, qubits, flux_bumps, xy_bumps, gnd_bumps,
+                ro_data, purcell_buses, routed_poly, crossings, gnd_bridges,
+            )
+            fig_paths.append(str(zm_path))
+
+    summary = dict(
+        d=d, qubits=n_q, couplers=n_tc, control_lines=n_ctl,
+        readout_resonators=n_q, purcell_buses=len(purcell_buses),
+        qtier_mm=qtier_mm, ctier_mm=ctier_mm, pitch_mm=pitch_mm,
+        routed=len(routed_poly), failed=len(failed),
+        max_ro_length_error_um=round(max_ro_err * 1000.0, 3),
+        qtier_airbridges=0,
+        l20_crossovers=len(crossings),
+        l20_per_line=round(len(crossings) / max(1, n_ctl), 2),
+        oblique_crossovers=oblique, acute_bends=acute,
+        l22_ground_bridges=len(gnd_bridges),
+        max_unstitched_um=round(max_unstitched * 1000.0, 1),
+        signal_indium_bumps_l31=n_sig_bumps,
+        ground_indium_bumps_l30=len(gnd_bumps) + n_gsg_gnd_bumps,
+        route_time_s=round(dt_route, 2),
+        total_time_s=round(time.perf_counter() - t0, 2),
+        gds_qtier=str(gds_q_path), gds_ctier=str(gds_c_path),
+        figures=fig_paths,
+    )
+    print('  SUMMARY:', {k: v for k, v in summary.items() if k not in ('gds_qtier', 'gds_ctier', 'figures')}, flush=True)
+    return summary
 
 
-def render_figures(qtier_gds: Path, ctier_gds: Path, bump_pts: list[tuple[float, float]]):
-    fig_dir = DESIGN_DIR / 'fig'
-    fig_dir.mkdir(parents=True, exist_ok=True)
-    qp = _polys_from_gds(qtier_gds)
-    cp = _polys_from_gds(ctier_gds)
+def _render_overview_png(path: Path, d: int, pitch_mm: float, qtier_mm: float, ctier_mm: float,
+                         qubits, flux_bumps, xy_bumps, gnd_bumps, ro_data, purcell_buses,
+                         routed_poly, crossings, gnd_bridges, pad_pools_by_side):
+    """Side-by-side Q-tier (clean quantum chip) and C-tier (interposer + airbridges)."""
+    q_half, c_half = 0.5 * qtier_mm, 0.5 * ctier_mm
+    fig, (axq, axc) = plt.subplots(1, 2, figsize=(16.5, 8.2), dpi=170)
 
-    # 1. Q-tier ONLY (8 x 8 mm — pure Qubits + Floating Couplers + Indium Bumps!)
-    fig, ax = plt.subplots(figsize=(8.5, 8.5), dpi=220)
-    ax.set_facecolor('#ffffff')
-    _draw_layer(ax, qp, 1, facecolor='#3b5b7a', zorder=2)
-    _draw_layer(ax, qp, BUMP_LAYER, facecolor='#00a896', alpha=0.85, zorder=4)
-    ax.set_xlim(-4.2, 4.2); ax.set_ylim(-4.2, 4.2); ax.set_aspect('equal')
-    ax.set_xlabel('x (mm)'); ax.set_ylabel('y (mm)')
-    ax.set_title(f'Design14 {REVISION} Q-Tier (8x8 mm Top Chip): ONLY 17 Qubits + 24 Floating Couplers + {len(bump_pts)} In Bumps',
-                 fontsize=10.5, fontweight='bold')
-    fig.tight_layout(); fig.savefig(fig_dir / 'qtier.png', dpi=220); plt.close(fig)
+    # --- Left: Q-tier ---
+    axq.set_facecolor('#f8fafc')
+    axq.add_patch(Rectangle((-q_half, -q_half), qtier_mm, qtier_mm, fc='#ffffff', ec='#0f172a', lw=1.4, zorder=1))
+    if gnd_bumps:
+        axq.scatter([p[0] for p in gnd_bumps], [p[1] for p in gnd_bumps],
+                    s=3.5 if d <= 5 else 1.5, c='#10b981', alpha=0.55, zorder=2,
+                    label=f'Ground In-bumps L30 ({len(gnd_bumps) + 2*len(flux_bumps)})')
+    for _nm, xm, ym, is_horiz, bx, by, _ds in flux_bumps:
+        hs = 0.5 * pitch_mm - 0.16
+        if is_horiz:
+            axq.plot([xm - hs, xm + hs], [ym, ym], color='#64748b', lw=1.0, zorder=3)
+        else:
+            axq.plot([xm, xm], [ym - hs, ym + hs], color='#64748b', lw=1.0, zorder=3)
+        axq.plot(xm, ym, 's', color='#0f766e', ms=3.5 if d <= 5 else 2.2, zorder=4)
+    for qn, qi in qubits.items():
+        qx, qy = qi['i'] * pitch_mm, qi['j'] * pitch_mm
+        axq.add_patch(Circle((qx, qy), 0.14, fc='#2563eb', ec='#1e3a8a', lw=0.6, zorder=5))
+        if d == 3:
+            axq.text(qx, qy + 0.24, qn, ha='center', va='bottom', fontsize=7.5, fontweight='bold',
+                     color='#1e3a8a', zorder=7)
+    sig_xs = [b[4] for b in flux_bumps]
+    sig_ys = [b[5] for b in flux_bumps]
+    axq.scatter(sig_xs, sig_ys, s=16 if d <= 3 else (11 if d <= 5 else 5), c='#dc2626', edgecolors='#7f1d1d',
+                lw=0.4, zorder=6, label=f'Flux Signal In-bumps L31 ({len(sig_xs)}, g78 GSG)')
+    axq.set(xlim=(-q_half - 0.8, q_half + 0.8), ylim=(-q_half - 0.8, q_half + 0.8), aspect='equal')
+    axq.set_xlabel('x (mm)')
+    axq.set_ylabel('y (mm)')
+    axq.set_title(f'Q-Tier (Top Quantum Chip, {qtier_mm:.0f}x{qtier_mm:.0f} mm)\n'
+                  f'{len(qubits)} QecQubit + {len(flux_bumps)} QecCoupler | ZERO airbridges, ZERO routing',
+                  fontsize=10.5, weight='bold')
+    axq.legend(loc='upper right', fontsize=8.5, framealpha=0.92)
 
-    from matplotlib.patches import Patch as _Patch
-    ctier_legend = [
-        _Patch(facecolor='#f59e0b', edgecolor='#7c2d12', label='Crossover Airbridge (L20)'),
-        _Patch(facecolor='#9333ea', edgecolor='#581c87', label='Ground Airbridge (L22)'),
-        _Patch(facecolor='#10b981', edgecolor='#065f46', label='Indium Bump (L30)'),
-    ]
+    # --- Right: C-tier (color-coded by function: Purcell, Resonator, Charge XY, Flux) ---
+    axc.set_facecolor('#f8fafc')
+    axc.add_patch(Rectangle((-c_half, -c_half), ctier_mm, ctier_mm, fc='#ffffff', ec='#0f172a', lw=1.4, zorder=1))
+    axc.add_patch(Rectangle((-q_half, -q_half), qtier_mm, qtier_mm, fc='none', ec='#94a3b8', lw=1.0, ls='--', zorder=2,
+                            label='Q-tier footprint'))
+    # Purcell buses (Purple) & exact lambda/4 readout resonators (Emerald Green)
+    for idx, pb in enumerate(purcell_buses.values()):
+        axc.plot([pb['x0'], pb['x1']], [pb['y'], pb['y']], color='#7c3aed', lw=2.0 if d == 3 else 1.3, zorder=3,
+                 label=f'Purcell Filter Bus ({len(purcell_buses)})' if idx == 0 else None)
+    for idx, rd in enumerate(ro_data.values()):
+        axc.plot([p[0] for p in rd['pts']], [p[1] for p in rd['pts']], color='#059669', lw=1.4 if d == 3 else 0.9, zorder=3,
+                 label=f'Readout Resonator λ/4 ({len(ro_data)})' if idx == 0 else None)
+    # Control lines: Charge XY (Bright Blue) vs Coupler Flux (Crimson Red)
+    fl_labeled, xy_labeled = False, False
+    for nm, poly in routed_poly.items():
+        if nm.startswith('fl_'):
+            lbl = f'Flux Line ({len(flux_bumps)})' if not fl_labeled else None
+            fl_labeled = True
+            axc.plot([p[0] for p in poly], [p[1] for p in poly], color='#dc2626',
+                     lw=1.15 if d == 3 else 0.7, alpha=0.90, zorder=4, label=lbl)
+        else:
+            lbl = f'Charge / XY Line ({len(qubits)})' if not xy_labeled else None
+            xy_labeled = True
+            axc.plot([p[0] for p in poly], [p[1] for p in poly], color='#0284c7',
+                     lw=1.15 if d == 3 else 0.7, alpha=0.90, zorder=4, label=lbl)
+    # Signal bumps
+    axc.scatter(sig_xs, sig_ys, s=16 if d == 3 else (8 if d <= 5 else 4), c='#991b1b', edgecolors='#fde047',
+                lw=0.5, zorder=5, label=f'Flux In-bumps L31 g78 ({len(sig_xs)})')
+    # L20 crossover airbridges
+    if crossings:
+        axc.scatter([c[0] for c in crossings], [c[1] for c in crossings],
+                    s=16 if d == 3 else (10 if d <= 5 else 5), marker='s', c='#f59e0b', edgecolors='#92400e',
+                    lw=0.4, zorder=6, label=f'90° L20 Crossovers ({len(crossings)})')
+    # Launch pads
+    for pool in pad_pools_by_side.values():
+        axc.scatter([g[0][0] for g in pool], [g[0][1] for g in pool], s=8, marker='s', c='#1e293b', zorder=5)
+    axc.set(xlim=(-c_half - 1.0, c_half + 1.0), ylim=(-c_half - 1.0, c_half + 1.0), aspect='equal')
+    axc.set_xlabel('x (mm)')
+    axc.set_ylabel('y (mm)')
+    axc.set_title(f'C-Tier Color-Coded Routing Schematic ({ctier_mm:.0f}x{ctier_mm:.0f} mm)\n'
+                  f'Purple=Purcell | Green=Resonator | Blue=Charge(XY) | Red=Flux | L20={len(crossings)}',
+                  fontsize=10.5, weight='bold')
+    axc.legend(loc='upper right', fontsize=8.0, framealpha=0.94)
 
-    # 2. C-tier ONLY (16 x 16 mm — Interposer Control & Readout Chip)
-    fig, ax = plt.subplots(figsize=(10.5, 10.5), dpi=220)
-    ax.set_facecolor('#ffffff')
-    _draw_layer(ax, cp, 1, facecolor='#6d7a89', zorder=2)
-    _draw_layer(ax, cp, 22, facecolor='#9333ea', edgecolor='#581c87', lw=0.25, zorder=4)
-    _draw_layer(ax, cp, 20, facecolor='#f59e0b', edgecolor='#7c2d12', lw=0.25, zorder=5)
-    _draw_layer(ax, cp, BUMP_LAYER, facecolor='#10b981', alpha=0.85, zorder=4)
-    ax.add_patch(MplRect((-4.0, -4.0), 8.0, 8.0, fill=False, edgecolor='#0284c7', lw=1.4, ls='--', zorder=6))
-    ax.legend(handles=ctier_legend, loc='upper right', fontsize=8.5, framealpha=0.92)
-    ax.set_xlim(-8.3, 8.3); ax.set_ylim(-8.3, 8.3); ax.set_aspect('equal')
-    ax.set_xlabel('x (mm)'); ax.set_ylabel('y (mm)')
-    ax.set_title(f'Design14 {REVISION} C-Tier (16x16 mm Interposer): 4 Purcell + 17 Vertical Readout + 17 XY + 24 Vertical Flux',
-                 fontsize=10.5, fontweight='bold')
-    fig.tight_layout(); fig.savefig(fig_dir / 'ctier.png', dpi=220); plt.close(fig)
+    fig.suptitle(f'Design14 Flip-Chip + Airbridge Architecture — Rotated Surface Code d={d} '
+                 f'({len(qubits)}Q + {len(flux_bumps)}TC)', fontsize=13, weight='bold', y=0.985)
+    fig.tight_layout(rect=[0.0, 0.0, 1.0, 0.94])
+    fig.savefig(str(path), dpi=170, facecolor='white')
+    plt.close(fig)
 
-    # 3. Aligned Flip-Chip Stack Overlay (chip.png)
-    fig, ax = plt.subplots(figsize=(10.5, 10.5), dpi=220)
-    ax.set_facecolor('#ffffff')
-    _draw_layer(ax, cp, 1, facecolor='#8b98a8', alpha=0.85, zorder=2)
-    _draw_layer(ax, cp, 22, facecolor='#9333ea', edgecolor='#581c87', lw=0.25, zorder=4)
-    _draw_layer(ax, cp, 20, facecolor='#f59e0b', edgecolor='#7c2d12', lw=0.25, zorder=5)
-    # Q-tier etched pockets highlighted in crisp blue-navy overlay
-    _draw_layer(ax, qp, 1, facecolor='#1d4ed8', alpha=0.35, zorder=3)
-    _draw_layer(ax, qp, BUMP_LAYER, facecolor='#10b981', alpha=0.90, zorder=6)
-    ax.add_patch(MplRect((-4.0, -4.0), 8.0, 8.0, fill=False, edgecolor='#1d4ed8', lw=1.8, ls='--', zorder=7))
-    ax.legend(handles=ctier_legend, loc='upper right', fontsize=8.5, framealpha=0.92)
-    ax.set_xlim(-8.3, 8.3); ax.set_ylim(-8.3, 8.3); ax.set_aspect('equal')
-    ax.set_xlabel('x (mm)'); ax.set_ylabel('y (mm)')
-    ax.set_title(f'Design14 {REVISION} Flip-Chip Stack Overlay (8x8 mm Q-Tier on 16x16 mm C-Tier Interposer)',
-                 fontsize=11, fontweight='bold')
-    fig.tight_layout(); fig.savefig(fig_dir / 'chip.png', dpi=220); plt.close(fig)
 
-    # 4. Core 2Q+1TC Flip-Chip Alignment Zoom (core.png: D5 - TC_D5_Z2 - Z2)
-    fig, ax = plt.subplots(figsize=(9.5, 6.2), dpi=240)
+def _render_unit_cell_zoom_png(path: Path, pitch_mm: float, qubits, flux_bumps, xy_bumps,
+                               gnd_bumps, ro_data, purcell_buses, routed_poly, crossings, gnd_bridges):
+    """High-resolution overlay close-up of the central unit cell (D5 + surrounding couplers, bumps, readout, bridges)."""
+    fig, ax = plt.subplots(figsize=(9.5, 9.5), dpi=190)
     ax.set_facecolor('#f8fafc')
-    # C-tier metal in soft slate, Q-tier metal in translucent sapphire blue so vertical alignment pops!
-    _draw_layer(ax, cp, 1, facecolor='#cbd5e1', edgecolor='#475569', lw=0.35, alpha=0.90, zorder=2)
-    _draw_layer(ax, cp, 22, facecolor='#9333ea', edgecolor='#581c87', lw=0.45, zorder=5)
-    _draw_layer(ax, cp, 20, facecolor='#f59e0b', edgecolor='#7c2d12', lw=0.5, zorder=6)
-    _draw_layer(ax, qp, 1, facecolor='#2563eb', edgecolor='#1e3a8a', lw=0.45, alpha=0.38, zorder=4)
-    _draw_layer(ax, qp, BUMP_LAYER, facecolor='#10b981', edgecolor='#065f46', lw=0.3, alpha=0.95, zorder=7)
-    ax.legend(handles=ctier_legend, loc='upper right', fontsize=8.0, framealpha=0.92)
-    ax.set_xlim(-0.42, 1.62); ax.set_ylim(-0.68, 0.72); ax.set_aspect('equal')
-    ax.set_xlabel('x (mm)'); ax.set_ylabel('y (mm)')
-    ax.set_title('Design14 r1 Flip-Chip Alignment Zoom (Blue = Q-Tier Qubits/Coupler | Grey = C-Tier Vertical Readout/XY/Flux | Green = In Bumps)',
-                 fontsize=9.2, fontweight='bold')
-    fig.tight_layout(); fig.savefig(fig_dir / 'core.png', dpi=240); plt.close(fig)
+    lim = 1.65
+
+    # Q-tier features (semi-transparent blue/teal)
+    for qi in qubits.values():
+        qx, qy = qi['i'] * pitch_mm, qi['j'] * pitch_mm
+        if abs(qx) <= lim + 0.5 and abs(qy) <= lim + 0.5:
+            ax.add_patch(Circle((qx, qy), 0.186, fc='#dbeafe', ec='#60a5fa', lw=0.8, ls='--', zorder=1))
+            ax.add_patch(Circle((qx, qy), 0.140, fc='#3b82f6', ec='#1d4ed8', lw=1.0, alpha=0.55, zorder=2))
+    for _nm, xm, ym, is_horiz, bx, by, _ds in flux_bumps:
+        if abs(xm) <= lim + 0.5 and abs(ym) <= lim + 0.5:
+            hs = 0.5 * pitch_mm - 0.18
+            if is_horiz:
+                ax.plot([xm - hs, xm + hs], [ym, ym], color='#64748b', lw=1.6, alpha=0.55, zorder=2)
+                ax.add_patch(Rectangle((xm - 0.12, ym - 0.094), 0.24, 0.188, fc='#99f6e4', ec='#0f766e', lw=0.9, alpha=0.65, zorder=2))
+            else:
+                ax.plot([xm, xm], [ym - hs, ym + hs], color='#64748b', lw=1.6, alpha=0.55, zorder=2)
+                ax.add_patch(Rectangle((xm - 0.094, ym - 0.12), 0.188, 0.24, fc='#99f6e4', ec='#0f766e', lw=0.9, alpha=0.65, zorder=2))
+
+    # C-tier readout pads, meanders, Purcell buses
+    for qn, rd in ro_data.items():
+        qi = qubits[qn]
+        qx, qy = qi['i'] * pitch_mm, qi['j'] * pitch_mm
+        if abs(qx) <= lim + 1.0 and abs(qy) <= lim + 1.0:
+            ax.add_patch(Circle((qx, qy), 0.055, fc='#0d9488', ec='#115e59', lw=0.9, zorder=4))
+            ax.plot([p[0] for p in rd['pts']], [p[1] for p in rd['pts']], color='#0d9488', lw=2.0, zorder=4)
+    for pb in purcell_buses.values():
+        if abs(pb['y']) <= lim + 0.3:
+            ax.plot([pb['x0'], pb['x1']], [pb['y'], pb['y']], color='#7c3aed', lw=2.4, zorder=3)
+
+    # C-tier control lines
+    for nm, poly in routed_poly.items():
+        col = '#334155' if nm.startswith('fl_') else '#0284c7'
+        ax.plot([p[0] for p in poly], [p[1] for p in poly], color=col, lw=1.6, zorder=5)
+
+    # Indium bumps (L30 ground + Design15 g78 L31/L30 GSG Flux launches) + Method 2 C-tier XY pads
+    gb_in = [(x, y) for x, y in gnd_bumps if abs(x) <= lim and abs(y) <= lim]
+    if gb_in:
+        ax.scatter([p[0] for p in gb_in], [p[1] for p in gb_in], s=26, c='#10b981', edgecolors='#065f46', lw=0.5, zorder=6)
+    for _nm, _xm, _ym, is_horiz, bx, by, d_s in flux_bumps:
+        if abs(bx) <= lim and abs(by) <= lim:
+            # Concentric anti-pad (R=53 um) + circular UBM (R=19 um) + L31 signal bump + 2x L30 GSG bumps (±78 um)
+            ax.add_patch(Circle((bx, by), 0.053, fc='white', ec='#b91c1c', ls='--', lw=0.7, alpha=0.85, zorder=6))
+            ax.add_patch(Circle((bx, by), 0.019, fc='#f59e0b', ec='#92400e', lw=0.7, zorder=6.5))
+            ax.add_patch(Circle((bx, by), 0.0125, fc='#dc2626', ec='#7f1d1d', lw=0.8, zorder=7))
+            px_g, py_g = (BUMP_GSG_PITCH_MM, 0.0) if is_horiz else (0.0, BUMP_GSG_PITCH_MM)
+            for sgn in (-1.0, +1.0):
+                ax.add_patch(Circle((bx + sgn * px_g, by + sgn * py_g), 0.0125,
+                                    fc='#059669', ec='#064e3b', lw=0.7, zorder=7))
+            # Draw short stem connecting T-bar pin to bump center and bump center to C-tier route start
+            dx_s, dy_s = (0.0, -1.0) if is_horiz else ((+1.0, 0.0) if d_s == 0 else (-1.0, 0.0))
+            ax.plot([bx - dx_s * BUMP_PIN_OFFSET_MM, bx + dx_s * BUMP_PIN_OFFSET_MM],
+                    [by - dy_s * BUMP_PIN_OFFSET_MM, by + dy_s * BUMP_PIN_OFFSET_MM],
+                    color='#334155', lw=1.6, zorder=5)
+    for qn, bx, by, d_s in xy_bumps:
+        qi = qubits[qn]
+        qx, qy = qi['i'] * pitch_mm, qi['j'] * pitch_mm
+        if abs(qx) <= lim + 0.4 and abs(qy) <= lim + 0.4:
+            sy_xy = +1.0 if d_s == 3 else -1.0
+            px, py = qx - 0.105, qy + sy_xy * 0.105
+            ax.plot([bx, px], [by, py], color='#0284c7', lw=1.6, zorder=5)
+            ax.add_patch(Circle((px, py), 0.018, fc='#0284c7', ec='#0c4a6e', lw=0.7, zorder=7))
+
+    # Airbridges (L20 orange, L22 purple)
+    c_in = [c for c in crossings if abs(c[0]) <= lim and abs(c[1]) <= lim]
+    if c_in:
+        ax.scatter([c[0] for c in c_in], [c[1] for c in c_in], s=75, marker='s',
+                   c='#f97316', edgecolors='#7c2d12', lw=0.9, zorder=8)
+    g_in = [g for g in gnd_bridges if abs(g[0]) <= lim and abs(g[1]) <= lim]
+    if g_in:
+        ax.scatter([g[0] for g in g_in], [g[1] for g in g_in], s=22, marker='D',
+                   c='#a855f7', edgecolors='#581c87', lw=0.5, zorder=7)
+
+    legend_handles = [
+        Patch(fc='#3b82f6', ec='#1d4ed8', alpha=0.55, label='Q-tier: QecQubit circular island (Ø280 um)'),
+        Patch(fc='#99f6e4', ec='#0f766e', alpha=0.65, label='Q-tier: QecCoupler C2 dual-rail hub'),
+        Patch(fc='#0d9488', ec='#115e59', label='C-tier: Vertical readout pad + exact lambda/4 meander'),
+        Patch(fc='#7c3aed', ec='#7c3aed', label='C-tier: Horizontal Purcell filter bus'),
+        Patch(fc='#dc2626', ec='#7f1d1d', label='L31 Flux Signal In-bumps (GSG, Flux-only)'),
+        Patch(fc='#0284c7', ec='#0c4a6e', label='C-tier: Across-gap capacitive XY pad (0 XY bumps)'),
+        Patch(fc='#10b981', ec='#065f46', label='L30 Ground-stitching In-bumps'),
+        Patch(fc='#f97316', ec='#7c2d12', label='C-tier: 90-deg L20 Crossover Airbridge (35 um arch)'),
+        Patch(fc='#a855f7', ec='#581c87', label='C-tier: L22 Ground-stitching Airbridge (25 um arch)'),
+    ]
+    ax.set(xlim=(-lim, lim), ylim=(-lim, lim), aspect='equal')
+    ax.set_xlabel('x (mm)')
+    ax.set_ylabel('y (mm)')
+    ax.set_title('Design14 Central Unit-Cell Overlay (Q-tier + C-tier)\n'
+                 'Clean Q-tier | Exact lambda/4 C-tier Readout | GSG In-Bumps + 90-deg C-tier Airbridges',
+                 fontsize=11, weight='bold')
+    ax.legend(handles=legend_handles, loc='upper right', fontsize=8.0, framealpha=0.94)
+    fig.tight_layout()
+    fig.savefig(str(path), dpi=190, facecolor='white')
+    plt.close(fig)
+
+
+def build_design(variant: str = 'sim', d: int = 3, overrides: dict | None = None):
+    """Standard Stage 1 build entry point (variant='sim' only at Stage 1)."""
+    if variant != 'sim':
+        raise NotImplementedError('Design14 is at Stage 1 (draft layout & visual review): variant="fab" is gated.')
+    return build_flipchip_surface_d(d=d, overrides=overrides, export_gds=True, render_figs=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description='Build Design14 Flip-Chip + Airbridge layouts (d=3, 5, 7).')
+    parser.add_argument('--d', type=int, nargs='+', default=[3, 5, 7], help='Surface code distances to build')
+    args = parser.parse_args()
+
+    results = []
+    for d in args.d:
+        results.append(build_flipchip_surface_d(d=d, export_gds=True, render_figs=True))
+
+    print('\n================ DESIGN14 FLIP-CHIP + AIRBRIDGE SCALING SUMMARY ================')
+    for r in results:
+        print(f"d={r['d']} | {r['qubits']:2d}Q + {r['couplers']:3d}TC = {r['control_lines']:3d} ctl + {r['readout_resonators']:2d} RO | "
+              f"Q={r['qtier_mm']:.0f}mm C={r['ctier_mm']:.0f}mm | routed={r['routed']}/{r['control_lines']} | "
+              f"max|dL_RO|={r['max_ro_length_error_um']}um | L20={r['l20_crossovers']} ({r['l20_per_line']}/line) | "
+              f"oblique={r['oblique_crossovers']} | L31={r['signal_indium_bumps_l31']} L30={r['ground_indium_bumps_l30']} | "
+              f"time={r['route_time_s']}s")
 
 
 if __name__ == '__main__':
-    d_q = build_qtier(variant='sim')
-    d_c = build_ctier(variant='sim')
-    bumps = compute_shared_indium_bumps(d_q, d_c)
-    gds_dir = DESIGN_DIR / 'gds'
-    q_gds = gds_dir / f'Design14_{DATE_TAG}_{REVISION}_qtier_sim.gds'
-    c_gds = gds_dir / f'Design14_{DATE_TAG}_{REVISION}_ctier_sim.gds'
-    _export_gds_with_bumps(d_q, q_gds, bumps)
-    _export_gds_with_bumps(d_c, c_gds, bumps)
-    render_figures(q_gds, c_gds, bumps)
-    print('DESIGN14_QTIER_OK:', d_q._design14_summary)
-    print('DESIGN14_CTIER_OK:', d_c._design14_summary)
-    print('INDIUM_BUMPS_OK:', len(bumps))
+    main()

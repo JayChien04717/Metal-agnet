@@ -33,7 +33,7 @@ Design intent: `f_p = f_r` at the loaded operating point. The shorted-arm length
 
 1. **Opposite-direction routing:** both main lines pass straight through their T and leave in opposite directions. The only side-by-side run is `2 × (tee_half + lead)` at `line_spacing = 200 µm` centre to centre (fixed, §1). Check that the non-hammer mutual stays below 10 % of C_j (`module` coupon or `parallel_j`).
 2. **Meanders:** `jog` and `meander_pitch` default to 400 µm (satisfying [chip_drc.md B7](chip_drc.md): trench-to-trench clearance `pitch − (W + 2S) ≥ 300 µm`, i.e. centre-to-centre pitch ≥ 322 µm for 10/6 µm CPW). Use `*_first_run='back'` for tall, narrow footprints and `mirror` to flip the filter side.
-3. **Ground straps / air bridges:** place at `strap_points()` (both hammer stubs + both sides of each T; PEC straps in HFSS/Q3D, air bridges on mask).
+3. **Ground ties:** needed at every `strap_points()` site (both hammer stubs + both sides of each T). Draw PEC straps there in HFSS/Q3D. On the chip they are airbridges, the one exception to the no-bridge rule for resonant lines ([airbridge.md §2](airbridge.md)). **If the chip has no airbridges, ask how these points will be tied** (e.g. wire bonds), and model only ties that will exist.
    - **No wire bonds on the filter / resonator CPWs** (including the resonator's open extension to the qubit) unless the mask has air bridges on them. Each bond loads the line and shifts f_p / f_r by ~MHz. Bond counts also change in steps with the routed length, so iterations jump by 10–20 MHz and the circuit model can never match.
    - Other CPWs (feed, control lines) keep the [em_simulation.md §3](em_simulation.md#3-ground-wire-bonds-in-every-hfss--q3d-run) bonds.
 4. **Pin connections:** abut the qubit's readout pin to `qubit` (if using a side-claw extension, declare its filleted length in `resonator_open_extension` so it counts in tap distance and resonator length). Abut `EnclosingCap` pin `b` to `cp`.
@@ -73,7 +73,8 @@ A series input capacitor C_in reflects the input side of the feed, so each filte
 
 - [ ] Built with `PurcellReadout`; `line_spacing = 200 µm` centre to centre; J set only by `head_height` / `head_gap`; `length_report` matches target lengths; `resonator_open_extension` declared if used.
 - [ ] Q3D runs cited for C_j, head excess, C_p loads, and qubit-loaded resonator end load; non-hammer mutual < 10 % of C_j.
-- [ ] Straps at `strap_points()` in every HFSS / Q3D run and air bridges at the same sites on mask.
+- [ ] Straps at `strap_points()` in every HFSS / Q3D run match real ties on the chip (airbridges only if the user chose them).
+- [ ] Substrate εr is 11.45 in the model, Q3D and HFSS, and is recorded ([em_simulation.md §2](em_simulation.md#substrate-permittivity)).
 - [ ] Both dips per channel resolved; poles grouped by channel window, not list order.
 - [ ] With series C_in: κ_p from full-feed model, tees clear of minima, C_p compensation recorded.
 - [ ] Pass budget, explicit mesh length, final ΔS / ΔF, and any deviation from [em_simulation.md](em_simulation.md) recorded in `run.json`; validation status `unknown` without convergence evidence.

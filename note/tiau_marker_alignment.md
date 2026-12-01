@@ -48,7 +48,7 @@ ix =                     -4 -3 -2 -1  0 +1 +2 +3 +4
 
 ## 3. Why the generic 8 × 8 grid conflicts with the NTHU TiAu mask
 
-The generic `code/general/assemble_wafer.py` grid uses a `10.38 × 10.41 mm` pitch on an **even 8 × 8 grid** (street crossing at `(0, 0)`, no die at the origin):
+The generic `code/fab/assemble_wafer.py` grid uses a `10.38 × 10.41 mm` pitch on an **even 8 × 8 grid** (street crossing at `(0, 0)`, no die at the origin):
 - **Half-pitch origin shift:** every die is offset by `(5.19, 5.205) mm` relative to the NTHU TiAu grid.
 - **Cumulative pitch drift:** `180 µm/column` in x and `210 µm/row` in y.
 - **Result:** chip markers land at a different local position on every die and can cross CPW gaps, shorting centre conductors to ground with TiAu metal.
@@ -57,10 +57,10 @@ Placing dies on the inner 7 × 7 centres of Section 2 locks all four chip-marker
 
 ---
 
-## 4. Shared alignment tools (`code/general/`)
+## 4. Shared alignment tools (`code/fab/`)
 
 - **`assemble_wafer_mask2_grid.py`:** places dies on the NTHU TiAu mask grid (45 dies with `--devices-only`: the 12 outermost `|ix| = 4` / `|iy| = 4` clamp slots and the four 7 × 7 corners `(±3, ±3)` are omitted unless `--grid-61`), checks that no die outlines overlap and every die fits inside the 4-inch wafer, and adds the NCKU-style dicing cross (`ALIGNMENT_CROSS`: 250 × 250 µm, 5 µm-stroke metal plus) at every die-corner street intersection when no Chip4 / PCM die is present.
-- **`tiau_ground_opening.py`:** cuts `184 × 168 µm` bare-substrate rectangles (`--margin 50`) in layer `1/0` at all four chip-marker sites per flat source cell of an unrotated NTHU TiAu grid assembly (dicing crosses are left untouched), verifies all sites are clear and no die ID is touched, and records the openings in `<out-stem>.json`.
+- **`marker_ground_opening.py`:** cuts `184 × 168 µm` bare-substrate rectangles (`--margin 50`) in layer `1/0` at all four chip-marker sites per flat source cell of an unrotated NTHU TiAu grid assembly (dicing crosses are left untouched), verifies all sites are clear and no die ID is touched, and records the openings in `<out-stem>.json`.
 - **`tiau_marker_overlay.py`:** overlays chip/wafer markers on an assembly (`--stem`, `--assembly-dir`), classifies every site as `clear`, `ground_plane`, or `conflict` (30 µm check window; ≤ 5 µm openings treated as cheese), and writes the site e-beam file directly with `--deliver-gds`. Marker-only GDS files are written only with `--marker-gds` (inspection aids, never delivered).
 - **`check_marker_references.py`:** checks that the marker QComponents (`pattern design/marker/nthu_tiau_marker.py`: `TiAuChipMarker`, `TiAuWaferMarker`) reproduce both reference GDS files (no XOR region wider than 10 nm; the wafer reference carries 1–2 nm coordinate noise).
 - **`invert_wafer_tone.py --dies-and-streets`:** writes the etch tone; exposes the streets around the dies while keeping the metal dicing crosses, stops the streets at the die array (no lines to the wafer edge; `--streets-to-edge` for the legacy form), and verifies every cross is retained.

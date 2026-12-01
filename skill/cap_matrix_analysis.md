@@ -2,15 +2,15 @@
 
 How to turn a Q3D capacitance matrix of a Qiskit Metal layout into qubit / coupler / resonator
 parameters, and how to check that the matrix can be trusted. This file is the procedure.
-The numbers of a chip (targets, results, tuning log) are in that Design's `notes/` and
-`design_parameters.txt`; the shared code is `code/qubit/cap_matrix.py`.
+The numbers of a chip (targets, results, tuning log) are in that Design's `design.json`, `parameters/`
+and `notes/`; the shared code is `code/qubit/cap_matrix.py`.
 
 ---
 
 ## 1. Workflow
 
-1. **Simulation geometry.** Use the `for_process=True` version of each component, same pads /
-   pocket / lines as the mask: fluxonium = `FluxoniumArrayJJDolan` (`fluxonium.py`; U = two lumped-L sides +
+1. **Simulation geometry.** Use the simulation version of each component (`jj_metal='True'`), same pads /
+   pocket / lines as the mask: fluxonium = `FluxoniumArrayJJDolan` (`fluxonium_nthu_dolan.py`; U = two lumped-L sides +
    metal closing end, JJ = short gap of the lead line, `flux_as_ground=True`),
    coupler = `tmon_coupler_dolan_nthu.py` with `flux_as_ground=True`. Q3D skips the junction table, so the metal closing
    end is a floating net `array_end_<qubit>`; `cap_matrix.py` eliminates it (Kron reduction) before picking the nodes.
@@ -21,7 +21,8 @@ The numbers of a chip (targets, results, tuning log) are in that Design's `notes
 4. **Run Q3D** (settings in section 6) → Maxwell matrix `C` in fF, saved as `<tag>_cmat_fF.csv`.
 5. **Pick the nodes** (section 2), transform, invert, read off parameters (sections 3–5).
 6. **Sanity-check** the matrix (section 7) *before* quoting any number.
-7. **Record** in `Design<N>/design_parameters.txt` / `Design<N>/notes/`.
+7. **Record** the run with `code/general/run_record.py`, and select adopted values in `design.json`
+   ([parameter_provenance.md](parameter_provenance.md)).
 
 ---
 
@@ -155,9 +156,9 @@ lom.sim.setup.auto_increase_solution_order = False
 | resonator loading | Q3D `C_pad` used in the length formula, ≈ 1 % in f_r per halving of the pad | – |
 
 Independent cross-check: estimate the pad–pad / pad–ground capacitance with a simple model
-(coplanar strip / CPW formula using εeff = (1+εr)/2) and compare; a large mismatch (factor ≳ 2)
+(coplanar strip / CPW formula using εeff = (1+εr)/2, εr = 11.45) and compare; a large mismatch (factor ≳ 2)
 points to a units or net problem, not physics. Also compare with an earlier run's matrix
-(indexed in `results/index.csv`): a small geometry change should give a small matrix change.
+(its `run.json` under `results/<category>/<run_id>/`): a small geometry change should give a small matrix change.
 
 ---
 

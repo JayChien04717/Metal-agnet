@@ -52,7 +52,7 @@ General circuit and electromagnetic methods for any Heinsoo / Wallraff / Cai 202
   - `ω_p = Re(l1 + l2) − ω_r`, `κ_p = 2 |Im(l1 + l2)|`, `J² = (ω_p + i Im(l1 + l2)) ω_r − l1 l2` (`Im J² ≈ 0` is the consistency check).
   - Sign convention: `e^{+jωt}` gives poles with `Im > 0`.
   - Unknown phase velocity `v`, air-bridge capacitance `C_AB`, and lumped hugger parasitics leave bare `f_p`/`f_r` uncertain by tens of MHz, and single-channel models omit full-feed `C_in` standing waves; take final `f_p`, `f_r`, and `κ_p` from EM / full-feed models.
-* **Closed-form J sanity check** ([`code/general/purcell_j.py`](../code/general/purcell_j.py), `purcell_readout_model.j_hammer`):
+* **Closed-form J sanity check** (`j_hammer` in [`code/resonator/purcell_readout_model.py`](../code/resonator/purcell_readout_model.py)):
   `J = (f / 2) · C_j · cos θ_p · cos θ_r / sqrt(C_eff,p · C_eff,r)`, with open-end loads mapped to `x = C_end / C'` and `C_eff = C' (L + x) / 2`.
   Use this as the first check of any circuit/EM model: if EM `J` exceeds this closed form by much more than ~30 %, a parasitic coupling path outside `C_j` exists (Section 6).
 
@@ -105,8 +105,12 @@ Extracted with [`code/resonator/cpw_pair_cap2d.py`](../code/resonator/cpw_pair_c
 
 | Centre spacing (µm) | 150 | 200 | 300 | 400 | 600 | 800 |
 |---|---:|---:|---:|---:|---:|---:|
+| **`c'_m` 10/6 µm, ε_r 11.45 (default, fF/mm)** | 0.386 | 0.221 | 0.102 | 0.059 | 0.027 | 0.014 |
+| `c'_m` 16/9 µm, ε_r 11.5 (legacy line, fF/mm) | 0.959 | 0.546 | 0.252 | 0.146 | 0.066 | 0.035 |
 | `c'_m` 10/6 µm, ε_r 11.9 (fF/mm) | 0.400 | 0.229 | 0.106 | 0.062 | 0.028 | 0.015 |
 | `c'_m` 16/9 µm, ε_r 11.9 (fF/mm) | 0.990 | 0.564 | 0.260 | 0.151 | 0.068 | 0.036 |
+
+`c'_m` is about 3.5 % lower at 11.45 than at 11.9, but `k_C = c'_m / C'_self` changes by ≤ 0.1 % and `k_L` not at all, so the parallel-run `J` bound barely depends on this choice.
 
 Because `k_L ≈ k_C`, the inductive contribution is comparable to the capacitive one and cannot be neglected when bounding parallel-run `J`.
 

@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "revision": "baseline_r10_data_driven",
+  "revision": "baseline_r10_data_driven_T_flux",
   "chip": {
-    "material": "silicon",
+    "material": "silicon_eps11p45",
     "size_x": "10mm",
     "size_y": "10mm",
     "size_z": "-525um",
@@ -101,7 +101,7 @@
         "window_size": "400um",
         "label_size": "150um",
         "label_gap": "30um",
-        "label": "FTF00",
+        "label": "FTF01",
         "label_left": "True"
       }
     },
@@ -216,12 +216,12 @@
         "bracket_etch_margin": "16um",
         "flux_bias_line_options": {
           "make_fbl": true,
-          "fbl_type": "L",
+          "fbl_type": "T",
           "mirror": "True",
           "fbl_sep": "10.5um",
           "fbl_height": "80um",
-          "fbl_length": "45um",
-          "fbl_x": "12um",
+          "fbl_length": "100um",
+          "fbl_x": "30um",
           "cpw_width": "10um",
           "cpw_gap": "6um"
         },

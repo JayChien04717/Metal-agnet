@@ -30,4 +30,4 @@ Use **one fluxonium simulation model** across Q3D, HFSS eigenmode, and mutual-in
 | `TmonDelft` (`transmon/tmon_delft.py`) | `JJpad_bottom` / `JJpad_up` | stem, arms, palms, etch |
 | `HookedTestJunction` (`junction_test_coupon.py`) | junction (never drawn) | etched pocket + two floating pads |
 
-For the full fab export sequence (`jj_metal=False`, `fab_contacts=True`, optional drawn e-beam junctions, corner F/T coupons, cheesing, and verification), follow [skill/gds_export.md §2.1](../skill/gds_export.md#21-fab-gds-workflow).
+For the full fab export sequence (`jj_metal=False`, `fab_contacts=True`, optional drawn e-beam junctions, optional test coupons, cheesing, and verification), follow [skill/gds_export.md §2.1](../skill/gds_export.md#21-fab-gds-workflow).

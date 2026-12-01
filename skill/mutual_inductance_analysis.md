@@ -82,13 +82,13 @@ Interpolating sweeps can show artifacts (kinks); the discrete sweep is the refer
 
 ### Independent analytical cross-check
 
-Biot–Savart of thin filaments (flux-line centre lines vs the loop area, no ground plane):
+Use [`code/flux/flux_crosstalk_model.py`](../code/flux/flux_crosstalk_model.py); do not write a new Biot–Savart script. It integrates B_z of finite wires over the SQUID loop.
 
-```
-Φ = ∮∮  μ0 / 4π · (dl1 · dl2) / |r1 − r2|     # Neumann formula, M = Φ / I
-```
+* **Flux lines:** `make_t_flux_line`, `make_l_flux_line` or `make_custom_flux_line`. **Loops:** `SquidLoop.from_rect`. Combine each pair in a `FluxSite`.
+* **Results from `MagnetostaticCrosstalkModel`:** `mutual_pH` (M), `crosstalk_matrix`, and `optimize_orientations` (lowest crosstalk among each site's `allowed_orientations`; Manhattan 0/90/180/270°, never 45°).
+* **Calibration:** with `focus_own = focus_far = 1` there is no ground-plane focusing, so use the result only as a cross-check or for relative comparison. To include focusing, calibrate once against a small HFSS model with `calibrate_own_and_far`. After that it is no longer an independent check. It never replaces the HFSS value of M.
 
-Agreement within ~10 % confirms the geometry and the port setup. HFSS can be up to ~40 % above free space when wide PEC pads sit next to a
+Agreement within ~10 % (uncalibrated) confirms the geometry and the port setup. HFSS can be up to ~40 % above free space when wide PEC pads sit next to a
 narrow slot (flux focusing); a mismatch in that direction is plausible, the opposite direction or a
 factor ≥ 2 is not.
 

@@ -9,9 +9,9 @@ from tempfile import TemporaryDirectory
 
 
 HOLE_NM = 5000
-PITCH_NM = 40000   # 40 um lattice (20 um until 2026-11-23); 35 um metal between holes
+PITCH_NM = 40000   # fixed 5 x 5 um holes on a 40 um pitch (35 um metal between holes)
 PHASE_NM = 20000   # half a pitch: holes at +-20, +-60, ... um, symmetric about the die centre
-WAFER_EDGE_UM = 497.5  # hole centres within ±4500 µm (hole edges ±4502.5 µm); 547.5 (centres ±4420 µm) until 2026-11-25
+WAFER_EDGE_UM = 497.5  # hole centres within ±4500 µm (hole edges ±4502.5 µm)
 ETCH_CLEARANCE_NM = 50000
 # Tiles are a whole number of pitches so tile edges (multiples of TILE_NM) fall midway between hole centres
 # (centres sit at PHASE_NM + k * PITCH_NM with PHASE_NM = PITCH_NM / 2); a hole must never straddle two tiles.
@@ -196,7 +196,7 @@ def _write(pya, record, locations, destination, rounded, verify):
 
 def replace_wafer_cheese(filename, *, launches=None, rounded=False, ground_spec=(1, 0), edge_um=WAFER_EDGE_UM,
                          min_island_um2=MIN_ISLAND_UM2, islands_only=False):
-    """Rebuild a 5 × 5 µm / 20 µm ground lattice and return verified counts.
+    """Rebuild the fixed 5 × 5 µm / 40 µm ground lattice and return verified counts.
 
     The main ground and every ground island of at least ``min_island_um2`` get the lattice. With
     ``islands_only`` the main ground is left untouched (use it to add cheese to islands of a finished mask).

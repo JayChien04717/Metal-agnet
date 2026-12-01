@@ -65,7 +65,7 @@ def _default_search_dirs(entry, design_root):
         design_root / 'layout',
         design_root / 'layout' / 'components',
         *(design_root / 'simulation' / c for c in CATEGORIES),
-        *(ROOT / 'code' / c for c in CATEGORIES),
+        *(ROOT / 'code' / c for c in project_paths.CODE_GROUPS),
     ]
     candidates += [Path(p) for p in project_paths.pattern_design_paths()]
     candidates.append(ROOT)

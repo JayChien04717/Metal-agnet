@@ -36,6 +36,7 @@ from shapely.geometry import Point, MultiPolygon
 from qiskit_metal import Dict, draw
 from qiskit_metal.qlibrary.core import BaseQubit
 from metal_width import min_metal_width, require_strip
+from corner_rounding import DEFAULT_CORNER_RADIUS, round_corners
 
 
 def _clean(geom, min_area=1e-10):
@@ -100,6 +101,7 @@ class TunableTransmonPocketDolan(BaseQubit):
         pad_width='450um',
         pad_height='120um',
         pad_gap='50um',
+        corner_radius=DEFAULT_CORNER_RADIUS,    # base-metal corners (corner_rounding.py); '0um' = square
         pad_corner_radius='15um',
         pocket_width='650um',
         pocket_height='550um',
@@ -207,6 +209,7 @@ class TunableTransmonPocketDolan(BaseQubit):
     def make(self):
         self.make_pocket()
         self.make_connection_pads()
+        round_corners(self)
 
     def make_pocket(self):
         p = self.p

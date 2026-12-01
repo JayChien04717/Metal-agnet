@@ -8,14 +8,13 @@ All Designs use the same plot function, so their figures look identical: layer 1
 white, square 10 x 10 in figure, axes in mm (skill/layout_figures.md).
 """
 
-# Project paths: explicit migration map; solver/geometry parameters are unchanged.
 from pathlib import Path as _ProjectPath
 import sys as _project_sys
 _project_root = _ProjectPath(__file__).resolve().parents[2]
-_project_sys.path.insert(0, str(_project_root / 'code' / 'general'))
-from project_paths import path as _P, string_path as _S, relocate as _relocate, configure as _configure, import_path as _I
-_configure(__file__)
-import os
+if str(_project_root / 'code' / 'general') not in _project_sys.path:
+    _project_sys.path.insert(0, str(_project_root / 'code' / 'general'))
+import project_paths as _project_paths
+_project_paths.configure(__file__)
 
 
 def export_component_polygons(design, filename, component_names):
@@ -98,8 +97,7 @@ def apply_fab_gds_options(gds_render, *, cheese=True):
     gds_render.options.no_cheese['buffer'] = '50um'
     gds_render.options.cheese['edge_nocheese'] = '0.5mm'
     gds_render.options.cheese['view_in_file']['main'] = {1: cheese, 2: False}
-    # 5 x 5 um holes on a 40 um pitch (35 um metal between holes; 20 um until 2026-11-23), same lattice as
-    # code/fab/wafer_cheese_grid.py (skill/gds_export.md section 3)
+    # Fixed 5 x 5 um holes on a 40 um pitch (35 um metal between holes), matching code/fab/wafer_cheese_grid.py
     gds_render.options.cheese.update(dict(cheese_0_x=0.005, cheese_0_y=0.005, delta_x=0.040, delta_y=0.040))
 
 
@@ -154,6 +152,8 @@ def export_gds(design, filename, fab=False, *, cheese=True, datatype0_layers=())
     if fab:
         apply_fab_gds_options(gds, cheese=cheese)
     else:
+        gds.options.short_segments_to_not_fillet = False
+        gds.options.tolerance = 1e-6
         gds.options['no_cheese']['view_in_file'] = {'main': {1: False}}
         gds.options['cheese']['view_in_file'] = {'main': {1: False}}
     gds.export_to_gds(filename)

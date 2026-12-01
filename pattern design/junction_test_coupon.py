@@ -28,9 +28,10 @@ from qiskit_metal import draw, Dict
 from qiskit_metal.qlibrary.core import QComponent
 from shapely.geometry import Point
 
-from manhattan_leads import DEFAULT_MANHATTAN_LEAD_OPTIONS, _clean, manhattan_lead_pair
+from manhattan_leads import DEFAULT_MANHATTAN_LEAD_OPTIONS, _clean, manhattan_lead_keep, manhattan_lead_pair
 from metal_width import min_metal_width, require_strip
 from xmark import text_geometry
+from corner_rounding import DEFAULT_CORNER_RADIUS, round_corners
 
 
 class HookedTestJunction(QComponent):
@@ -43,6 +44,7 @@ class HookedTestJunction(QComponent):
     """
 
     default_options = Dict(
+        corner_radius=DEFAULT_CORNER_RADIUS,    # base-metal corners (corner_rounding.py); '0um' = square
         fab_contacts='False',
         hook_offset='0um',
         label='auto',
@@ -106,6 +108,15 @@ class HookedTestJunction(QComponent):
             subtract_geoms['label'] = lbl
         self.add_qgeometry('poly', subtract_geoms, subtract=True, layer=p.layer)
         self.add_qgeometry('poly', dict(pad_l=pad_l, pad_r=pad_r), layer=p.layer)
+        round_corners(self, skip=('label',))
+
+    def corner_keep(self):
+        """Junction site kept square: the facing stem ends with their recesses."""
+        p = self.p
+        unit = self.design.parse_value('1um')
+        x, y = p.landing_gap / 2 + p.hook_depth + unit, p.stem_width / 2 + unit
+        keep = draw.rotate(draw.box(-x, -y, x, y), p.orientation, origin=(0, 0))
+        return [draw.translate(keep, p.pos_x, p.pos_y)]
 
     def keepouts(self):
         """Etched pocket (and F/T label bbox, if enabled) keep-out polygons in design units (mm)."""
@@ -138,6 +149,7 @@ class ManhattanTestJunction(QComponent):
     """
 
     default_options = Dict(
+        corner_radius=DEFAULT_CORNER_RADIUS,    # base-metal corners (corner_rounding.py); '0um' = square
         **DEFAULT_MANHATTAN_LEAD_OPTIONS,
         pad_width='120um',
         pad_height='120um',
@@ -218,6 +230,14 @@ class ManhattanTestJunction(QComponent):
         self.add_qgeometry('poly', subtract_geoms, subtract=True, layer=p.layer)
         self.add_qgeometry('poly', dict(pad_top=pad_top, pad_bot=pad_bot), layer=p.layer)
         self.add_qgeometry('junction', dict(rect_jj=jj_line), width=p.jj_width, chip=p.chip)
+        round_corners(self, skip=('label',))
+
+    def corner_keep(self):
+        """Junction site kept square: the Manhattan leads."""
+        p = self.p
+        keep, = manhattan_lead_keep(p.bar_y, p, self.design.parse_value('1um'))
+        keep = draw.rotate(keep, p.orientation, origin=(0.0, 0.0))
+        return [draw.translate(keep, p.pos_x, p.pos_y)]
 
     def manhattan_sites(self):
         """Return placed Manhattan JJ site metadata (in design units, mm) for e-beam placement."""

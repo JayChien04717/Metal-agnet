@@ -12,7 +12,7 @@ The rows the model uses are pasted into purcell_readout_model.CPW_PAIR_2D.
 Model
 * Zero-thickness metal on the substrate top face (y = 0): signal strips W, gaps S, ground everywhere else up to
   the domain edge (`outer_ground` beyond the outermost gap).
-* Substrate eps_r (default 11.9) of thickness h (default 500 um) between y = -h and 0; vacuum above and below.
+* Substrate eps_r (default 11.45, cold Si; the Ansys library 'silicon' is 11.9) of thickness h (default 500 um) between y = -h and 0; vacuum above and below.
   Outer box boundaries are natural (zero normal field); every field line ends on the grounds.
 * Tensor-product grid graded geometrically from h0 at every metal edge and at y = 0 / y = -h.
 * Charge on a conductor = sum of the finite-volume flux residual over its nodes. Maxwell matrix in fF/mm.
@@ -35,6 +35,7 @@ from scipy.sparse import coo_matrix
 from scipy.sparse.linalg import spsolve
 
 EPS0_FF_PER_MM = 8.8541878128e-12 * 1e15 / 1e3     # F/m -> fF/mm
+EPS_SI = 11.45                                     # cold high-resistivity Si (project default, user 2026-11-30)
 
 
 def graded(a, b, h0, ratio, hmax):
@@ -56,7 +57,7 @@ def axis(keys, h0, ratio, hmax):
     return np.unique(np.concatenate(pts))
 
 
-def solve(centres_um, w_um, s_um, *, eps_r=11.9, h_um=500.0, outer_ground_um=1500.0, air_um=1000.0,
+def solve(centres_um, w_um, s_um, *, eps_r=EPS_SI, h_um=500.0, outer_ground_um=1500.0, air_um=1000.0,
           h0_um=0.25, ratio=1.15, hmax_um=25.0):
     """Maxwell capacitance matrix (fF/mm) of the signal strips centred at `centres_um` (ground is the reference)."""
     centres = sorted(centres_um)
@@ -180,7 +181,13 @@ def main():
     print('10/6 single CPW (eps 11.9):', json.dumps(out['validation']['cpw_10_6_eps11.9'], default=float)[:400])
     print('16/9 pair 200 um (eps 11.5):', p)
 
-    for name, (w, s, eps) in {'10_6_eps11.9': (10, 6, 11.9), '16_9_eps11.9': (16, 9, 11.9),
+    c, ee, grid = single(10, 6, eps_r=EPS_SI)
+    out['validation']['cpw_10_6_eps11.45'] = dict(
+        c_fF_per_mm=c, eps_eff=ee, v_m_per_s=c0 / np.sqrt(ee), z0_ohm=1 / (c * 1e-12 * c0 / np.sqrt(ee)), grid=grid,
+        reference='skill/chip_drc.md A.1: 163.4 fF/mm, eps_eff 6.225, 50.9 ohm')
+    print('10/6 single CPW (eps 11.45):', round(c, 2), 'fF/mm, eps_eff', round(ee, 4))
+
+    for name, (w, s, eps) in {'10_6_eps11.45': (10, 6, EPS_SI), '10_6_eps11.9': (10, 6, 11.9), '16_9_eps11.9': (16, 9, 11.9),
                               '16_9_eps11.5': (16, 9, 11.5)}.items():
         rows = []
         for spacing in (150, 200, 250, 300, 400, 500, 600, 800):

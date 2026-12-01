@@ -1,0 +1,23 @@
+{
+  "design_name": "ap24",
+  "tag": "ap24",
+  "run_id": "20261129_184523_ap24_5bfa9415",
+  "elapsed_s": 232.9,
+  "antipad_gap_um": 24.0,
+  "taper_length_um": 40.0,
+  "taper_angle_deg": 13.872,
+  "gsg_pitch_um": 65.0,
+  "gnd_bump_clearance_um": 9.5,
+  "h_gap_um": 10.0,
+  "passes_done": null,
+  "final_max_delta_s": null,
+  "max_s11_db_0p1_10ghz": -20.053,
+  "freq_max_s11_ghz": 10.0,
+  "max_s11_db_0p1_8ghz": -21.779,
+  "max_s11_db_0p1_6ghz": -24.112,
+  "min_s21_db_0p1_10ghz": -0.0436,
+  "s11_lt_neg20db_0_10ghz": true,
+  "tdr_z_min_ohm": 49.91,
+  "tdr_z_max_ohm": 50.13,
+  "tdr_max_dev_ohm": 0.13
+}

@@ -71,18 +71,7 @@ from qiskit_metal.qlibrary.core import QComponent
 
 from hammer_geometry import hammer_shapes
 from metal_width import min_metal_width, require_strip
-
-
-def filleted_length(coords, r):
-    """Length of a polyline after rounding every corner with radius r (as in the GDS): each corner of
-    turning angle t is shortened by 2 r tan(t/2) - r t. Same as Design3_FTF_NTHU/layout/ftf_layout.filleted_length."""
-    c = np.asarray(coords, float)
-    L = np.linalg.norm(np.diff(c, axis=0), axis=1).sum()
-    for p0, p1, p2 in zip(c[:-2], c[1:-1], c[2:]):
-        a, b = p1 - p0, p2 - p1
-        t = np.arccos(np.clip(np.dot(a, b) / (np.linalg.norm(a) * np.linalg.norm(b)), -1, 1))
-        L -= 2 * r * np.tan(t / 2) - r * t
-    return float(L)
+from route_length_solver import filleted_length     # code/layout, on the path after project_paths.configure()
 
 
 def _meander(start, u, w, length, lead, jog, pitch, height, r, first=1.0):

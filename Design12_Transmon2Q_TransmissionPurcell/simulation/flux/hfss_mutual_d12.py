@@ -115,6 +115,7 @@ def build_core_design(overrides=None, round_polys=True, measure_lgeo=False):
             **D12._pos(sx * qx, D12.YQ), **q_opt,
             Lj_a='1e-6nH' if measure_lgeo else D12.LJ[name + 'a'],
             Lj_b='1e-6nH' if measure_lgeo else D12.LJ[name + 'b'],
+            corner_radius='0um',    # rounded below by round_component_polys
             jj_metal='True', flux_as_ground='False',
             flux_bias_line_options=fbl,
             connection_pads=dict(readout=dict(q_ro, connector_location='90')),
@@ -141,6 +142,7 @@ def build_core_design(overrides=None, round_polys=True, measure_lgeo=False):
         **D12._pos(x_tc, D12.YQ), pad_arm_length=f'{L_bar * 1e3:.4f}um',
         qubit_arm_width=xmon_opt['cross_width'],
         Lj='1e-6nH' if measure_lgeo else D12.LJ['TC'],
+        corner_radius='0um',    # rounded below by round_component_polys
         jj_metal='True', flux_as_ground='False', **coupler_opt,
     ))
     if round_polys:

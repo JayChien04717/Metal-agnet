@@ -1,100 +1,71 @@
-# Qiskit Metal Coding & Layout Workflow
+# QComponent coding & layout workflow
 
-Start here: [project README](../README.md), [AI rules](../AGENTS.md), [parameter provenance](parameter_provenance.md), [new Design template](../templates/Design/README.md).
-
-This document defines the coding conventions for custom Qiskit Metal planar `QComponent`s (`pattern design/`) and the chip layout script workflow (`Design<N>/layout/`).
-
-## Where things live
-
-`skill/` and `note/` hold **general, design-agnostic** rules and methods only. Everything specific to one Design (numbers, tuning logs, run records, Design-specific solver overrides or exceptions) lives in that Design's folder.
-
-| Folder / file | Content |
-|---|---|
-| `skill/skill.md` | This file: `QComponent` coding rules and layout-script workflow |
-| `skill/layout_structure.md` | Three-file `Design<N>/layout/` structure (`placement.json`, `routes.json`, `build.py`), keep-outs, length solver, and fab export flow |
-| `skill/em_simulation.md` | Python/AEDT environments, Q3D/HFSS pass & mesh defaults, wire bonds, HFSS lessons |
-| `skill/parameter_provenance.md` | Parameter roles, source boundaries, per-run records, adoption, final confirmation |
-| `skill/qcomponents.md` | Shared `QComponent` inventory (`pattern design/`), import paths, 4 µm metal-width rule |
-| `skill/chip_drc.md` | Layout DRC before GDS export |
-| `skill/gds_export.md` | Single-die GDS export: `jj_metal=False`, fab hooks, launch pad standard, cheesing, test coupons, checks |
-| `skill/fabrication_output.md` | 4-inch wafer assembly & fab deliveries: `Fabrication output/<YYYYMMDD>/`, streets, die IDs, positive + etch, e-beam markers |
-| `skill/ebeam_junction.md` | E-beam junction masks: EJ → Rn → area → mask width, `FluxoniumJunctionDolan` / `TransmonJunctionDolan`, placement and checks |
-| `skill/layout_figures.md` | Standard layout figures rendered from exported GDS |
-| `skill/cap_matrix_analysis.md` | Procedure: Q3D capacitance matrix → Ec, J, g, β, κ |
-| `skill/mutual_inductance_analysis.md` | Procedure: flux line → loop M from HFSS |
-| `skill/purcell_resonator_design.md` | Purcell filter + readout resonator channel (`PurcellReadout`) |
-| `skill/two_qubit_gate_design.md` | Two-qubit flux CZ gate design (transmon–TC–transmon) |
-| `note/` | General physics and methods (`purcell_filter_method.md`, `tunable_coupler_cz_method.md`, `ftf_workflow.md`, `tiau_marker_alignment.md`, `project_organization.md`) |
-| `code/` | Shared utilities and models (`code/qubit/cap_matrix.py`, `code/layout/gds_tools.py`, `code/resonator/purcell_readout_model.py`, `code/general/run_record.py`) |
-| `pattern design/` | Shared `QComponent`s (`fluxonium/`, `transmon/`, `resonator/`, `ebeam_junction/`, `marker/`) |
-| `Design<N>/` | Design-specific layout, parameters, solver overrides, simulation runs, GDS, figures, and `notes/` |
+Task routing is in [AGENTS.md](../AGENTS.md); parameter rules are in [parameter_provenance.md](parameter_provenance.md); new Designs start from the [template](../templates/Design/README.md). `skill/` and `note/` are design-agnostic: Design numbers, overrides, exceptions and history stay in `Design<N>/`.
 
 ---
 
-## 1. Custom `QComponent` coding rules
+## 1. Custom `QComponent` rules
 
-1. **Class structure:** inherit from `QComponent` (`qiskit_metal.qlibrary.core`). Define `default_options = Dict(...)` (including `pos_x`, `pos_y`, `orientation`, `layer`), `component_metadata = Dict(short_name=..., _qgeometry_table_poly=..., _qgeometry_table_path=..., _qgeometry_table_junction=...)`, and `make(self)`.
-2. **Parameter parsing (`self.p`):** inside `make()`, always read `p = self.p` (floats in meters) or `self.parse_value(...)`—never do arithmetic on raw string values in `self.options`.
-3. **Transform order (rotate then translate):** draw all Shapely geometries (`draw.rectangle`, `draw.Polygon`, `draw.LineString`, rounded corners via `.buffer(-r, join_style=1).buffer(r, join_style=1)`) in local coordinates centered at `(0, 0)`, then apply mirror (if any) → `draw.rotate(geom, p.orientation, origin=(0, 0))` → `draw.translate(geom, p.pos_x, p.pos_y)`.
-4. **QGeometry registration (`self.add_qgeometry`):**
-   - `'poly'`: solid metal pads/islands (`subtract=False`, default) and etched ground-plane cutouts (`subtract=True`, pocket larger than pad by at least `connection_gap`).
-   - `'path'`: CPW traces (`LineString` / `MultiLineString`, requires `width`).
-   - `'junction'`: Josephson junctions / SQUIDs (`LineString`, requires `width`); both endpoints must touch/overlap solid metal pads so EM lumped ports excite properly. Never register junctions in `'path'`.
-5. **Clean boolean results:** `draw.subtract` can leave zero-area slivers or self-intersecting polygons; drop slivers (`_clean`) before `add_qgeometry` so Ansys does not fail with *Cannot create rectangle with zero length/width*.
-6. **Pins (`self.add_pin`):** define a perpendicular trace-width `LineString` and a non-zero **outward** unit normal vector. Rotate and translate the `LineString`; rotate only the normal vector (and swap point order when mirrored so the normal stays outward). Pass `input_as_norm=True` with `width` and `gap`.
-7. **Junction orientation & simulation models:**
-   - Draw all junction-table lines of a device in the same direction (Dolan bridges require parallel junctions).
-   - Provide `jj_metal` (default `'True'`) on any component with junction-related metal so `jj_metal='False'` yields a junction-free mask ([gds_export.md](gds_export.md)).
-   - Use **one simulation model per qubit type** across Q3D, HFSS eigenmode, and mutual inductance, matching the mask's pads/stems/pocket/lines. For fluxonium, use `FluxoniumArrayJJDolan` (`pattern design/fluxonium/fluxonium_nthu_dolan.py`: short centre JJ gap + U-shaped two-side lumped-L array joined by a metal closing end, Kron-reduced in Q3D by `code/qubit/cap_matrix.py`)—never a single straight inductor.
-   - Draw shorted flux lines as ground for Q3D (`flux_as_ground='True'`) to avoid net-overlap errors.
+1. **Class:** inherit from `QComponent`. Define `default_options` (with `pos_x`, `pos_y`, `orientation`, `layer`), `component_metadata` (`short_name`, `_qgeometry_table_poly/path/junction`) and `make()`.
+2. **Values:** in `make()`, use `p = self.p` or `self.parse_value(...)` (floats in design units, normally mm). Never do arithmetic on `self.options` strings.
+3. **Transforms:** draw around `(0, 0)`, then mirror → `draw.rotate(geom, p.orientation, origin=(0, 0))` → `draw.translate(geom, p.pos_x, p.pos_y)`.
+4. **QGeometry:**
+   - `'poly'`: metal (`subtract=False`) and ground cutouts (`subtract=True`, larger than the pad by at least `connection_gap`).
+   - `'path'`: CPW lines with a `width`.
+   - `'junction'`: a `LineString` with a `width` whose two ends touch metal. Never put junctions in `'path'`.
+5. **Clean booleans & corner rounding at creation time:** remove slivers (`_clean`) before `add_qgeometry`, and call `corner_rounding.round_corners(self)` (`corner_radius='5um'` default, [qcomponents.md](qcomponents.md) rule 6) as the last step of `make()`. Do **not** defer corner rounding to post-export GDS editing (`round_mask`), so simulation and fab share the exact same rounded geometry.
+6. **Pins:** use a trace-width `LineString` perpendicular to the line and an **outward** unit normal. Rotate and translate the line, but only rotate the normal. If mirrored, swap the point order. Pass `input_as_norm=True`, `width` and `gap`.
+7. **Junctions and simulation models:**
+   - Draw all junction lines of a Dolan device in the same direction; Manhattan rules are in [ebeam_junction.md §6](ebeam_junction.md).
+   - Components with junction metal have `jj_metal` (default `'True'`; `'False'` gives a junction-free mask).
+   - Use **one simulation model per qubit type** for Q3D, eigenmode and mutual inductance, with the same pads, stems, pocket and lines as the mask. For fluxonium use `FluxoniumArrayJJDolan` (`fluxonium_nthu_dolan.py`), never a single straight inductor. Its array's metal end floats in Q3D, and `cap_matrix.py` eliminates it.
+   - Draw shorted flux lines as ground in Q3D (`flux_as_ground='True'`).
 
-### `QComponent` review checklist
-
-- [ ] All arithmetic in `make()` uses `self.p` (or `self.parse_value`), never raw `self.options`.
-- [ ] Shapes are drawn locally, then rotated before translating; zero-area slivers cleaned.
-- [ ] Ground cutouts use `subtract=True`; solid metal uses default `subtract=False`.
-- [ ] Every pin normal points outward (`design.components[name].pins`) and rotates/mirrors properly.
-- [ ] Junctions are in the `'junction'` table, touch metal pads at both ends, and are parallel.
-- [ ] Ground strips satisfy the 4 µm minimum metal-width rule (`metal_width.require_strip()`, [qcomponents.md](qcomponents.md)).
+**Review checklist** (more component rules in [qcomponents.md](qcomponents.md)):
+- [ ] Only parsed values are used in arithmetic; shapes are rotated before they are translated; slivers are cleaned.
+- [ ] `subtract` flags are right; pin normals point outward after rotation and mirroring.
+- [ ] Junctions are in the `'junction'` table, touch metal at both ends, and follow the direction rule.
+- [ ] Every ground strip is at least 4 µm wide (`metal_width.require_strip()`).
 
 ---
 
-## 2. Layout script workflow & stage gates
+## 2. Layout workflow
 
-Each Design builds its chip under `Design<N>/layout/` following [layout_structure.md](layout_structure.md) (`placement.json`, `routes.json`, and `build.py` exposing `build_design(variant='sim'|'fab')`; no notebook). GDS export uses `code/layout/gds_tools.py` ([gds_export.md](gds_export.md)); standard figures are rendered from the clean reference GDS (`*_sim.gds`) by `code/layout/plot_design_figs.py` ([layout_figures.md](layout_figures.md)).
+Build layouts as described in [layout_structure.md](layout_structure.md) (JSON + `build.py`, no notebook). Export with `code/layout/gds_tools.py` and make figures with `plot_design_figs.py` ([layout_figures.md](layout_figures.md)).
 
 ### 2.0 Three-stage gate rule (do not jump ahead)
-1. **Stage 1 — Draft layout & visual review:**
-   - Implement only the simulation `QComponent`(s) and `layout/` (`placement.json`, `routes.json`, `build.py`), placing the target e-beam site's alignment marker component (e.g. `TSRIA12Mark` or `TiAuChipMarker`, when applicable) directly in `placement.json` so marker openings appear in `fig/chip.png`.
-   - Verify basic layout DRC: no short-segment warnings (`≥ 2 × R`), all pin `middle` and outward `normal` vectors, filleted resonator lengths equal to targets, no crossing routes, keep-out clearance (`check_keepouts`, ≥ 100 µm from **both** NTHU TiAu and TSRI A12 marker openings to active routes/circuitry/coupons), and component-level 4 µm minimum metal width (`metal_width.require_strip()` / `check_component`).
-   - Export **only** the clean reference `*_sim.gds` needed to render `fig/chip.png` and `fig/<part>.png` via `code/layout/plot_design_figs.py`.
-   - **Gate 1 (STOP):** Show the layout figures and basic DRC summary to the user and wait for feedback. **Do not** build `*_fab.py` Dolan hooks, place `FluxoniumJunctionDolan` / `TransmonJunctionDolan` e-beam layers, add corner test coupons or cheesing, export `*_fab.gds`, or run mask-level fab output checks unless the user explicitly asks for them.
-2. **Stage 2 — EM simulation & parameter tuning:**
-   - Only after the user approves the draft layout (or explicitly asks to run simulations), run Q3D / HFSS ([em_simulation.md](em_simulation.md)) and iterate geometry until electrical targets are confirmed.
-3. **Stage 3 — Fab mask, e-beam junctions & wafer export:**
-   - Only after simulation parameters are confirmed and the user requests fabrication output, follow [gds_export.md §2.1](gds_export.md#21-fab-gds-workflow) (ask the checklist questions, add `*_fab` / e-beam layers, export `*_fab.gds`, and run full mask checks).
 
-### 2.1 Knobs, paths, and derivation
-* **Never hardcode the Design folder name** inside layout or simulation scripts. Resolve the enclosing Design folder dynamically via `DESIGN = project_paths.design_dir(__file__)` (and pass `DESIGN.name` to `run_record.create_run(...)`), so renaming a Design folder never breaks its scripts. Shared tools under `code/` should discover Designs via `project_paths.all_design_dirs()` (directories containing `design.json`).
-* Keep all tunable dimensions in module-level dicts/constants at the top of the script and accept overrides in `build_design(...)` so sweeps never edit source code.
-* Derive dependent geometry (e.g., coupler dimensions from qubit pad dimensions) instead of duplicating constants.
+This is the full version of the rule in `AGENTS.md`. Other skills link here.
 
-### 2.2 Routing and CPW spacing
-* Use `RouteAnchors` with explicit anchors for control lines (Pathfinder fails easily on crowded chips), `RouteStraight` between neighbouring tees, and deterministic serpentines for long resonators.
-* `RouteMixed` / `RouteMeander` `total_length` is not exact and fillets shorten the path: iterate on the **filleted** centre-line length (`path_length`) until it equals the target.
-* Use one fillet radius everywhere and assert every inner straight segment is ≥ 2 × fillet.
-* **Resonator meander trace-to-trace spacing (DRC B7):** keep adjacent parallel resonator meander sections (including the coupling leg to the first meander turn) at least **300 µm trench-to-trench** (ground strip width between parallel CPW cuts ≥ 300 µm, i.e. centre-to-centre pitch ≥ `300 µm + W + 2S` = 322 µm for a 10/6 µm CPW).
-* **Side-by-side CPW runs:** avoid long parallel runs between different resonators; estimate any remaining parallel run with `purcell_readout_model.parallel_j` (`code/resonator/cpw_pair_cap2d.py`) against target J. `400 µm` remains the default `line_spacing`, `jog`, and `meander_pitch` (not a hard spacing limit). Every CPW still requires ground bonds ([em_simulation.md §3](em_simulation.md#3-ground-wire-bonds-in-every-hfss--q3d-run)).
+1. **Stage 1: draft layout and visual review**
+   - **Ask whether the chip uses airbridges** before routing. If not, use none and allow no crossings ([airbridge.md](airbridge.md)).
+   - Build only the simulation components and `layout/`. Put the target e-beam site's marker component (if it has one) in `placement.json`, so its openings appear in `fig/chip.png`.
+   - Run the Stage 1 checks in [chip_drc.md §D](chip_drc.md).
+   - Export **only** `*_sim.gds` and render `fig/chip.png` and the part figures.
+   - **Gate 1: STOP.** Show the figures and DRC summary and wait. Unless explicitly asked, do not create `*_fab.py` components, e-beam junction layers, coupons, cheese or `*_fab.gds`, and do not run mask checks or EM simulations.
+2. **Stage 2: EM simulation and tuning.** Start after the user approves the layout or asks for simulation ([em_simulation.md](em_simulation.md)). Iterate until the parameters are confirmed. Do not export or check GDS files while that Design's EM run is active.
+3. **Stage 3: fab output.** Start after the parameters are confirmed and the user asks for fab output. Follow [gds_export.md §2.1](gds_export.md#21-fab-gds-workflow), starting with its questions.
 
-### 2.3 Verification after a change
-* Layout script runs without short-segment warnings; all pin `middle` and `normal` values verified.
-* No crossing routes in `fig/chip.png`; target vs. filleted resonator lengths printed equal.
-* Check minimum metal width (`code/layout/check_metal_width.py`) and DRC ([chip_drc.md](chip_drc.md)).
-* Re-run affected Q3D / HFSS checks ([em_simulation.md](em_simulation.md), [cap_matrix_analysis.md](cap_matrix_analysis.md)) before quoting numbers.
+### 2.1 Parameters and paths
 
-### 2.4 Output file naming
-* Write only the GDS files allowed by [gds_export.md §2.3](gds_export.md#23-which-gds-files-may-be-written) (`_sim`, `_fab`, delivery files); no preview, marker-only, or copied GDS.
-* GDS and parameter files use `<Design>_<date>` (plus revision/role suffix per [gds_export.md](gds_export.md)), e.g. `gds/<Design>_<date>_wafer_rN_fab.gds`, `gds/<Design>_<date>_wafer_rN_sim.gds`, `parameters/<Design>_<date>.json`.
-* Layout figures follow [layout_figures.md](layout_figures.md) (`fig/chip.png`, `fig/<part>.png`).
-* Select adopted runs/files explicitly in `design.json`—never infer the adopted result from the newest filename ([parameter_provenance.md](parameter_provenance.md)).
-* Remove superseded GDS/figures/logs from active folders (git history preserves them).
+* Never hardcode a Design folder name. Use `DESIGN = project_paths.design_dir(__file__)` and pass `DESIGN.name` to `run_record.create_run(...)`. Shared tools find Designs with `project_paths.all_design_dirs()`.
+* Keep tunable values in module-level dicts and accept overrides in `build_design(...)`, so sweeps never edit source code.
+* Derive dependent dimensions (e.g. coupler size from qubit pads) instead of copying constants.
+
+### 2.2 Routing
+
+* **Control lines:** use `OctiPathfinder` with the user's airbridge answer ([airbridge.md §4a](airbridge.md)), or `RouteAnchors` with explicit anchors on simple chips. Do not use `RoutePathfinder`: it fails on crowded chips, makes short stair-steps and cannot handle bridged crossings.
+* **Other lines:** use `RouteStraight` between neighbouring tees and deterministic serpentines for long resonators.
+* **Length:** `total_length` in `RouteMixed` / `RouteMeander` is not exact. Iterate on the **filleted** length with `solve_route_length`.
+* **Fillets and spacing:** use one fillet radius and follow B1, B2, B7 and B7a in [chip_drc.md](chip_drc.md).
+* **Side-by-side resonators:** avoid long parallel runs. Estimate what remains with `purcell_readout_model.parallel_j` and compare it with the target J. 400 µm is the default `jog` and `meander_pitch`, not a limit. The `PurcellReadout` hammer `line_spacing` is fixed at 200 µm ([purcell_resonator_design.md](purcell_resonator_design.md)).
+
+### 2.3 After a change
+
+Repeat the Stage 1 checks. Run `check_metal_width.py` and the other mask checks only in Stage 3. Mark earlier results `historical` or `needs_revalidation`, and re-run the affected simulations before quoting numbers.
+
+### 2.4 Output files
+
+* Write only the GDS files allowed by [gds_export.md §2.3](gds_export.md#23-which-gds-files-may-be-written). Parameter files are `parameters/<Design>_<date>.json`.
+* Choose adopted runs and files in `design.json`, never by the newest name or date.
+* Move superseded GDS files, figures and logs out of the active folders. GDS files and raw runs exist only locally, so do not rely on Git to restore them.

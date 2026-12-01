@@ -27,6 +27,7 @@ from shapely.geometry import MultiPolygon
 from qiskit_metal import draw, Dict
 from metal_width import min_metal_width, require_strip
 from qiskit_metal.qlibrary.core import BaseQubit
+from corner_rounding import DEFAULT_CORNER_RADIUS, round_corners
 
 
 def _clean(geom, min_area=1e-10):
@@ -70,6 +71,7 @@ class TmonCouplerDolanNthu(BaseQubit):
                               _qgeometry_table_junction='True')
 
     default_options = Dict(
+        corner_radius=DEFAULT_CORNER_RADIUS,    # base-metal corners (corner_rounding.py); '0um' = square
         chip='main',
         jj_width='7um',
         jj_gap='40um',
@@ -131,6 +133,7 @@ class TmonCouplerDolanNthu(BaseQubit):
             self.make_charge_line()
         if self.p.readout_line_options.make_rol:
             self.make_readout_line()
+        round_corners(self)
 
     def make_readout_line(self):
         """Readout coupling pad parallel to the bar, on the side away from the stem,

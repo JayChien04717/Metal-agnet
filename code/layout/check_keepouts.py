@@ -1,21 +1,18 @@
 # -*- coding: utf-8 -*-
-r"""QGeometry-level keep-out clearance checks (Stage 1 layout DRC).
+r"""QGeometry-level and GDS keep-out clearance checks (Stage 1 & Stage 3 DRC).
 
 Collects keep-out polygons from components implementing ``keepouts()`` (markers,
 coupons; see ``skill/qcomponents.md`` and ``skill/layout_structure.md``) and
 measures clearance in micrometres to every other component's QGeometry polygons
-and buffered CPW paths before GDS export.
+and buffered CPW paths.
 """
 import math
 
+import shapely
+
 
 def collect_keepouts(design, extra_keepouts=None):
-    """Return ``[(owner_name, region_name, polygon_mm), ...]`` from ``design``.
-
-    Every component exposing a callable ``keepouts()`` returning
-    ``{region_name: shapely.Polygon}`` in design units (mm) is included.
-    Optional ``extra_keepouts`` maps ``{label: polygon_mm}`` with owner ``None``.
-    """
+    """Return ``[(owner_name, region_name, polygon_mm), ...]`` from ``design``."""
     items = []
     for comp_name, comp in design.components.items():
         fn = getattr(comp, 'keepouts', None)
@@ -28,8 +25,8 @@ def collect_keepouts(design, extra_keepouts=None):
     return items
 
 
-def _component_geometries(design, ignore_names=()):
-    """Map ``comp_name -> [shapely geometries in mm]`` across poly and path tables."""
+def _component_unions(design, ignore_names=()):
+    """Map ``comp_name -> unified shapely geometry in mm`` across poly and path tables."""
     ignored = set(ignore_names)
     id_to_name = {c.id: n for n, c in design.components.items() if n not in ignored}
     by_comp = {}
@@ -49,16 +46,11 @@ def _component_geometries(design, ignore_names=()):
                 if w is not None and not math.isnan(float(w)) and float(w) > 0.0:
                     geom = geom.buffer(float(w) / 2.0, cap_style=2)
             by_comp.setdefault(comp_name, []).append(geom)
-    return by_comp
+    return {k: (v[0] if len(v) == 1 else shapely.union_all(v)) for k, v in by_comp.items()}
 
 
 def standard_site_marker_keepouts(sites=('NTHU', 'TSRI'), margin_um=50.0):
-    """Return ``{label: Polygon_mm}`` for the fixed NTHU TiAu and/or TSRI A12 chip-marker openings.
-
-    Used to enforce >= 100 um clearance from *all* e-beam site markers on every
-    Design, even when only one site's marker component is placed on the mask.
-    """
-    import shapely
+    """Return ``{label: Polygon_mm}`` for fixed NTHU TiAu and/or TSRI A12 chip-marker openings."""
     from shapely.affinity import scale
     from shapely.geometry import box
 
@@ -67,8 +59,7 @@ def standard_site_marker_keepouts(sites=('NTHU', 'TSRI'), margin_um=50.0):
     if 'NTHU' in site_set:
         from nthu_tiau_marker import chip_marker_sites, site_opening
         for name, polys in chip_marker_sites().items():
-            sq_um = site_opening(polys, margin=margin_um)
-            out[f'NTHU_TiAu:{name}'] = scale(sq_um, 1e-3, 1e-3, origin=(0, 0))
+            out[f'NTHU_TiAu:{name}'] = scale(site_opening(polys, margin=margin_um), 1e-3, 1e-3, origin=(0, 0))
     if 'TSRI' in site_set:
         from tsri_a12_mark import a12_groups
         for name, polys in a12_groups().items():
@@ -80,30 +71,7 @@ def standard_site_marker_keepouts(sites=('NTHU', 'TSRI'), margin_um=50.0):
 
 def check_keepouts(design, min_um=100.0, ignore_components=(), extra_keepouts=None,
                    include_site_markers=('NTHU', 'TSRI'), raise_on_violation=True):
-    """Check clearance from all keep-out regions to every other component in ``design``.
-
-    Parameters
-    ----------
-    design : qiskit_metal.designs.DesignPlanar
-        Populated Qiskit Metal design (coordinates in mm).
-    min_um : float
-        Minimum allowed clearance in micrometres (default: 100.0 um per
-        ``skill/chip_drc.md`` rule B11a and ``skill/fabrication_output.md``).
-    ignore_components : iterable of str
-        Component names excluded from the clearance check.
-    extra_keepouts : dict[str, shapely.Polygon] | None
-        Optional extra keep-out polygons in mm not attached to a component.
-    include_site_markers : iterable of str
-        E-beam site markers always checked in addition to placed components
-        (default: ``('NTHU', 'TSRI')``). Pass ``()`` to check only placed components.
-    raise_on_violation : bool
-        If True (default), raise ``ValueError`` when any clearance is below ``min_um``.
-
-    Returns
-    -------
-    dict
-        ``{'min_um', 'passed', 'worst_um', 'violations', 'clearances'}``.
-    """
+    """Check clearance from all keep-out regions to every other component in ``design``."""
     merged_extra = {}
     if include_site_markers:
         merged_extra.update(standard_site_marker_keepouts(sites=include_site_markers))
@@ -111,28 +79,23 @@ def check_keepouts(design, min_um=100.0, ignore_components=(), extra_keepouts=No
         merged_extra.update(extra_keepouts)
 
     keepouts = collect_keepouts(design, extra_keepouts=merged_extra or None)
-    # Deduplicate when a site marker component is already placed in the design:
-    # ignore the marker component itself when checking its own site keep-outs.
     marker_owners = {c_name for c_name, c in design.components.items()
                      if type(c).__name__ in ('TSRIA12Mark', 'TiAuChipMarker', 'TiAuWaferMarker')}
-    by_comp = _component_geometries(design, ignore_names=set(ignore_components) | marker_owners)
+    by_comp = _component_unions(design, ignore_names=set(ignore_components) | marker_owners)
 
-    clearances = {}
-    violations = []
+    clearances, violations = {}, []
     worst_um = None
 
     for owner, region, poly in keepouts:
         key = f'{owner}:{region}' if owner is not None else region
-        best_um = None
-        nearest = None
-        for comp_name, geoms in by_comp.items():
+        shapely.prepare(poly)
+        best_um, nearest = None, None
+        for comp_name, geom in by_comp.items():
             if comp_name == owner:
                 continue
-            for geom in geoms:
-                d_um = poly.distance(geom) * 1e3
-                if best_um is None or d_um < best_um:
-                    best_um = d_um
-                    nearest = comp_name
+            d_um = poly.distance(geom) * 1e3
+            if best_um is None or d_um < best_um:
+                best_um, nearest = d_um, comp_name
         if best_um is None:
             clearances[key] = {'nearest': None, 'distance_um': None}
             continue
@@ -141,11 +104,7 @@ def check_keepouts(design, min_um=100.0, ignore_components=(), extra_keepouts=No
         if worst_um is None or best_um < worst_um:
             worst_um = best_um
         if best_um < min_um:
-            violations.append({
-                'keepout': key,
-                'component': nearest,
-                'distance_um': rounded,
-            })
+            violations.append({'keepout': key, 'component': nearest, 'distance_um': rounded})
 
     report = {
         'min_um': float(min_um),
@@ -155,50 +114,38 @@ def check_keepouts(design, min_um=100.0, ignore_components=(), extra_keepouts=No
         'clearances': clearances,
     }
     if raise_on_violation and violations:
-        summary = ', '.join(
-            f"{v['keepout']} vs {v['component']} = {v['distance_um']} um"
-            for v in violations
-        )
+        summary = ', '.join(f"{v['keepout']} vs {v['component']} = {v['distance_um']} um" for v in violations)
         raise ValueError(f'Keep-out clearance below {min_um:g} um: {summary}')
     return report
 
 
 def check_gds_keepouts(gds_path, min_um=100.0, sites=('NTHU', 'TSRI'), margin_um=50.0,
                        cheese_max_um=5.2, layer=1, raise_on_violation=False):
-    """Check a 10 mm single-die GDS (layer 1 metal) against all site marker openings.
-
-    Ignores small ground-cheese holes (<= ``cheese_max_um``) and the site marker
-    openings themselves when measuring clearance to active circuitry / routes / pads.
-    """
+    """Check a 10 mm single-die GDS (layer 1 metal) against all site marker openings."""
     from pathlib import Path
     import gdstk
-    import shapely
     from shapely.affinity import scale
     from shapely.geometry import Polygon, box
 
     lib = gdstk.read_gds(str(gds_path))
     top, = lib.top_level()
-    metal = shapely.union_all([
-        Polygon(p.points).buffer(0) for p in top.get_polygons() if p.layer == layer
-    ])
+    metal = shapely.union_all([Polygon(p.points).buffer(0) for p in top.get_polygons() if p.layer == layer])
     raw_etch = box(-5000.0, -5000.0, 5000.0, 5000.0).difference(metal)
-    active = [
-        e for e in shapely.get_parts(raw_etch)
-        if e.area > 1.0 and not e.buffer(-cheese_max_um / 2.0).is_empty
-    ]
+    active = [e for e in shapely.get_parts(raw_etch)
+              if e.area > 1.0 and not e.buffer(-cheese_max_um / 2.0).is_empty]
 
     site_polys_um = {
         k: scale(v, 1e3, 1e3, origin=(0, 0))
         for k, v in standard_site_marker_keepouts(sites=sites, margin_um=margin_um).items()
     }
-    # Exclude already-cut marker openings themselves from active circuitry
     all_openings = shapely.union_all(list(site_polys_um.values())) if site_polys_um else Polygon()
     circuitry_parts = [e.difference(all_openings.buffer(0.1)) for e in active]
     circuitry_parts = [p for p in circuitry_parts if not p.is_empty and p.area > 0.5]
     circuitry = shapely.union_all(circuitry_parts) if circuitry_parts else Polygon()
+    if not circuitry.is_empty:
+        shapely.prepare(circuitry)
 
-    clearances = {}
-    violations = []
+    clearances, violations = {}, []
     worst_um = None
     for key, sq in site_polys_um.items():
         d_um = round(float(sq.distance(circuitry)), 2) if not circuitry.is_empty else None
@@ -247,8 +194,7 @@ def _cli():
     for path in args.gds:
         rep = check_gds_keepouts(path, min_um=args.min_um, sites=sites, raise_on_violation=False)
         results.append(rep)
-        if not rep['passed']:
-            failed = True
+        failed |= not rep['passed']
     print(json.dumps(results if len(results) > 1 else results[0], indent=2))
     if failed:
         raise SystemExit(1)

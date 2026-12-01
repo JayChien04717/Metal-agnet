@@ -35,6 +35,7 @@ from qiskit_metal.qlibrary.qubits.transmon_cross import TransmonCross
 from shapely.geometry import MultiPolygon, Point
 
 from fluxline import B2_FLUX_OPTIONS, geometry as flux_geometry
+from corner_rounding import DEFAULT_CORNER_RADIUS, round_corners
 
 LOC_ROT = {'0': 0.0, '90': -90.0, '180': 180.0, '270': 90.0}   # local claw drawn on the west arm (-x)
 
@@ -52,6 +53,7 @@ class XmonDolan(TransmonCross):
     default_options = Dict(
         TransmonCross.default_options, Lj_a='10nH', Lj_b='20nH', jj_width='7um', jj_metal='True',
         flux_as_ground='False',
+        corner_radius=DEFAULT_CORNER_RADIUS,    # base-metal corners (corner_rounding.py); '0um' = square
         squid=Dict(make='True', jj_gap='40um', squid_width='40um', loop_width='20um', loop_height='24um',
                    jj_cut='5um', contact_overlap='3um', shift_toward_arm='2um',      # Design3_FTF_NTHU TC SQUID values
                    fab_contacts='False', contact_notch_width='2um', contact_notch_depth='4um',
@@ -74,6 +76,7 @@ class XmonDolan(TransmonCross):
         self.make_connection_pads()
         if _true(self.p.squid.make) and _true(self.p.flux_bias_line_options.make_fbl):
             self.make_flux_bias_line()
+        round_corners(self)
 
     def make_pocket(self):
         p = self.p

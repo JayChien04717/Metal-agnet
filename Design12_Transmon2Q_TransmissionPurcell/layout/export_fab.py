@@ -31,8 +31,6 @@ project_paths.configure(__file__)
 DESIGN = project_paths.design_dir(__file__)
 LAYOUT_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(LAYOUT_DIR))
-# R = 5 um mask rounding: the shared helper named in skill/gds_export.md section 2.1 step 4
-sys.path.insert(0, str(ROOT / 'Design3_FTF_NTHU' / 'layout' / 'components'))
 
 import gdstk
 import numpy as np

@@ -51,6 +51,7 @@ Pins: 'flux_line', 'readout_line', 'charge_line'.
 import numpy as np
 from qiskit_metal import draw, Dict
 from qiskit_metal.qlibrary.core import BaseQubit
+from corner_rounding import DEFAULT_CORNER_RADIUS, round_corners
 
 
 def _true(value):
@@ -97,6 +98,7 @@ class FluxoniumDelftDolan(BaseQubit):
         pad_radius='60um',
         stem_width='15um',
         stem_length='100um',
+        corner_radius=DEFAULT_CORNER_RADIUS,    # base-metal corners (corner_rounding.py); '0um' = square
         pad_overlap='15um',  # stem end inside the disc (lab: disc centre at pad_gap/2 + 145 um)
         pad_gap='30um',
         # NTHU hairpin (MyFluxoniumDolan defaults): 55 x 10 um outer, 2 um wires and leads
@@ -170,6 +172,13 @@ class FluxoniumDelftDolan(BaseQubit):
             self.make_readout_line()
         if self.p.charge_line_options.make_cl:
             self.make_charge_line()
+        round_corners(self, skip=('array_end',))
+
+    def corner_keep(self):
+        """Junction site kept square: the facing stem ends with the leads and contact notches."""
+        unit = self.design.parse_value('1um')
+        x, y = self.p.stem_width / 2 + unit, self.p.pad_gap / 2 + 5 * unit
+        return self._place([draw.box(-x, -y, x, y)])
 
     # ------------------------------------------------------------------ qubit
     def _pads(self):
