@@ -1,0 +1,14 @@
+{
+  "design": "OptionB_PCB_to_Chip_S21",
+  "architecture": "Bottom JyeBao SMP34TM-SB00 Coax -> Via-in-Pad -> RO4350B CPWG -> 2x JEDEC4 Signal + 4x GSG GND Wirebonds -> Si Chip CPW (eps_r=11.45)",
+  "solve_time_s": 113.4,
+  "adaptive_freq_GHz": 6.5,
+  "band_6_7GHz_min_S21_dB": -0.402,
+  "band_6_7GHz_max_S11_dB": -10.87,
+  "band_6_7GHz_max_S22_dB": -10.75,
+  "at_6p5GHz_S21_dB": -0.34,
+  "at_6p5GHz_S11_dB": -11.6,
+  "full_1_10GHz_min_S21_dB": -8.921,
+  "full_1_10GHz_max_S11_dB": -0.78,
+  "touchstone": "C:\\Users\\zx123\\Desktop\\Metal-agnet-main\\pcbtest\\hfss_sim\\results\\optionB_pcb_to_chip.s2p"
+}

@@ -1,0 +1,212 @@
+{
+  "design_id": "design6_8port",
+  "description": "8-port Surface-Mount (SMD) Vertical SMP RF Qubit PCB & Ultra-Lightweight OFHC Cu Sample Holder with internal RF septa for Design6 (10x10 mm 2Q+TC CZ chip).",
+  "chip": {
+    "name": "Design6_2Q_TC_CZ",
+    "gds_path": "../../Design6/gds/Design6_2026-11-15_nocheese.gds",
+    "size_x_mm": 10.0,
+    "size_y_mm": 10.0,
+    "thickness_mm": 0.5,
+    "material": "silicon_eps11p45",
+    "eps_r": 11.45,
+    "qubit_band_GHz": [
+      4.4,
+      4.8
+    ],
+    "readout_band_GHz": [
+      6.7,
+      7.0
+    ],
+    "f_max_design_GHz": 10.0,
+    "ports": [
+      {
+        "name": "P1_Q1_XY",
+        "role": "Q1 XY",
+        "side": "W",
+        "chip_pad_mm": [-4.45, 1.6],
+        "smp_pos_mm": [-11.6, 3.0]
+      },
+      {
+        "name": "P2_Q1_Flux",
+        "role": "Q1 Flux",
+        "side": "W",
+        "chip_pad_mm": [-4.45, -1.6],
+        "smp_pos_mm": [-11.6, -3.0]
+      },
+      {
+        "name": "P3_Spare",
+        "role": "Spare",
+        "side": "S",
+        "chip_pad_mm": [-1.1, -4.45],
+        "smp_pos_mm": [-11.6, -9.0]
+      },
+      {
+        "name": "P4_TC_Flux",
+        "role": "TC Flux",
+        "side": "S",
+        "chip_pad_mm": [1.1, -4.45],
+        "smp_pos_mm": [11.6, -9.0]
+      },
+      {
+        "name": "P5_Q2_Flux",
+        "role": "Q2 Flux",
+        "side": "E",
+        "chip_pad_mm": [4.45, -1.6],
+        "smp_pos_mm": [11.6, -3.0]
+      },
+      {
+        "name": "P6_Q2_XY",
+        "role": "Q2 XY",
+        "side": "E",
+        "chip_pad_mm": [4.45, 1.6],
+        "smp_pos_mm": [11.6, 3.0]
+      },
+      {
+        "name": "P7_RO_Out",
+        "role": "Readout Out",
+        "side": "N",
+        "chip_pad_mm": [1.1, 4.45],
+        "smp_pos_mm": [11.6, 9.0]
+      },
+      {
+        "name": "P8_RO_In",
+        "role": "Readout In",
+        "side": "N",
+        "chip_pad_mm": [-1.1, 4.45],
+        "smp_pos_mm": [-11.6, 9.0]
+      }
+    ]
+  },
+  "pcb": {
+    "num_layers": 2,
+    "substrate": "Rogers RO4350B (20 mil)",
+    "eps_r": 3.66,
+    "tan_delta": 0.0037,
+    "thickness_mm": 0.508,
+    "copper_thickness_mm": 0.035,
+    "size_x_mm": 29.5,
+    "size_y_mm": 27.0,
+    "cutout_x_mm": 10.4,
+    "cutout_y_mm": 10.4,
+    "cpwg": {
+      "z0_target_ohm": 50.0,
+      "trace_width_mm": 0.88,
+      "gap_mm": 0.22,
+      "wb_pad_width_mm": 0.35,
+      "wb_pad_gap_mm": 0.15,
+      "wb_pad_length_mm": 0.55,
+      "wb_pullback_from_cutout_mm": 0.12,
+      "taper_length_mm": 1.4,
+      "bend_radius_mm": 3.0
+    },
+    "smp_connector": {
+      "mount": "surface_mount_vertical",
+      "type": "Surface-Mount (SMD) Vertical SMP Male Shroud (2/side, 13.0 mm pitch)",
+      "body_width_mm": 5.0,
+      "barrel_od_mm": 4.2,
+      "body_height_above_pcb_mm": 4.1,
+      "smd_sig_pad_diam_mm": 0.9,
+      "smd_antipad_diam_mm": 1.45,
+      "smd_gnd_pad_size_mm": 1.3,
+      "smd_gnd_pad_offset_mm": 1.72,
+      "pin_diameter_mm": 0.38,
+      "part_reference": "Non-Magnetic SMP Vertical SMD Plug (Au-over-Cu/BeCu, Ni-free; JyeBao 8335 footprint 5.0x5.0 mm, H=4.1 mm)",
+      "mounting": "surface_mount_vertical_bottom",
+      "base_width_mm": 5.0,
+      "center_pad_diameter_mm": 1.2,
+      "antipad_diameter_mm": 2.3,
+      "gnd_pad_size_mm": 5.2
+    },
+    "via_fence": {
+      "drill_mm": 0.3,
+      "pad_mm": 0.55,
+      "pitch_mm": 0.8,
+      "cpw_offset_mm": 1.25,
+      "cutout_ring_offset_mm": 0.65
+    },
+    "mounting_holes": {
+      "drill_mm": 2.2,
+      "pad_mm": 3.8,
+      "positions_mm": [
+        [-6.5, -11.6],
+        [-6.5, 11.6],
+        [6.5, -11.6],
+        [6.5, 11.6]
+      ]
+    }
+  },
+  "wirebonds": {
+    "material": "Al",
+    "diameter_um": 25.0,
+    "signal_count_per_port": 3,
+    "signal_pitch_um": 110.0,
+    "signal_loop_height_mm": 0.25,
+    "ground_pitch_mm": 1.2,
+    "ground_loop_height_mm": 0.2,
+    "hfss_signal_facets": 6,
+    "hfss_ground_style": "2d_pec_ribbon"
+  },
+  "sample_holder": {
+    "base_material": "OFHC Copper (2-3 um Soft Au directly over Cu, Ni-free, flatness < 10 um)",
+    "lid_material": "High-Purity Superconducting Al 1100 (99.0%+, bare non-anodized, Tc ~ 1.2 K)",
+    "indium_gasket_groove_mm": [
+      0.5,
+      0.28
+    ],
+    "ir_labyrinth_lip_mm": {
+      "type": "wide_outer_rabbet_step_dfm",
+      "inner_xy_mm": [34.4, 32.5],
+      "step_depth_mm": 0.50,
+      "clearance_mm": 0.05
+    },
+    "eccosorb_corner_pockets_mm": {
+      "positions_mm": [[-5.1, -5.1], [-5.1, 5.1], [5.1, -5.1], [5.1, 5.1]],
+      "diameter_mm": 1.8,
+      "depth_mm": 0.35,
+      "material": "Eccosorb CR-110 / CR-124"
+    },
+    "mid_edge_m2_clamp_bolts_mm": [[-7.5, -14.95], [7.5, -14.95], [-7.5, 14.95], [7.5, 14.95]],
+    "chip_corner_relief_radius_mm": 0.6,
+    "base_density_g_cm3": 8.96,
+    "lid_density_g_cm3": 2.7,
+    "outer_x_mm": 37.5,
+    "outer_y_mm": 45.7,
+    "main_body_y_mm": 35.0,
+    "flange_thickness_mm": 3.0,
+    "corner_chamfer_mm": 2.0,
+    "base_thickness_mm": 2.8,
+    "lid_thickness_mm": 3.3,
+    "pcb_recess_clearance_mm": 0.15,
+    "chip_shelf_width_mm": 1.0,
+    "chip_backside_relief_depth_mm": 1.0,
+    "chip_cavity_x_mm": 12.2,
+    "chip_cavity_y_mm": 12.2,
+    "chip_cavity_height_mm": 2.2,
+    "rf_channel_width_mm": 4.2,
+    "rf_channel_height_mm": 1.8,
+    "septum_width_mm": 2.0,
+    "smp_bore_diameter_mm": 5.4,
+    "lid_bolt_positions_mm": [
+      [-7.5, -14.95],
+      [7.5, -14.95],
+      [-7.5, 14.95],
+      [7.5, 14.95]
+    ],
+    "dowel_pin_positions_mm": [
+      [-16.5, 0.0],
+      [16.5, 0.0]
+    ],
+    "dowel_pin_diameter_mm": 1.5,
+    "lid_bolt_clearance_mm": 2.2,
+    "lid_bolt_tap_drill_mm": 1.6,
+    "pcb_bolt_tap_drill_mm": 1.6,
+    "m3_through_holes_mm": [
+      [-15.0, -20.0],
+      [0.0, -20.0],
+      [15.0, -20.0],
+      [-15.0, 20.0],
+      [0.0, 20.0],
+      [15.0, 20.0]
+    ]
+  }
+}

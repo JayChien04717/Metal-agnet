@@ -10,6 +10,8 @@ First read the root README, the target Design README and its `design.json` (with
 | Stage 2: any Q3D / HFSS run | `skill/em_simulation.md` (solver defaults, mesh, substrate εr, wire bonds) | `skill/cap_matrix_analysis.md`: capacitance. `skill/mutual_inductance_analysis.md`: M or flux crosstalk (`code/flux/flux_crosstalk_model.py`) |
 | Purcell filter / readout | `skill/purcell_resonator_design.md`, `note/purcell_filter_method.md`; use `PurcellReadout` and `code/resonator/purcell_readout_model.py` | |
 | Two-qubit gates (CZ, ZZ, coupler flux) | `skill/two_qubit_gate_design.md`, `note/tunable_coupler_cz_method.md` | |
+| Cryogenic RF PCB design | `skill/pcb/pcb_design.md` | `skill/em_simulation.md`: HFSS S21, crosstalk, or EM field runs |
+| Cryogenic sample holder & packaging | `skill/holder/sample_holder_design.md` | `skill/em_simulation.md`: HFSS box-mode, S21, or EM field runs |
 | Stage 3: single-die fab GDS | `skill/gds_export.md`; in Stage 1, read only its launch-pad section if needed | `skill/ebeam_junction.md`: e-beam junctions. Dolan: `FluxoniumJunctionDolan` / `TransmonJunctionDolan`, sized with `code/qubit/jj_resistance_model.py`. Manhattan: `TransmonJunctionManhattan` + `manhattan_sites()` |
 | 4-inch wafer / delivery (laser writer; NTHU, TSRI, NCKU e-beam) | `skill/fabrication_output.md` | |
 | Parameters, run records, final confirmation, Git | `skill/parameter_provenance.md` | |

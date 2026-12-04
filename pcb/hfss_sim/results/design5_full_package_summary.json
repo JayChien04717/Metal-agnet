@@ -1,0 +1,12 @@
+{
+  "design": "Design5_FullPackage_2Port",
+  "path": "Port1 West Bottom SMP -> Via -> West RO4350B CPWG -> 3D GSG Wirebonds -> 10x10 mm Design5 Si Chip (eps_r=11.45) -> Wirebonds -> East CPWG -> Via -> Port2 East Bottom SMP (inside 14x14x2.2 Al Cap + Cu Box)",
+  "solve_time_s": 193.0,
+  "at_6p5GHz_S21_dB": -1.04,
+  "at_6p5GHz_S11_dB": -6.94,
+  "band_6_7GHz_min_S21_dB": -1.04,
+  "band_6_7GHz_max_S11_dB": -6.94,
+  "full_1_10GHz_min_S21_dB": -6.006,
+  "full_1_10GHz_max_S11_dB": -1.79,
+  "touchstone": "C:\\Users\\zx123\\Desktop\\Metal-agnet-main\\pcb\\hfss_sim\\results\\design5_full_package_2port.s2p"
+}

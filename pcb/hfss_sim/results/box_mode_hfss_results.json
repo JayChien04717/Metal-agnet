@@ -1,0 +1,58 @@
+[
+  {
+    "name": "Design5_2port",
+    "solve_time_s": 13.0,
+    "passes": 4,
+    "elements": 1386,
+    "last_delta_f_pct": 0.4,
+    "modes_GHz": [
+      12.5011,
+      14.1981,
+      14.2665,
+      15.1228
+    ],
+    "lowest_mode_GHz": 12.5011
+  },
+  {
+    "name": "Design6_8port",
+    "solve_time_s": 13.0,
+    "passes": 4,
+    "elements": 1215,
+    "last_delta_f_pct": 0.5851,
+    "modes_GHz": [
+      12.3467,
+      14.1779,
+      14.2947,
+      15.0662
+    ],
+    "lowest_mode_GHz": 12.3467
+  },
+  {
+    "name": "Design14_Open_28mm",
+    "solve_time_s": 16.4,
+    "passes": 5,
+    "elements": 4582,
+    "last_delta_f_pct": 1.7288,
+    "modes_GHz": [
+      7.0413,
+      7.1102,
+      8.0532,
+      8.0812
+    ],
+    "lowest_mode_GHz": 7.0413
+  },
+  {
+    "name": "Design14_Suppressed",
+    "solve_time_s": 20.1,
+    "passes": 5,
+    "elements": 6279,
+    "last_delta_f_pct": 1.2646,
+    "modes_GHz": [
+      7.1442,
+      7.5547,
+      8.0766,
+      8.1219
+    ],
+    "lowest_mode_GHz": 7.1442
+  }
+]

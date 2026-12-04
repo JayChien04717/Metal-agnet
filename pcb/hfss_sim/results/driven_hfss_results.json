@@ -1,0 +1,20 @@
+{
+  "design5_2port_thru": {
+    "design": "Design5_2port_Thru",
+    "solve_time_s": 122.7,
+    "touchstone": "C:\\Users\\zx123\\Desktop\\Metal-agnet-main\\pcbtest\\hfss_sim\\results\\design5_2port_thru.s2p",
+    "band_6_7GHz_max_S11_dB": -5.29,
+    "band_6_7GHz_min_S21_dB": -1.6,
+    "full_1_10GHz_max_S11_dB": -2.1
+  },
+  "design6_westpair_crosstalk": {
+    "design": "Design6_WestPair_Xtalk",
+    "solve_time_s": 109.5,
+    "touchstone": "C:\\Users\\zx123\\Desktop\\Metal-agnet-main\\pcbtest\\hfss_sim\\results\\design6_crosstalk.s4p",
+    "at_1GHz_Thru_dB": -0.01,
+    "band_4_7GHz_max_S11_dB": -13.25,
+    "band_4_7GHz_min_Thru_dB": -0.35,
+    "band_4_7GHz_max_NEXT_dB": -19.77,
+    "band_4_7GHz_max_FEXT_dB": -20.87
+  }
+}
