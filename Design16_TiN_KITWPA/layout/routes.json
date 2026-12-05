@@ -1,7 +1,0 @@
-{
-  "schema_version": 1,
-  "routes": {
-    "feed_in": {"class": "RouteStraight", "start": ["LP_IN", "tie"], "end": ["line", "in"]},
-    "feed_out": {"class": "RouteStraight", "start": ["LP_OUT", "tie"], "end": ["line", "out"]}
-  }
-}
