@@ -280,7 +280,7 @@ def resonator_length_mm(f_ghz, c_end_ff):
 
 
 def build_design(variant='sim', overrides=None, channels=True, flux_as_ground=False, check_keepout_um=100.0,
-                 readout_only=False):
+                 readout_only=False, squid_leads=False):
     """Build Design12_Transmon2Q_TransmissionPurcell (Stage 1 simulation geometry).
 
     readout_only=True: EM fixture variant for the filter + resonators without qubits. Each resonator then ends in an
@@ -293,7 +293,9 @@ def build_design(variant='sim', overrides=None, channels=True, flux_as_ground=Fa
         raise ValueError('fab variant: readout_only / flux_as_ground are simulation-only options')
     # fab (Stage 3, NCKU single die, user 2026-11-26): only jj_metal='False' differs from sim. The Manhattan Xmons and
     # coupler have no Dolan contact hooks, and the junction sites stay empty (NCKU draws the junctions).
-    jjm = 'True' if variant == 'sim' else 'False'
+    # squid_leads=True (fab, EbeamJJ version, user 2026-12-03): keep the SQUID island/ground bars and 45-deg Manhattan
+    # leads in base metal (identical to sim); only the e-beam junctions themselves are left to the e-beam layer.
+    jjm = 'True' if variant == 'sim' or squid_leads else 'False'
     ov = overrides or {}
     xmon_opt = dict(XMON_OPT, **ov.get('xmon', {}))
     coupler_opt = dict(COUPLER_OPT, **ov.get('coupler', {}))

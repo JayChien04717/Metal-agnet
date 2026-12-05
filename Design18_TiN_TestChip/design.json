@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "design_id": "Design18_TiN_TestChip",
+  "status": "draft",
+  "geometry_revision": "2026-12-05_r1_draft",
+  "source_hash": null,
+  "paths": {
+    "layout": "layout"
+  },
+  "airbridges": {
+    "use": false,
+    "source": "user answer, 2026-12-05: 10x10 mm, 2 um min, no airbridges"
+  },
+  "adopted_results": [],
+  "configuration_mode": "layout/placement.json and layout/routes.json are read by layout/build.py",
+  "final_selection": {
+    "variant": null,
+    "status": "pending",
+    "confirmed_by": null,
+    "confirmed_on": null,
+    "source": null,
+    "scope": null
+  },
+  "release_confirmation": {
+    "status": "pending",
+    "parameter_snapshot": null,
+    "confirmed_scope": null,
+    "reason": "Full release summary must be confirmed before commit/push or fabrication release"
+  },
+  "stage": "Stage 1 (draft layout): stopped at Gate 1, waiting for user review",
+  "draft_artifacts": {
+    "sim_gds": "gds/Design18_2026-12-05_r1_draft_sim.gds",
+    "sim_gds_sha256": "f0984a651204d439e8cbff6823bd326d62bfbe802bf1046c490eaa1dd56e6926",
+    "figures": "fig/README.md",
+    "note": "Draft Stage 1 layout only; no EM simulation run"
+  },
+  "design_rule_overrides": {
+    "min_metal_um": 2.0,
+    "min_gap_um": 2.0,
+    "replaces": "chip_drc C12a (4 um)",
+    "source": "user, 2026-12-05: 2 um min feature for TiN film characterization matching Design17",
+    "checked_by": "layout/check_gds.py"
+  }
+}

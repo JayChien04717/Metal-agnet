@@ -131,3 +131,20 @@ def gain_4wm(k_of_f, fs, fp, length, alpha, ip_ratio):
     x = g * length
     sinhc = np.where(np.abs(x) < 1e-9, 1, np.sinh(x) / np.where(np.abs(x) < 1e-9, 1, x))
     return 1 + (gp * length) ** 2 * np.abs(sinhc) ** 2
+
+
+def gain_3wm(k_of_f, fs, fp, length, alpha, idc_ratio, ip_ratio):
+    """DC-biased 3WM power gain from lossless undepleted coupled-mode theory.
+
+    k_of_f: callable k(f) in rad/m. idc_ratio = Idc / I*, ip_ratio = Ip(peak) / I*. Idler at fp - fs.
+    """
+    ks = k_of_f(fs)
+    ki = k_of_f(fp - fs)
+    kp = k_of_f(fp)
+    g0 = alpha * np.sqrt(ks * ki) * idc_ratio * ip_ratio / 2
+    gp = alpha * kp * ip_ratio ** 2 / 8
+    kappa = ks + ki - kp + gp
+    g = np.sqrt((g0 ** 2 - (kappa / 2) ** 2).astype(complex))
+    x = g * length
+    sinhc = np.where(np.abs(x) < 1e-9, 1, np.sinh(x) / np.where(np.abs(x) < 1e-9, 1, x))
+    return 1 + (g0 * length) ** 2 * np.abs(sinhc) ** 2

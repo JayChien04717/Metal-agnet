@@ -496,65 +496,93 @@
       }
     }
   },
-  "Design16_TiN_KITWPA": {
+  "Design17_TiN_KITWPA": {
     "chips": {
-      "main": {
-        "gds": "gds/Design16_2026-12-01_r1_draft_sim.gds",
-        "revision": "2026-12-01_r1_draft",
+      "3wm": {
+        "gds": "gds/Design17_3wm_2026-12-05_r1_draft_sim.gds",
+        "revision": "2026-12-05_r1_draft",
+        "label": "3WM",
         "parts": {
           "input": {
             "label": "Input launch pad",
-            "window": [
-              -2450,
-              -1550,
-              3800,
-              5000
-            ]
+            "window": [-2450, -1550, 3800, 5000]
           },
           "turn": {
             "label": "Half turn",
-            "window": [
-              4120,
-              4400,
-              2560,
-              2860
-            ]
+            "window": [4100, 4440, 2370, 2765]
           },
           "turn_exit": {
             "label": "End of a half turn",
-            "window": [
-              4200,
-              4290,
-              2580,
-              2670
-            ]
+            "window": [4170, 4275, 2405, 2515]
           },
           "rows": {
             "label": "Three rows",
-            "window": [
-              -1500,
-              -1000,
-              2350,
-              2850
-            ]
+            "window": [-1500, -1000, 2170, 2760]
           },
           "load": {
-            "label": "16-cell load",
-            "window": [
-              -1345,
-              -1185,
-              2734,
-              2854
-            ]
+            "label": "8-cell load (3WM)",
+            "window": [-1060, -860, 2600, 2745]
           },
           "cells": {
             "label": "Cells at a load edge",
-            "window": [
-              -1345,
-              -1285,
-              2754,
-              2834
-            ]
+            "window": [-1020, -950, 2610, 2735]
+          }
+        }
+      },
+      "4wm": {
+        "gds": "gds/Design17_4wm_2026-12-05_r1_draft_sim.gds",
+        "revision": "2026-12-05_r1_draft",
+        "label": "4WM",
+        "parts": {
+          "input": {
+            "label": "Input launch pad",
+            "window": [-2450, -1550, 3800, 5000]
+          },
+          "turn": {
+            "label": "Half turn",
+            "window": [4100, 4440, 2370, 2765]
+          },
+          "turn_exit": {
+            "label": "End of a half turn",
+            "window": [4170, 4275, 2405, 2515]
+          },
+          "rows": {
+            "label": "Three rows",
+            "window": [-1500, -1000, 2170, 2760]
+          },
+          "load": {
+            "label": "8-cell load (4WM)",
+            "window": [-1280, -1080, 2600, 2745]
+          },
+          "cells": {
+            "label": "Cells at a load edge",
+            "window": [-1250, -1180, 2610, 2735]
+          }
+        }
+      }
+    }
+  },
+  "Design18_TiN_TestChip": {
+    "chips": {
+      "main": {
+        "gds": "gds/Design18_2026-12-05_r1_draft_sim.gds",
+        "revision": "2026-12-05_r1_draft",
+        "parts": {
+          "test_line_taper": {
+            "label": "2/2 um test-line taper",
+            "window": [-2080, -1920, 3750, 3920]
+          },
+          "res_2um_zoom": {
+            "label": "2 um resonator coupling",
+            "window": [1975, 2135, 1460, 1680]
+          },
+          "res_10um": {
+            "label": "10 um resonator",
+            "window": [1950, 3150, -1850, -900]
+          },
+          "dc_bar_2um": {
+            "label": "2 um 4-wire DC bar",
+            "window": [-500, 500, 3250, 3900]
           }
         }
       }

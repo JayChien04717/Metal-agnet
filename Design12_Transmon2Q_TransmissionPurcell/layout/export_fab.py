@@ -18,6 +18,7 @@ Usage (repository root, qmetal):
 """
 from __future__ import annotations
 
+import argparse
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -123,9 +124,18 @@ def route_probes(design, polys):
 
 
 def main():
-    folder = create_run(DESIGN.name, 'general', f'gds_export_{B.REVISION}_ncku', entrypoint=__file__,
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--squid-leads', action='store_true',
+                    help='EbeamJJ version: keep SQUID bars + Manhattan leads in base metal; writes *_ebeamjj_fab.gds '
+                         'and leaves the delivered *_fab.gds and *_sim.gds untouched')
+    a = ap.parse_args()
+    global FAB_GDS
+    if a.squid_leads:
+        FAB_GDS = FAB_GDS.with_name(f'{STEM}_ebeamjj_fab.gds')
+    tag_run = '_ebeamjj' if a.squid_leads else ''
+    folder = create_run(DESIGN.name, 'general', f'gds_export_{B.REVISION}_ncku{tag_run}', entrypoint=__file__,
                         inputs=[DESIGN / 'design.json', LAYOUT_DIR / 'build.py'],
-                        parameters=dict(die_id=DIE_ID, site='NCKU (no markers)', junction_layers='none (sites empty)',
+                        parameters=dict(die_id=DIE_ID, site='NCKU (no markers)', junction_layers='none (sites empty)', squid_leads=a.squid_leads,
                                         test_junctions='2 x ManhattanTestJunction at (+-1.50, -3.10) mm', revision=B.REVISION, round_radius_um=5.0,
                                         cheese='wafer_cheese_grid 5 um / 40 um, launch clearance profile'))
     print('RUN_FOLDER=' + str(folder), flush=True)
@@ -138,10 +148,11 @@ def main():
             d_sim = B.build_design(variant='sim', check_keepout_um=100.0)
             jt = d_sim.qgeometry.tables['junction'].copy()
             export_gds(d_sim, str(tmp / 'sim_raw.gds'), fab=True, cheese=False)
-            write_wafer_gds(tmp / 'sim_raw.gds', SIM_GDS)
-            annotate_junctions(jt, SIM_GDS)
+            sim_out = tmp / 'sim_ref.gds' if a.squid_leads else SIM_GDS
+            write_wafer_gds(tmp / 'sim_raw.gds', sim_out)
+            annotate_junctions(jt, sim_out)
             # ---- fab GDS, staged in tmp, moved to its final name when finished ----
-            d_fab = B.build_design(variant='fab', check_keepout_um=100.0)
+            d_fab = B.build_design(variant='fab', check_keepout_um=100.0, squid_leads=a.squid_leads)
             checks['keepouts'] = 'build_design check_keepouts (min 100 um, NTHU + TSRI sites) passed'
             export_gds(d_fab, str(tmp / 'fab_raw.gds'), fab=True, cheese=False)
             round_mask(tmp / 'fab_raw.gds', tmp / 'fab_round.gds', radius_um=5.0)
@@ -172,7 +183,7 @@ def main():
             stage.replace(FAB_GDS)
 
         # ---- checks on the final files ----
-        for tag, path, design in (('sim', SIM_GDS, d_sim), ('fab', FAB_GDS, d_fab)):
+        for tag, path, design in (() if a.squid_leads else (('sim', SIM_GDS, d_sim),)) + (('fab', FAB_GDS, d_fab),):
             top, polys = layer1(path)
             bb = top.bounding_box()
             assert bb == ((-5000.0, -5000.0), (5000.0, 5000.0)), (tag, bb)
@@ -189,7 +200,9 @@ def main():
         checks['junction_sites_empty'] = dict(sites=len(sites), metal_at_site=filled)
         assert not filled, filled
         checks['fab_layers'] = sorted({(q.layer, q.datatype) for q in top.get_polygons()})
-        summary = dict(sim_gds=str(SIM_GDS.relative_to(ROOT)), sim_sha256=sha256(SIM_GDS.read_bytes()).hexdigest(),
+        summary = dict(sim_gds=None if a.squid_leads else str(SIM_GDS.relative_to(ROOT)),
+                       sim_sha256=None if a.squid_leads else sha256(SIM_GDS.read_bytes()).hexdigest(),
+                       squid_leads=a.squid_leads,
                        fab_gds=str(FAB_GDS.relative_to(ROOT)), fab_sha256=sha256(FAB_GDS.read_bytes()).hexdigest(),
                        checks=checks)
         (folder / 'summaries').mkdir(parents=True, exist_ok=True)

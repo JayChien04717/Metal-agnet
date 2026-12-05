@@ -22,7 +22,9 @@ from pathlib import Path
 import sys
 
 from qiskit_metal import designs
-from shapely import union_all
+from math import pi
+
+from shapely import box, union_all
 from shapely.affinity import scale, translate
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -44,6 +46,7 @@ from claw_coupler_manhattan import ClawCouplerManhattan  # noqa: E402
 from bracket_tmon_manhattan import BracketTmonCouplerManhattan  # noqa: E402
 from ebeam_junction_placement import add_ebeam_junctions  # noqa: E402
 import jj_resistance_model as jjm  # noqa: E402
+import manhattan_jj_model as mjm  # noqa: E402
 
 TOL = 1e-6   # um
 
@@ -183,8 +186,20 @@ def misc():
 
 
 def manhattan():
-    # Single Manhattan JJ geometry & vertex count (20-vertex merged polygon, 4 undercut boxes)
-    c, s = build(TransmonJunctionManhattan, squid='False',
+    # Default 'square' style (PCM v3): rounded pads, fingers 120/100 nm, junction square pinned at the crossing
+    c, s = build(TransmonJunctionManhattan, squid='False')
+    assert set(c.pins) == {'top_jj1', 'bottom_jj1'}
+    assert set(s) == {'jj_main_jj1', 'undercut_pad_top_jj1', 'undercut_pad_bot_jj1'}, set(s)
+    for side in (0.6, 1.8, 5.5):
+        _, s2 = build(TransmonJunctionManhattan, squid='False', jj1_square_size=f'{side}um')
+        sq = s2['jj_main_jj1'][1].intersection(box(1.95, -20, 20, -2.1))
+        x0, y0, x1, y1 = sq.bounds
+        assert abs(x0 - 1.95) < 1e-6 and abs(x1 - (1.95 + side)) < 1e-6 and abs(y0 - (-1.94 - side)) < 1e-6, sq.bounds
+    # Undercut = sharp 4 x 8 pad grown 0.5 um with round corners: 5*9 - (4 - pi) * 0.5^2
+    assert abs(s['undercut_pad_top_jj1'][1].area - (45.0 - (4 - pi) * 0.25)) < 2e-3
+
+    # Legacy 'stub' style: 20-vertex merged polygon, 4 undercut boxes
+    c, s = build(TransmonJunctionManhattan, squid='False', junction_style='stub',
                  jj1_finger_x_width='190nm', jj1_finger_y_width='170nm')
     assert set(c.pins) == {'top_jj1', 'bottom_jj1'}
     jj1 = s['jj_main_jj1'][1]
@@ -206,13 +221,20 @@ def manhattan():
     build(TransmonJunctionManhattan, squid='True',
           jj1_finger_x_width='220nm', jj1_finger_y_width='200nm',
           jj2_finger_x_width='120nm', jj2_finger_y_width='100nm')
+    # Manhattan EJ model round trip: EJ -> square (1 nm grid) -> EJ, and options build a valid SQUID
+    for ej in (8.0, 15.0, 30.0):
+        r = mjm.square_from_ej(ej, ra=3000.0)
+        assert abs(mjm.ej_from_square(r['square_um'], 3000.0)['ej_ghz'] / ej - 1) < 0.01, r
+    build(TransmonJunctionManhattan, **mjm.component_options(19.5, 10.5, ra=3000.0))
+
     d_off = designs.DesignPlanar()
     TransmonJunctionManhattan(d_off, 'off', options=dict(jj_metal='False'))
     assert len(d_off.qgeometry.tables['poly']) == 0
 
     # Invalid inputs rejected
     for bad in (dict(squid_spacing='5um'), dict(jj1_finger_x_width='0nm'),
-                dict(tip_undercut_overlap='1.5um'), dict(cross_x='10um')):
+                dict(junction_style='stub', tip_undercut_overlap='1.5um'), dict(cross_x='10um'),
+                dict(jj1_square_size='50nm'), dict(junction_style='dolan'), dict(pad_corner_radius='2um')):
         d = designs.DesignPlanar()
         comp = TransmonJunctionManhattan(d, 'bad', options=bad, make=False)
         try:
