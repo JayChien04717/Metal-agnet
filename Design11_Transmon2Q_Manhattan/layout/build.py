@@ -175,13 +175,16 @@ def _poly_geom(design, comp_name, poly_name):
     return row.iloc[0]['geometry'] if len(row) else None
 
 
-def build_design(variant='sim', overrides=None, channels=True, flux_as_ground=False, check_keepout_um=100.0):
+def build_design(variant='sim', overrides=None, channels=True, flux_as_ground=False, check_keepout_um=100.0,
+                 squid_leads=False):
     """Build Design11_Transmon2Q_Manhattan (variant='sim' or 'fab')."""
     if variant not in ('sim', 'fab'):
         raise ValueError(f'variant must be "sim" or "fab"; got {variant!r}')
     if variant == 'fab' and flux_as_ground:
         raise ValueError('fab variant: flux_as_ground is a simulation-only option')
-    jjm = 'True' if variant == 'sim' else 'False'
+    # squid_leads=True (fab, EbeamJJ version, user 2026-12-03): keep the SQUID island/ground bars and 45-deg Manhattan
+    # leads in base metal (identical to sim); only the e-beam junctions themselves are left to the e-beam layer.
+    jjm = 'True' if variant == 'sim' or squid_leads else 'False'
     ov = overrides or {}
     xmon_opt = dict(XMON_OPT, **ov.get('xmon', {}))
     ro_claw = dict(RO_CLAW, **ov.get('ro_claw', {}))

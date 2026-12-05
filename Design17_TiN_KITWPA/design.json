@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "design_id": "Design17_TiN_KITWPA",
+  "status": "draft",
+  "geometry_revision": "2026-12-05_r1_draft",
+  "source_hash": null,
+  "paths": {
+    "layout": "layout",
+    "line_model": "simulation/general/line_model.py",
+    "results": "results",
+    "provenance": "parameters/provenance.json"
+  },
+  "airbridges": {
+    "use": false,
+    "source": "user answer, 2026-12-05: no airbridges, single-layer TiN (ground strips tied by wire bonds)"
+  },
+  "adopted_results": [],
+  "configuration_mode": "layout/placement.json (with modes: 3wm, 4wm) and layout/routes.json are read by layout/build.py",
+  "final_selection": {
+    "variant": null,
+    "status": "pending",
+    "confirmed_by": null,
+    "confirmed_on": null,
+    "source": null,
+    "scope": null
+  },
+  "release_confirmation": {
+    "status": "pending",
+    "parameter_snapshot": null,
+    "confirmed_scope": null,
+    "reason": "Full release summary and parameter snapshot must be confirmed before commit/push or fabrication release"
+  },
+  "stage": "Stage 1 (draft layout): stopped at Gate 1, waiting for user review",
+  "draft_artifacts": {
+    "sim_gds_3wm": "gds/Design17_3wm_2026-12-05_r1_draft_sim.gds",
+    "sim_gds_3wm_sha256": "bd03d9e130a28c275ede3298291885bcc1e8980facef81a01844f1d58aef9721",
+    "sim_gds_4wm": "gds/Design17_4wm_2026-12-05_r1_draft_sim.gds",
+    "sim_gds_4wm_sha256": "c7f0629c77ff2dd53d5f1aa3bdf2610301c605e33bc02a77ce23d4758432b3dd",
+    "figures": "fig/README.md",
+    "line_map_3wm": "notes/fig/line_map_3wm.png",
+    "line_map_4wm": "notes/fig/line_map_4wm.png",
+    "analytic_line_model_run": "results/general/20261205_124347_line_model_bc58681a",
+    "note": "Draft evidence only; nothing is adopted"
+  },
+  "design_rule_overrides": {
+    "min_metal_um": 2.0,
+    "min_gap_um": 2.0,
+    "replaces": "chip_drc C12a (4 um)",
+    "source": "user, 2026-12-05: CPW limit 1.5 um, preferred 2.0 um min; drawn at 2.0/2.0 um everywhere",
+    "checked_by": "layout/check_gds.py"
+  }
+}

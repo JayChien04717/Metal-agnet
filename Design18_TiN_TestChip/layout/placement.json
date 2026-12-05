@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "revision": "2026-12-05_r1_draft",
+  "chip": {
+    "material": "silicon_eps11p45",
+    "size_x": "10mm",
+    "size_y": "10mm",
+    "size_z": "-525um",
+    "cpw_width": "24um",
+    "cpw_gap": "6.15um"
+  },
+  "components": {
+    "LP_LINE_IN": {
+      "class": "BondPad",
+      "pcb_anchor": {"pos_x": "-2.0mm", "pos_y": "4.5mm", "orientation": "270", "trace_width": "24um", "trace_gap": "6.15um"}
+    },
+    "LP_LINE_OUT": {
+      "class": "BondPad",
+      "pcb_anchor": {"pos_x": "-2.0mm", "pos_y": "-4.5mm", "orientation": "90", "trace_width": "24um", "trace_gap": "6.15um"}
+    },
+    "LP_RES_IN": {
+      "class": "BondPad",
+      "pcb_anchor": {"pos_x": "2.0mm", "pos_y": "4.5mm", "orientation": "270", "trace_width": "24um", "trace_gap": "6.15um"}
+    },
+    "LP_RES_OUT": {
+      "class": "BondPad",
+      "pcb_anchor": {"pos_x": "2.0mm", "pos_y": "-4.5mm", "orientation": "90", "trace_width": "24um", "trace_gap": "6.15um"}
+    },
+    "test_line_2um": {
+      "class": "MeanderTestLine",
+      "options": {
+        "pos_x": "-2.0mm",
+        "pos_y": "0mm",
+        "width": "2um",
+        "gap": "2um",
+        "min_feature": "2um",
+        "n_rows": "10",
+        "row_length": "2.4mm",
+        "first_row_length": "1.2mm",
+        "turn_radius": "200um",
+        "lead_length": "1.8mm",
+        "feed_width": "24um",
+        "feed_gap": "6.15um",
+        "taper_length": "60um"
+      }
+    },
+    "res_2um": {
+      "class": "HangerQuarterWave",
+      "options": {
+        "pos_x": "2.035mm",
+        "pos_y": "1.5mm",
+        "width": "2um",
+        "gap": "2um",
+        "min_feature": "2um",
+        "total_length": "2.445mm",
+        "coupling_length": "300um",
+        "meander_span": "700um",
+        "turn_radius": "60um"
+      }
+    },
+    "res_4um": {
+      "class": "HangerQuarterWave",
+      "options": {
+        "pos_x": "2.037mm",
+        "pos_y": "0.0mm",
+        "width": "4um",
+        "gap": "2.5um",
+        "min_feature": "2um",
+        "total_length": "2.768mm",
+        "coupling_length": "320um",
+        "meander_span": "750um",
+        "turn_radius": "60um"
+      }
+    },
+    "res_10um": {
+      "class": "HangerQuarterWave",
+      "options": {
+        "pos_x": "2.043mm",
+        "pos_y": "-1.5mm",
+        "width": "10um",
+        "gap": "6um",
+        "min_feature": "2um",
+        "total_length": "3.374mm",
+        "coupling_length": "350um",
+        "meander_span": "850um",
+        "turn_radius": "70um"
+      }
+    },
+    "dc_bar_2um": {
+      "class": "FourWireDCBar",
+      "options": {
+        "pos_x": "0.0mm",
+        "pos_y": "3.45mm",
+        "bridge_width": "2um",
+        "bridge_length": "100um",
+        "min_feature": "2um",
+        "pad_size": "220um",
+        "pad_gap": "20um",
+        "tap_width": "4um"
+      }
+    },
+    "dc_bar_10um": {
+      "class": "FourWireDCBar",
+      "options": {
+        "pos_x": "0.0mm",
+        "pos_y": "-3.55mm",
+        "orientation": "180",
+        "bridge_width": "10um",
+        "bridge_length": "200um",
+        "min_feature": "2um",
+        "pad_size": "220um",
+        "pad_gap": "20um",
+        "tap_width": "6um"
+      }
+    }
+  }
+}

@@ -1,0 +1,348 @@
+{
+  "model": "lossless first-order analytic model (code/resonator/ki_twpa_model.py); no EM simulation",
+  "film_assumption": {
+    "rs_ohm_sq": 14.05,
+    "tc_k": 4.3,
+    "thickness_nm": 50.0,
+    "nominal_ls_pH_sq": 4.5,
+    "source": "Design assumption for ~50 nm TiN on Si (user selected Ls ~ 4-5 pH/sq); NOT measured on user film"
+  },
+  "modes": {
+    "3wm": {
+      "cells": 28096,
+      "supercell_cells": 76,
+      "supercells": 369,
+      "loaded_length_mm": 224.352,
+      "cases": [
+        {
+          "ls_pH_sq": 3.5,
+          "z0_ohm": 46.1,
+          "z0_load_ohm": 73.3,
+          "alpha": 0.622,
+          "v_m_s": 16373316,
+          "gap1_GHz": [
+            14.263,
+            14.487
+          ],
+          "second_harmonic_gap_GHz": [
+            27.219,
+            30.319
+          ],
+          "pump_GHz": 14.013,
+          "pump_offset_below_gap1_MHz": 250,
+          "two_fp_GHz": 28.026,
+          "two_fp_in_gap2": true,
+          "I_star_mA_bcs_estimate": 5.83,
+          "Ip_over_Istar_for_20dB_at_Idc_0p18": 0.095,
+          "pump_dBm_for_20dB_at_Idc_0p18": -21.5,
+          "gain_dB_5_8GHz_at_Idc0p18_Ip0p10": {
+            "min": 19.2,
+            "median": 20.0,
+            "max": 20.2
+          },
+          "gain_dB_5_8GHz_at_Idc0p20_Ip0p12": {
+            "min": 28.4,
+            "median": 29.6,
+            "max": 29.8
+          }
+        },
+        {
+          "ls_pH_sq": 4.0,
+          "z0_ohm": 48.1,
+          "z0_load_ohm": 76.7,
+          "alpha": 0.653,
+          "v_m_s": 15691132,
+          "gap1_GHz": [
+            13.661,
+            13.877
+          ],
+          "second_harmonic_gap_GHz": [
+            26.06,
+            29.056
+          ],
+          "pump_GHz": 13.411,
+          "pump_offset_below_gap1_MHz": 250,
+          "two_fp_GHz": 26.822,
+          "two_fp_in_gap2": true,
+          "I_star_mA_bcs_estimate": 5.46,
+          "Ip_over_Istar_for_20dB_at_Idc_0p18": 0.09,
+          "pump_dBm_for_20dB_at_Idc_0p18": -22.3,
+          "gain_dB_5_8GHz_at_Idc0p18_Ip0p10": {
+            "min": 20.8,
+            "median": 21.4,
+            "max": 21.6
+          },
+          "gain_dB_5_8GHz_at_Idc0p20_Ip0p12": {
+            "min": 30.5,
+            "median": 31.5,
+            "max": 31.7
+          }
+        },
+        {
+          "ls_pH_sq": 4.5,
+          "z0_ohm": 50.0,
+          "z0_load_ohm": 79.9,
+          "alpha": 0.679,
+          "v_m_s": 15087677,
+          "gap1_GHz": [
+            13.13,
+            13.338
+          ],
+          "second_harmonic_gap_GHz": [
+            25.037,
+            27.941
+          ],
+          "pump_GHz": 12.88,
+          "pump_offset_below_gap1_MHz": 250,
+          "two_fp_GHz": 25.76,
+          "two_fp_in_gap2": true,
+          "I_star_mA_bcs_estimate": 5.14,
+          "Ip_over_Istar_for_20dB_at_Idc_0p18": 0.087,
+          "pump_dBm_for_20dB_at_Idc_0p18": -23.0,
+          "gain_dB_5_8GHz_at_Idc0p18_Ip0p10": {
+            "min": 22.0,
+            "median": 22.6,
+            "max": 22.8
+          },
+          "gain_dB_5_8GHz_at_Idc0p20_Ip0p12": {
+            "min": 32.1,
+            "median": 33.0,
+            "max": 33.3
+          }
+        },
+        {
+          "ls_pH_sq": 5.0,
+          "z0_ohm": 51.9,
+          "z0_load_ohm": 83.1,
+          "alpha": 0.701,
+          "v_m_s": 14548887,
+          "gap1_GHz": [
+            12.655,
+            12.858
+          ],
+          "second_harmonic_gap_GHz": [
+            24.125,
+            26.941
+          ],
+          "pump_GHz": 12.405,
+          "pump_offset_below_gap1_MHz": 250,
+          "two_fp_GHz": 24.81,
+          "two_fp_in_gap2": true,
+          "I_star_mA_bcs_estimate": 4.88,
+          "Ip_over_Istar_for_20dB_at_Idc_0p18": 0.084,
+          "pump_dBm_for_20dB_at_Idc_0p18": -23.6,
+          "gain_dB_5_8GHz_at_Idc0p18_Ip0p10": {
+            "min": 22.6,
+            "median": 23.6,
+            "max": 23.8
+          },
+          "gain_dB_5_8GHz_at_Idc0p20_Ip0p12": {
+            "min": 32.9,
+            "median": 34.3,
+            "max": 34.6
+          }
+        },
+        {
+          "ls_pH_sq": 5.5,
+          "z0_ohm": 53.6,
+          "z0_load_ohm": 86.1,
+          "alpha": 0.721,
+          "v_m_s": 14063981,
+          "gap1_GHz": [
+            12.229,
+            12.426
+          ],
+          "second_harmonic_gap_GHz": [
+            23.309,
+            26.045
+          ],
+          "pump_GHz": 11.979,
+          "pump_offset_below_gap1_MHz": 250,
+          "two_fp_GHz": 23.958,
+          "two_fp_in_gap2": true,
+          "I_star_mA_bcs_estimate": 4.65,
+          "Ip_over_Istar_for_20dB_at_Idc_0p18": 0.082,
+          "pump_dBm_for_20dB_at_Idc_0p18": -24.1,
+          "gain_dB_5_8GHz_at_Idc0p18_Ip0p10": {
+            "min": 23.1,
+            "median": 24.5,
+            "max": 24.7
+          },
+          "gain_dB_5_8GHz_at_Idc0p20_Ip0p12": {
+            "min": 33.4,
+            "median": 35.4,
+            "max": 35.8
+          }
+        }
+      ]
+    },
+    "4wm": {
+      "cells": 28096,
+      "supercell_cells": 150,
+      "supercells": 187,
+      "loaded_length_mm": 224.4,
+      "cases": [
+        {
+          "ls_pH_sq": 3.5,
+          "z0_ohm": 46.1,
+          "z0_load_ohm": 73.3,
+          "alpha": 0.622,
+          "v_m_s": 16373316,
+          "gap1_GHz": [
+            7.097,
+            7.213
+          ],
+          "third_harmonic_gap_GHz": [
+            20.62,
+            22.285
+          ],
+          "pump_GHz_15MHz_below_gap": 7.082,
+          "three_fp_GHz": 21.246,
+          "three_fp_in_gap3": true,
+          "Ip_over_Istar_for_20dB_if_phase_matched": 0.257,
+          "I_star_mA_bcs_estimate": 5.83,
+          "Ip_peak_mA_for_20dB": 1.5,
+          "pump_dBm_for_20dB": -12.9,
+          "gain_dB_5_8GHz_at_Ip0p25": {
+            "min": 18.3,
+            "median": 18.4,
+            "max": 18.6
+          },
+          "gain_dB_5_8GHz_at_Ip0p28": {
+            "min": 23.4,
+            "median": 23.6,
+            "max": 24.7
+          }
+        },
+        {
+          "ls_pH_sq": 4.0,
+          "z0_ohm": 48.1,
+          "z0_load_ohm": 76.7,
+          "alpha": 0.653,
+          "v_m_s": 15691132,
+          "gap1_GHz": [
+            6.798,
+            6.911
+          ],
+          "third_harmonic_gap_GHz": [
+            19.749,
+            21.355
+          ],
+          "pump_GHz_15MHz_below_gap": 6.783,
+          "three_fp_GHz": 20.349,
+          "three_fp_in_gap3": true,
+          "Ip_over_Istar_for_20dB_if_phase_matched": 0.251,
+          "I_star_mA_bcs_estimate": 5.46,
+          "Ip_peak_mA_for_20dB": 1.37,
+          "pump_dBm_for_20dB": -13.5,
+          "gain_dB_5_8GHz_at_Ip0p25": {
+            "min": 19.4,
+            "median": 19.5,
+            "max": 19.9
+          },
+          "gain_dB_5_8GHz_at_Ip0p28": {
+            "min": 24.6,
+            "median": 24.7,
+            "max": 26.0
+          }
+        },
+        {
+          "ls_pH_sq": 4.5,
+          "z0_ohm": 50.0,
+          "z0_load_ohm": 79.9,
+          "alpha": 0.679,
+          "v_m_s": 15087677,
+          "gap1_GHz": [
+            6.535,
+            6.644
+          ],
+          "third_harmonic_gap_GHz": [
+            18.977,
+            20.534
+          ],
+          "pump_GHz_15MHz_below_gap": 6.52,
+          "three_fp_GHz": 19.56,
+          "three_fp_in_gap3": true,
+          "Ip_over_Istar_for_20dB_if_phase_matched": 0.246,
+          "I_star_mA_bcs_estimate": 5.14,
+          "Ip_peak_mA_for_20dB": 1.26,
+          "pump_dBm_for_20dB": -14.0,
+          "gain_dB_5_8GHz_at_Ip0p25": {
+            "min": 20.3,
+            "median": 20.4,
+            "max": 20.9
+          },
+          "gain_dB_5_8GHz_at_Ip0p28": {
+            "min": 25.6,
+            "median": 25.8,
+            "max": 26.9
+          }
+        },
+        {
+          "ls_pH_sq": 5.0,
+          "z0_ohm": 51.9,
+          "z0_load_ohm": 83.1,
+          "alpha": 0.701,
+          "v_m_s": 14548887,
+          "gap1_GHz": [
+            6.299,
+            6.405
+          ],
+          "third_harmonic_gap_GHz": [
+            18.291,
+            19.802
+          ],
+          "pump_GHz_15MHz_below_gap": 6.284,
+          "three_fp_GHz": 18.852,
+          "three_fp_in_gap3": true,
+          "Ip_over_Istar_for_20dB_if_phase_matched": 0.242,
+          "I_star_mA_bcs_estimate": 4.88,
+          "Ip_peak_mA_for_20dB": 1.18,
+          "pump_dBm_for_20dB": -14.4,
+          "gain_dB_5_8GHz_at_Ip0p25": {
+            "min": 20.9,
+            "median": 21.0,
+            "max": 21.7
+          },
+          "gain_dB_5_8GHz_at_Ip0p28": {
+            "min": 26.2,
+            "median": 26.4,
+            "max": 27.8
+          }
+        },
+        {
+          "ls_pH_sq": 5.5,
+          "z0_ohm": 53.6,
+          "z0_load_ohm": 86.1,
+          "alpha": 0.721,
+          "v_m_s": 14063981,
+          "gap1_GHz": [
+            6.088,
+            6.191
+          ],
+          "third_harmonic_gap_GHz": [
+            17.674,
+            19.142
+          ],
+          "pump_GHz_15MHz_below_gap": 6.073,
+          "three_fp_GHz": 18.219,
+          "three_fp_in_gap3": true,
+          "Ip_over_Istar_for_20dB_if_phase_matched": 0.239,
+          "I_star_mA_bcs_estimate": 4.65,
+          "Ip_peak_mA_for_20dB": 1.11,
+          "pump_dBm_for_20dB": -14.8,
+          "gain_dB_5_8GHz_at_Ip0p25": {
+            "min": 21.5,
+            "median": 21.7,
+            "max": 22.4
+          },
+          "gain_dB_5_8GHz_at_Ip0p28": {
+            "min": 26.9,
+            "median": 27.2,
+            "max": 28.5
+          }
+        }
+      ]
+    }
+  }
+}
