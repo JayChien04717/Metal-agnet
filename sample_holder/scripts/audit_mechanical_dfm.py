@@ -14,9 +14,9 @@ from pathlib import Path
 
 from build123d import Compound, Pos
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 CAD_DIR = ROOT / "sample_holder"
-sys.path.insert(0, str(CAD_DIR))
+sys.path.insert(0, str(CAD_DIR / "common"))
 import cad_utils as cu  # noqa: E402
 
 

@@ -38,7 +38,7 @@ from build123d import (
 )
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent))
+sys.path.insert(0, str(HERE.parent / "common"))
 import cad_utils as cu  # noqa: E402
 
 PARAMS_PATH = HERE.parents[1] / "pcb" / "design6_8port" / "package_params.json"

@@ -19,9 +19,9 @@ import matplotlib.pyplot as plt
 from matplotlib.patches import Circle, FancyBboxPatch, Polygon, Rectangle
 from PIL import Image, ImageDraw
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 CAD_DIR = ROOT / "sample_holder"
-sys.path.insert(0, str(CAD_DIR))
+sys.path.insert(0, str(CAD_DIR / "common"))
 sys.path.insert(0, str(CAD_DIR / "design6_8port"))
 import cad_utils as cu  # noqa: E402
 import render_design6_pbr_studio as pbr  # noqa: E402

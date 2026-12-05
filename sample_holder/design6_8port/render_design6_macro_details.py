@@ -20,7 +20,7 @@ pv.OFF_SCREEN = True
 HERE = Path(__file__).resolve().parent
 FIG_DIR = HERE / "fig"
 FIG_DIR.mkdir(parents=True, exist_ok=True)
-sys.path.insert(0, str(HERE.parent))
+sys.path.insert(0, str(HERE.parent / "common"))
 sys.path.insert(0, str(HERE))
 import cad_utils as cu  # noqa: E402
 import build_sample_holder as d6  # noqa: E402

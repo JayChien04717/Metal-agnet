@@ -22,11 +22,11 @@ from build123d import Pos
 
 pv.OFF_SCREEN = True
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 CAD_DIR = ROOT / "sample_holder"
 FIG_DIR = CAD_DIR / "fig"
 FIG_DIR.mkdir(parents=True, exist_ok=True)
-sys.path.insert(0, str(CAD_DIR))
+sys.path.insert(0, str(CAD_DIR / "common"))
 import cad_utils as cu  # noqa: E402
 
 

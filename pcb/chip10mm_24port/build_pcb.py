@@ -17,7 +17,7 @@ import matplotlib.patches as patches
 import matplotlib.pyplot as plt
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent))
+sys.path.insert(0, str(HERE.parent / " common\))
 import rf_pcb_utils as rfu  # noqa: E402
 
 PARAMS_PATH = HERE / "package_params.json"

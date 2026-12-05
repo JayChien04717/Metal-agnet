@@ -47,8 +47,8 @@ All four designs share the unified **DFM Low-Cost CNC Monolithic-Back Clamshell 
 
 ## 4. Deliverable CAD & Scripts
 
-- **Rebuild all 4 STEP/STL assemblies:** `sample_holder/run_all.py`
-- **3D B-Rep Interference & DFA Audit:** `sample_holder/audit_mechanical_dfm.py`
-- **4K PBR Studio Showcase Renderer:** `sample_holder/render_all4_pbr_studio.py`
-- **Commercial Datasheet Generators:** `sample_holder/design6_8port/render_design6_datasheet.py`, `sample_holder/render_other3_datasheets.py`
-- **STEP Assemblies:** `sample_holder/<design>/output/full_assembly.step` and `pcb_and_box_only.step`
+- **Rebuild all 4 STEP/STL assemblies:** `sample_holder/scripts/run_all.py`
+- **3D B-Rep Interference & DFA Audit:** `sample_holder/scripts/audit_mechanical_dfm.py`
+- **4K PBR Studio Showcase Renderer:** `sample_holder/scripts/render_all4_pbr_studio.py`
+- **Commercial Datasheet Generators:** `sample_holder/design6_8port/render_design6_datasheet.py`, `sample_holder/scripts/render_other3_datasheets.py`
+- **STEP Assemblies (local):** `sample_holder/<design>/output/full_assembly.step` and `pcb_and_box_only.step`

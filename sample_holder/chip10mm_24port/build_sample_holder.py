@@ -15,7 +15,7 @@ from pathlib import Path
 from build123d import Box, BuildPart, Compound, Cylinder, Face, Locations, Mode, Pos, Vector, Wire, export_step, export_stl
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent))
+sys.path.insert(0, str(HERE.parent / "common"))
 import cad_utils as cu  # noqa: E402
 
 PARAMS_PATH = HERE.parents[1] / "pcb" / "chip10mm_24port" / "package_params.json"

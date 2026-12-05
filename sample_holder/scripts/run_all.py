@@ -4,7 +4,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
+HERE = Path(__file__).resolve().parents[1]
 SCRIPTS = [
     HERE / "design5_2port" / "build_sample_holder.py",
     HERE / "design6_8port" / "build_sample_holder.py",

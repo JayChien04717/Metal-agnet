@@ -23,7 +23,7 @@ from shapely.geometry import Point, box
 from shapely.ops import unary_union
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent))
+sys.path.insert(0, str(HERE.parent / " common\))
 import rf_pcb_utils as rf  # noqa: E402
 
 OUT_DIR = HERE / "output"
