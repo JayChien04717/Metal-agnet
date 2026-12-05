@@ -36,17 +36,13 @@ Design*/fig/previous/
 /TiAu_batch/
 # dated fabrication deliveries (large GDS): local only; Template/ and README stay tracked, see skill/fabrication_output.md
 /Fabrication output/[0-9]*/
-# Generated 3D sample-holder CAD, PCB outputs, rendered figures, vendor models, and HFSS projects (rebuild from .py scripts)
+# Generated 3D sample-holder CAD, PCB outputs, vendor models, and HFSS projects (rebuild from .py scripts)
 *.step
 *.stp
 *.stl
 *.kicad_pcb
 *.dxf
 pcb/*/output/
-pcb/*/fig/
 pcb/hfss_sim/aedt/
-pcb/hfss_sim/results/*.png
 sample_holder/*/output/
-sample_holder/*/fig/
-sample_holder/fig/
 sample_holder/vendor_models/
