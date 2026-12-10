@@ -1,0 +1,665 @@
+[
+  {
+    "name": "PF_row00_W",
+    "side": "W",
+    "role": "Purcell Feedline",
+    "pin_mm": [
+      -11.0,
+      -3.558
+    ],
+    "wb_center_mm": [
+      -11.325,
+      -3.558
+    ]
+  },
+  {
+    "name": "PF_row00_E",
+    "side": "E",
+    "role": "Purcell Feedline",
+    "pin_mm": [
+      11.0,
+      -3.558
+    ],
+    "wb_center_mm": [
+      11.325,
+      -3.558
+    ]
+  },
+  {
+    "name": "PF_row01_W",
+    "side": "W",
+    "role": "Purcell Feedline",
+    "pin_mm": [
+      -11.0,
+      -1.358
+    ],
+    "wb_center_mm": [
+      -11.325,
+      -1.358
+    ]
+  },
+  {
+    "name": "PF_row01_E",
+    "side": "E",
+    "role": "Purcell Feedline",
+    "pin_mm": [
+      11.0,
+      -1.358
+    ],
+    "wb_center_mm": [
+      11.325,
+      -1.358
+    ]
+  },
+  {
+    "name": "PF_row02_W",
+    "side": "W",
+    "role": "Purcell Feedline",
+    "pin_mm": [
+      -11.0,
+      0.842
+    ],
+    "wb_center_mm": [
+      -11.325,
+      0.842
+    ]
+  },
+  {
+    "name": "PF_row02_E",
+    "side": "E",
+    "role": "Purcell Feedline",
+    "pin_mm": [
+      11.0,
+      0.842
+    ],
+    "wb_center_mm": [
+      11.325,
+      0.842
+    ]
+  },
+  {
+    "name": "PF_row03_W",
+    "side": "W",
+    "role": "Purcell Feedline",
+    "pin_mm": [
+      -11.0,
+      3.042
+    ],
+    "wb_center_mm": [
+      -11.325,
+      3.042
+    ]
+  },
+  {
+    "name": "PF_row03_E",
+    "side": "E",
+    "role": "Purcell Feedline",
+    "pin_mm": [
+      11.0,
+      3.042
+    ],
+    "wb_center_mm": [
+      11.325,
+      3.042
+    ]
+  },
+  {
+    "name": "PF_row04_W",
+    "side": "W",
+    "role": "Purcell Feedline",
+    "pin_mm": [
+      -11.0,
+      5.242
+    ],
+    "wb_center_mm": [
+      -11.325,
+      5.242
+    ]
+  },
+  {
+    "name": "PF_row04_E",
+    "side": "E",
+    "role": "Purcell Feedline",
+    "pin_mm": [
+      11.0,
+      5.242
+    ],
+    "wb_center_mm": [
+      11.325,
+      5.242
+    ]
+  },
+  {
+    "name": "LP_N00",
+    "side": "N",
+    "role": "XY/Flux Ctl",
+    "pin_mm": [
+      -10.4,
+      11.0
+    ],
+    "wb_center_mm": [
+      -10.4,
+      11.325
+    ]
+  },
+  {
+    "name": "LP_N01",
+    "side": "N",
+    "role": "XY/Flux Ctl",
+    "pin_mm": [
+      -8.6667,
+      11.0
+    ],
+    "wb_center_mm": [
+      -8.6667,
+      11.325
+    ]
+  },
+  {
+    "name": "LP_N02",
+    "side": "N",
+    "role": "XY/Flux Ctl",
+    "pin_mm": [
+      -6.9333,
+      11.0
+    ],
+    "wb_center_mm": [
+      -6.9333,
+      11.325
+    ]
+  },
+  {
+    "name": "LP_N03",
+    "side": "N",
+    "role": "XY/Flux Ctl",
+    "pin_mm": [
+      -5.2,
+      11.0
+    ],
+    "wb_center_mm": [
+      -5.2,
+      11.325
+    ]
+  },
+  {
+    "name": "LP_N04",
+    "side": "N",
+    "role": "XY/Flux Ctl",
+    "pin_mm": [
+      -3.4667,
+      11.0
+    ],
+    "wb_center_mm": [
+      -3.4667,
+      11.325
+    ]
+  },
+  {
+    "name": "LP_N05",
+    "side": "N",
+    "role": "XY/Flux Ctl",
+    "pin_mm": [
+      -1.7333,
+      11.0
+    ],
+    "wb_center_mm": [
+      -1.7333,
+      11.325
+    ]
+  },
+  {
+    "name": "LP_N06",
+    "side": "N",
+    "role": "XY/Flux Ctl",
+    "pin_mm": [
+      0.0,
+      11.0
+    ],
+    "wb_center_mm": [
+      0.0,
+      11.325
+    ]
+  },
+  {
+    "name": "LP_N07",
+    "side": "N",
+    "role": "XY/Flux Ctl",
+    "pin_mm": [
+      1.7333,
+      11.0
+    ],
+    "wb_center_mm": [
+      1.7333,
+      11.325
+    ]
+  },
+  {
+    "name": "LP_N08",
+    "side": "N",
+    "role": "XY/Flux Ctl",
+    "pin_mm": [
+      3.4667,
+      11.0
+    ],
+    "wb_center_mm": [
+      3.4667,
+      11.325
+    ]
+  },
+  {
+    "name": "LP_N09",
+    "side": "N",
+    "role": "XY/Flux Ctl",
+    "pin_mm": [
+      5.2,
+      11.0
+    ],
+    "wb_center_mm": [
+      5.2,
+      11.325
+    ]
+  },
+  {
+    "name": "LP_N10",
+    "side": "N",
+    "role": "XY/Flux Ctl",
+    "pin_mm": [
+      6.9333,
+      11.0
+    ],
+    "wb_center_mm": [
+      6.9333,
+      11.325
+    ]
+  },
+  {
+    "name": "LP_N11",
+    "side": "N",
+    "role": "XY/Flux Ctl",
+    "pin_mm": [
+      8.6667,
+      11.0
+    ],
+    "wb_center_mm": [
+      8.6667,
+      11.325
+    ]
+  },
+  {
+    "name": "LP_N12",
+    "side": "N",
+    "role": "XY/Flux Ctl",
+    "pin_mm": [
+      10.4,
+      11.0
+    ],
+    "wb_center_mm": [
+      10.4,
+      11.325
+    ]
+  },
+  {
+    "name": "LP_S00",
+    "side": "S",
+    "role": "XY/Flux Ctl",
+    "pin_mm": [
+      -10.4,
+      -11.0
+    ],
+    "wb_center_mm": [
+      -10.4,
+      -11.325
+    ]
+  },
+  {
+    "name": "LP_S01",
+    "side": "S",
+    "role": "XY/Flux Ctl",
+    "pin_mm": [
+      -8.6667,
+      -11.0
+    ],
+    "wb_center_mm": [
+      -8.6667,
+      -11.325
+    ]
+  },
+  {
+    "name": "LP_S02",
+    "side": "S",
+    "role": "XY/Flux Ctl",
+    "pin_mm": [
+      -6.9333,
+      -11.0
+    ],
+    "wb_center_mm": [
+      -6.9333,
+      -11.325
+    ]
+  },
+  {
+    "name": "LP_S03",
+    "side": "S",
+    "role": "XY/Flux Ctl",
+    "pin_mm": [
+      -5.2,
+      -11.0
+    ],
+    "wb_center_mm": [
+      -5.2,
+      -11.325
+    ]
+  },
+  {
+    "name": "LP_S04",
+    "side": "S",
+    "role": "XY/Flux Ctl",
+    "pin_mm": [
+      -3.4667,
+      -11.0
+    ],
+    "wb_center_mm": [
+      -3.4667,
+      -11.325
+    ]
+  },
+  {
+    "name": "LP_S05",
+    "side": "S",
+    "role": "XY/Flux Ctl",
+    "pin_mm": [
+      -1.7333,
+      -11.0
+    ],
+    "wb_center_mm": [
+      -1.7333,
+      -11.325
+    ]
+  },
+  {
+    "name": "LP_S07",
+    "side": "S",
+    "role": "XY/Flux Ctl",
+    "pin_mm": [
+      1.7333,
+      -11.0
+    ],
+    "wb_center_mm": [
+      1.7333,
+      -11.325
+    ]
+  },
+  {
+    "name": "LP_S08",
+    "side": "S",
+    "role": "XY/Flux Ctl",
+    "pin_mm": [
+      3.4667,
+      -11.0
+    ],
+    "wb_center_mm": [
+      3.4667,
+      -11.325
+    ]
+  },
+  {
+    "name": "LP_S09",
+    "side": "S",
+    "role": "XY/Flux Ctl",
+    "pin_mm": [
+      5.2,
+      -11.0
+    ],
+    "wb_center_mm": [
+      5.2,
+      -11.325
+    ]
+  },
+  {
+    "name": "LP_S10",
+    "side": "S",
+    "role": "XY/Flux Ctl",
+    "pin_mm": [
+      6.9333,
+      -11.0
+    ],
+    "wb_center_mm": [
+      6.9333,
+      -11.325
+    ]
+  },
+  {
+    "name": "LP_S11",
+    "side": "S",
+    "role": "XY/Flux Ctl",
+    "pin_mm": [
+      8.6667,
+      -11.0
+    ],
+    "wb_center_mm": [
+      8.6667,
+      -11.325
+    ]
+  },
+  {
+    "name": "LP_S12",
+    "side": "S",
+    "role": "XY/Flux Ctl",
+    "pin_mm": [
+      10.4,
+      -11.0
+    ],
+    "wb_center_mm": [
+      10.4,
+      -11.325
+    ]
+  },
+  {
+    "name": "LP_E00",
+    "side": "E",
+    "role": "XY/Flux Ctl",
+    "pin_mm": [
+      11.0,
+      -10.4
+    ],
+    "wb_center_mm": [
+      11.325,
+      -10.4
+    ]
+  },
+  {
+    "name": "LP_E01",
+    "side": "E",
+    "role": "XY/Flux Ctl",
+    "pin_mm": [
+      11.0,
+      -7.6267
+    ],
+    "wb_center_mm": [
+      11.325,
+      -7.6267
+    ]
+  },
+  {
+    "name": "LP_E02",
+    "side": "E",
+    "role": "XY/Flux Ctl",
+    "pin_mm": [
+      11.0,
+      -6.24
+    ],
+    "wb_center_mm": [
+      11.325,
+      -6.24
+    ]
+  },
+  {
+    "name": "LP_E03",
+    "side": "E",
+    "role": "XY/Flux Ctl",
+    "pin_mm": [
+      11.0,
+      -2.08
+    ],
+    "wb_center_mm": [
+      11.325,
+      -2.08
+    ]
+  },
+  {
+    "name": "LP_E04",
+    "side": "E",
+    "role": "XY/Flux Ctl",
+    "pin_mm": [
+      11.0,
+      2.08
+    ],
+    "wb_center_mm": [
+      11.325,
+      2.08
+    ]
+  },
+  {
+    "name": "LP_E05",
+    "side": "E",
+    "role": "XY/Flux Ctl",
+    "pin_mm": [
+      11.0,
+      6.24
+    ],
+    "wb_center_mm": [
+      11.325,
+      6.24
+    ]
+  },
+  {
+    "name": "LP_E06",
+    "side": "E",
+    "role": "XY/Flux Ctl",
+    "pin_mm": [
+      11.0,
+      7.6267
+    ],
+    "wb_center_mm": [
+      11.325,
+      7.6267
+    ]
+  },
+  {
+    "name": "LP_E07",
+    "side": "E",
+    "role": "XY/Flux Ctl",
+    "pin_mm": [
+      11.0,
+      10.4
+    ],
+    "wb_center_mm": [
+      11.325,
+      10.4
+    ]
+  },
+  {
+    "name": "LP_W00",
+    "side": "W",
+    "role": "XY/Flux Ctl",
+    "pin_mm": [
+      -11.0,
+      -10.4
+    ],
+    "wb_center_mm": [
+      -11.325,
+      -10.4
+    ]
+  },
+  {
+    "name": "LP_W01",
+    "side": "W",
+    "role": "XY/Flux Ctl",
+    "pin_mm": [
+      -11.0,
+      -7.6267
+    ],
+    "wb_center_mm": [
+      -11.325,
+      -7.6267
+    ]
+  },
+  {
+    "name": "LP_W02",
+    "side": "W",
+    "role": "XY/Flux Ctl",
+    "pin_mm": [
+      -11.0,
+      -6.24
+    ],
+    "wb_center_mm": [
+      -11.325,
+      -6.24
+    ]
+  },
+  {
+    "name": "LP_W03",
+    "side": "W",
+    "role": "XY/Flux Ctl",
+    "pin_mm": [
+      -11.0,
+      -2.08
+    ],
+    "wb_center_mm": [
+      -11.325,
+      -2.08
+    ]
+  },
+  {
+    "name": "LP_W04",
+    "side": "W",
+    "role": "XY/Flux Ctl",
+    "pin_mm": [
+      -11.0,
+      2.08
+    ],
+    "wb_center_mm": [
+      -11.325,
+      2.08
+    ]
+  },
+  {
+    "name": "LP_W05",
+    "side": "W",
+    "role": "XY/Flux Ctl",
+    "pin_mm": [
+      -11.0,
+      6.24
+    ],
+    "wb_center_mm": [
+      -11.325,
+      6.24
+    ]
+  },
+  {
+    "name": "LP_W06",
+    "side": "W",
+    "role": "XY/Flux Ctl",
+    "pin_mm": [
+      -11.0,
+      7.6267
+    ],
+    "wb_center_mm": [
+      -11.325,
+      7.6267
+    ]
+  },
+  {
+    "name": "LP_W07",
+    "side": "W",
+    "role": "XY/Flux Ctl",
+    "pin_mm": [
+      -11.0,
+      10.4
+    ],
+    "wb_center_mm": [
+      -11.325,
+      10.4
+    ]
+  }
+]

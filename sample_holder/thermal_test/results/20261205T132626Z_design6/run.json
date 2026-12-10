@@ -1,0 +1,48 @@
+{
+ "run_id": "20261205T132626Z_design6",
+ "created_utc": "20261205T132626Z",
+ "status": "test_sandbox_not_adopted",
+ "purpose": "cryogenic vacuum steady thermal conduction, design6 holder + PCB + chip: report case and sweeps",
+ "geometry_revision": "design6_8port/output STEP files as found locally (hash not recorded by builder); PCB and chip rebuilt from package_params.json",
+ "solver": "cryo_thermal.py: P1 tetra FEM, Newton, scipy spsolve; independent body meshes + node-to-surface interface coupling",
+ "environment": {
+  "python": "3.10.14",
+  "platform": "Windows-10-10.0.26200-SP0",
+  "numpy": "1.24.2"
+ },
+ "mesh": {
+  "base": {
+   "nodes": 5657,
+   "tets": 20470
+  },
+  "cover": {
+   "nodes": 2094,
+   "tets": 6026
+  },
+  "pcb": {
+   "nodes": 2560,
+   "tets": 7079
+  },
+  "chip": {
+   "nodes": 4856,
+   "tets": 16685
+  }
+ },
+ "contact_areas_mm2": {
+  "chip_glue": 37.35351635335683,
+  "seam": 218.73154018367947,
+  "pcb_base": 421.09641345251697,
+  "cold_plate": 1272.8529252950923
+ },
+ "clamp_forces_N": {
+  "seam": 1250.0,
+  "cold_plate": 4999.999999999999,
+  "pcb_base": 2000.0
+ },
+ "validation": {
+  "energy_balance": "reported per case",
+  "mesh_convergence": "earlier holder+chip model: 1.8 % between 35.6k and 12.6k DOF; not repeated with PCB",
+  "material_and_interface_coefficients": "assumed, not measured"
+ },
+ "wall_time_s": 1262.6
+}

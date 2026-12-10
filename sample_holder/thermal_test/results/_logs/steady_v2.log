@@ -1,0 +1,71 @@
+mesh base: 5657 nodes, 20470 tets
+mesh cover: 2094 nodes, 6026 tets
+mesh pcb: 2560 nodes, 7079 tets
+mesh chip: 4856 nodes, 16685 tets
+mesh/setup 3.1 s, total DOF 15167
+contact areas mm^2: {'chip_glue': 37.35, 'seam': 218.73, 'pcb_base': 421.1, 'cold_plate': 1272.85}
+clamp forces N: {'seam': 1250.0, 'cold_plate': 5000.0, 'pcb_base': 2000.0}
+[report_case] {'P_chip': 1e-12, 'P_coax': 1e-10} -> T_chip_max=14.665536 mK (dT=4666 uK), PCB max dT=2.03 uK, balance -6.2e-10, 7 it, 39.2 s
+[baseline] {} -> T_chip_max=14.664964 mK (dT=4665 uK), PCB max dT=0.00259 uK, balance -6.9e-07, 3 it, 17.6 s
+[Psweep:baseline] {'P_chip': 1e-15} -> T_chip_max=10.009718 mK (dT=9.718 uK), PCB max dT=2.59e-06 uK, balance -4.4e-04, 3 it, 20.1 s
+[Psweep:baseline] {'P_chip': 1e-14} -> T_chip_max=10.095815 mK (dT=95.81 uK), PCB max dT=2.59e-05 uK, balance -3.1e-05, 4 it, 21.0 s
+[Psweep:baseline] {'P_chip': 1e-13} -> T_chip_max=10.847177 mK (dT=847.2 uK), PCB max dT=0.000259 uK, balance -2.5e-06, 5 it, 24.1 s
+[Psweep:baseline] {'P_chip': 1e-12} -> T_chip_max=14.664964 mK (dT=4665 uK), PCB max dT=0.00259 uK, balance -3.0e-07, 6 it, 26.9 s
+[Psweep:baseline] {'P_chip': 1e-11} -> T_chip_max=23.972234 mK (dT=1.397e+04 uK), PCB max dT=0.0259 uK, balance -3.3e-08, 8 it, 34.2 s
+[Psweep:baseline] {'P_chip': 1e-10} -> T_chip_max=40.768284 mK (dT=3.077e+04 uK), PCB max dT=0.259 uK, balance -2.5e-09, 8 it, 31.1 s
+[Psweep:baseline] {'P_chip': 1e-09} -> T_chip_max=69.659972 mK (dT=5.966e+04 uK), PCB max dT=2.59 uK, balance -5.8e-10, 8 it, 29.2 s
+[Psweep:force_x0.1] {'P_chip': 1e-15, 'scale_force': 0.1} -> T_chip_max=10.009718 mK (dT=9.718 uK), PCB max dT=2.51e-05 uK, balance -9.5e-05, 3 it, 11.0 s
+[Psweep:force_x0.1] {'P_chip': 1e-14, 'scale_force': 0.1} -> T_chip_max=10.095815 mK (dT=95.82 uK), PCB max dT=0.000251 uK, balance -1.3e-05, 4 it, 16.1 s
+[Psweep:force_x0.1] {'P_chip': 1e-13, 'scale_force': 0.1} -> T_chip_max=10.847179 mK (dT=847.2 uK), PCB max dT=0.00251 uK, balance -2.5e-06, 5 it, 18.5 s
+[Psweep:force_x0.1] {'P_chip': 1e-12, 'scale_force': 0.1} -> T_chip_max=14.664970 mK (dT=4665 uK), PCB max dT=0.0251 uK, balance -3.2e-07, 6 it, 21.6 s
+[Psweep:force_x0.1] {'P_chip': 1e-11, 'scale_force': 0.1} -> T_chip_max=23.972246 mK (dT=1.397e+04 uK), PCB max dT=0.251 uK, balance -2.1e-08, 8 it, 29.2 s
+[Psweep:force_x0.1] {'P_chip': 1e-10, 'scale_force': 0.1} -> T_chip_max=40.768305 mK (dT=3.077e+04 uK), PCB max dT=2.51 uK, balance -1.9e-09, 8 it, 38.4 s
+[Psweep:force_x0.1] {'P_chip': 1e-09, 'scale_force': 0.1} -> T_chip_max=69.660009 mK (dT=5.966e+04 uK), PCB max dT=25.1 uK, balance -4.0e-10, 8 it, 34.7 s
+[Psweep:force_x10] {'P_chip': 1e-15, 'scale_force': 10.0} -> T_chip_max=10.009718 mK (dT=9.718 uK), PCB max dT=3.42e-07 uK, balance -2.8e-04, 3 it, 11.2 s
+[Psweep:force_x10] {'P_chip': 1e-14, 'scale_force': 10.0} -> T_chip_max=10.095815 mK (dT=95.81 uK), PCB max dT=3.42e-06 uK, balance 9.3e-06, 4 it, 14.9 s
+[Psweep:force_x10] {'P_chip': 1e-13, 'scale_force': 10.0} -> T_chip_max=10.847177 mK (dT=847.2 uK), PCB max dT=3.42e-05 uK, balance -1.6e-06, 5 it, 18.9 s
+[Psweep:force_x10] {'P_chip': 1e-12, 'scale_force': 10.0} -> T_chip_max=14.664963 mK (dT=4665 uK), PCB max dT=0.000342 uK, balance 6.5e-08, 6 it, 22.6 s
+[Psweep:force_x10] {'P_chip': 1e-11, 'scale_force': 10.0} -> T_chip_max=23.972232 mK (dT=1.397e+04 uK), PCB max dT=0.00342 uK, balance -1.9e-08, 8 it, 31.3 s
+[Psweep:force_x10] {'P_chip': 1e-10, 'scale_force': 10.0} -> T_chip_max=40.768281 mK (dT=3.077e+04 uK), PCB max dT=0.0342 uK, balance -8.1e-09, 8 it, 30.0 s
+[Psweep:force_x10] {'P_chip': 1e-09, 'scale_force': 10.0} -> T_chip_max=69.659968 mK (dT=5.966e+04 uK), PCB max dT=0.342 uK, balance -1.1e-10, 8 it, 29.8 s
+[Psweep:kapitza_x0.1] {'P_chip': 1e-15, 'scale_kapitza': 0.1} -> T_chip_max=10.000986 mK (dT=0.9859 uK), PCB max dT=2.59e-06 uK, balance -2.9e-04, 3 it, 11.1 s
+[Psweep:kapitza_x0.1] {'P_chip': 1e-14, 'scale_kapitza': 0.1} -> T_chip_max=10.009845 mK (dT=9.845 uK), PCB max dT=2.59e-05 uK, balance 2.9e-07, 3 it, 12.2 s
+[Psweep:kapitza_x0.1] {'P_chip': 1e-13, 'scale_kapitza': 0.1} -> T_chip_max=10.097055 mK (dT=97.05 uK), PCB max dT=0.000259 uK, balance -1.2e-06, 4 it, 14.5 s
+[Psweep:kapitza_x0.1] {'P_chip': 1e-12, 'scale_kapitza': 0.1} -> T_chip_max=10.857603 mK (dT=857.6 uK), PCB max dT=0.00259 uK, balance -2.6e-07, 5 it, 18.1 s
+[Psweep:kapitza_x0.1] {'P_chip': 1e-11, 'scale_kapitza': 0.1} -> T_chip_max=14.715356 mK (dT=4715 uK), PCB max dT=0.0259 uK, balance -2.0e-08, 6 it, 22.0 s
+[Psweep:kapitza_x0.1] {'P_chip': 1e-10, 'scale_kapitza': 0.1} -> T_chip_max=24.126490 mK (dT=1.413e+04 uK), PCB max dT=0.259 uK, balance -1.6e-09, 8 it, 30.8 s
+[Psweep:kapitza_x0.1] {'P_chip': 1e-09, 'scale_kapitza': 0.1} -> T_chip_max=41.196951 mK (dT=3.12e+04 uK), PCB max dT=2.59 uK, balance -6.2e-10, 8 it, 29.1 s
+[Psweep:kapitza_x10] {'P_chip': 1e-15, 'scale_kapitza': 10.0} -> T_chip_max=10.095691 mK (dT=95.69 uK), PCB max dT=2.59e-06 uK, balance -2.8e-04, 4 it, 14.3 s
+[Psweep:kapitza_x10] {'P_chip': 1e-14, 'scale_kapitza': 10.0} -> T_chip_max=10.846132 mK (dT=846.1 uK), PCB max dT=2.59e-05 uK, balance -3.2e-05, 5 it, 17.6 s
+[Psweep:kapitza_x10] {'P_chip': 1e-13, 'scale_kapitza': 10.0} -> T_chip_max=14.659896 mK (dT=4660 uK), PCB max dT=0.000259 uK, balance -3.6e-06, 6 it, 21.5 s
+[Psweep:kapitza_x10] {'P_chip': 1e-12, 'scale_kapitza': 10.0} -> T_chip_max=23.956649 mK (dT=1.396e+04 uK), PCB max dT=0.00259 uK, balance -1.8e-07, 8 it, 34.9 s
+[Psweep:kapitza_x10] {'P_chip': 1e-11, 'scale_kapitza': 10.0} -> T_chip_max=40.724694 mK (dT=3.072e+04 uK), PCB max dT=0.0259 uK, balance -3.7e-08, 8 it, 30.0 s
+[Psweep:kapitza_x10] {'P_chip': 1e-10, 'scale_kapitza': 10.0} -> T_chip_max=69.539400 mK (dT=5.954e+04 uK), PCB max dT=0.259 uK, balance -6.1e-09, 8 it, 28.2 s
+[Psweep:kapitza_x10] {'P_chip': 1e-09, 'scale_kapitza': 10.0} -> T_chip_max=118.800776 mK (dT=1.088e+05 uK), PCB max dT=2.59 uK, balance -1.1e-10, 8 it, 28.1 s
+[Psweep:ge_2nd_cooldown] {'P_chip': 1e-15, 'mount': 'ge7031_2nd_cooldown'} -> T_chip_max=10.014658 mK (dT=14.66 uK), PCB max dT=2.59e-06 uK, balance -1.8e-04, 3 it, 10.7 s
+[Psweep:ge_2nd_cooldown] {'P_chip': 1e-14, 'mount': 'ge7031_2nd_cooldown'} -> T_chip_max=10.143692 mK (dT=143.7 uK), PCB max dT=2.59e-05 uK, balance -1.2e-05, 4 it, 14.0 s
+[Psweep:ge_2nd_cooldown] {'P_chip': 1e-13, 'mount': 'ge7031_2nd_cooldown'} -> T_chip_max=11.219361 mK (dT=1219 uK), PCB max dT=0.000259 uK, balance -2.2e-06, 5 it, 17.2 s
+[Psweep:ge_2nd_cooldown] {'P_chip': 1e-12, 'mount': 'ge7031_2nd_cooldown'} -> T_chip_max=16.098730 mK (dT=6099 uK), PCB max dT=0.00259 uK, balance -4.4e-07, 7 it, 28.9 s
+[Psweep:ge_2nd_cooldown] {'P_chip': 1e-11, 'mount': 'ge7031_2nd_cooldown'} -> T_chip_max=27.337766 mK (dT=1.734e+04 uK), PCB max dT=0.0259 uK, balance -5.3e-08, 8 it, 27.1 s
+[Psweep:ge_2nd_cooldown] {'P_chip': 1e-10, 'mount': 'ge7031_2nd_cooldown'} -> T_chip_max=47.839107 mK (dT=3.784e+04 uK), PCB max dT=0.259 uK, balance -3.3e-09, 8 it, 24.0 s
+[Psweep:ge_2nd_cooldown] {'P_chip': 1e-09, 'mount': 'ge7031_2nd_cooldown'} -> T_chip_max=83.997285 mK (dT=7.4e+04 uK), PCB max dT=2.59 uK, balance -5.5e-10, 8 it, 23.6 s
+[Psweep:apiezon_n] {'P_chip': 1e-15, 'mount': 'apiezon_n_1st_cooldown'} -> T_chip_max=10.000734 mK (dT=0.7342 uK), PCB max dT=2.59e-06 uK, balance -9.5e-05, 3 it, 9.0 s
+[Psweep:apiezon_n] {'P_chip': 1e-14, 'mount': 'apiezon_n_1st_cooldown'} -> T_chip_max=10.007335 mK (dT=7.335 uK), PCB max dT=2.59e-05 uK, balance -2.1e-05, 3 it, 9.1 s
+[Psweep:apiezon_n] {'P_chip': 1e-13, 'mount': 'apiezon_n_1st_cooldown'} -> T_chip_max=10.072654 mK (dT=72.65 uK), PCB max dT=0.000259 uK, balance -4.4e-06, 4 it, 12.2 s
+[Psweep:apiezon_n] {'P_chip': 1e-12, 'mount': 'apiezon_n_1st_cooldown'} -> T_chip_max=10.666422 mK (dT=666.4 uK), PCB max dT=0.00259 uK, balance -3.4e-07, 5 it, 15.1 s
+[Psweep:apiezon_n] {'P_chip': 1e-11, 'mount': 'apiezon_n_1st_cooldown'} -> T_chip_max=14.124599 mK (dT=4125 uK), PCB max dT=0.0259 uK, balance -3.2e-08, 6 it, 18.6 s
+[Psweep:apiezon_n] {'P_chip': 1e-10, 'mount': 'apiezon_n_1st_cooldown'} -> T_chip_max=23.724582 mK (dT=1.372e+04 uK), PCB max dT=0.259 uK, balance -5.0e-09, 8 it, 24.4 s
+[Psweep:apiezon_n] {'P_chip': 1e-09, 'mount': 'apiezon_n_1st_cooldown'} -> T_chip_max=42.294798 mK (dT=3.229e+04 uK), PCB max dT=2.59 uK, balance -1.3e-10, 8 it, 26.2 s
+[force_sweep] {'scale_force': 0.1} -> T_chip_max=14.664970 mK (dT=4665 uK), PCB max dT=0.0251 uK, balance -3.0e-07, 7 it, 20.2 s
+[force_sweep] {'scale_force': 0.3} -> T_chip_max=14.664966 mK (dT=4665 uK), PCB max dT=0.00843 uK, balance -4.3e-07, 2 it, 6.0 s
+[force_sweep] {'scale_force': 1.0} -> T_chip_max=14.664964 mK (dT=4665 uK), PCB max dT=0.00259 uK, balance -4.7e-07, 2 it, 6.6 s
+[force_sweep] {'scale_force': 3.0} -> T_chip_max=14.664963 mK (dT=4665 uK), PCB max dT=0.000927 uK, balance -3.9e-07, 2 it, 6.1 s
+[force_sweep] {'scale_force': 10.0} -> T_chip_max=14.664963 mK (dT=4665 uK), PCB max dT=0.000342 uK, balance -3.8e-07, 2 it, 5.7 s
+[force_sweep_coax1nW] {'scale_force': 0.1, 'P_coax': 1e-09} -> T_chip_max=14.722523 mK (dT=4723 uK), PCB max dT=198 uK, balance -3.6e-11, 4 it, 11.7 s
+[force_sweep_coax1nW] {'scale_force': 0.3, 'P_coax': 1e-09} -> T_chip_max=14.683988 mK (dT=4684 uK), PCB max dT=66.7 uK, balance 6.9e-12, 4 it, 11.6 s
+[force_sweep_coax1nW] {'scale_force': 1.0, 'P_coax': 1e-09} -> T_chip_max=14.670696 mK (dT=4671 uK), PCB max dT=20.3 uK, balance -4.9e-11, 3 it, 8.9 s
+[force_sweep_coax1nW] {'scale_force': 3.0, 'P_coax': 1e-09} -> T_chip_max=14.666917 mK (dT=4667 uK), PCB max dT=6.95 uK, balance -1.8e-11, 3 it, 8.8 s
+[force_sweep_coax1nW] {'scale_force': 10.0, 'P_coax': 1e-09} -> T_chip_max=14.665595 mK (dT=4666 uK), PCB max dT=2.29 uK, balance -2.1e-11, 3 it, 8.7 s
+[coax_load] {'P_coax': 1e-09} -> T_chip_max=14.670696 mK (dT=4671 uK), PCB max dT=20.3 uK, balance -4.6e-12, 7 it, 20.1 s
+done in 1262.6 s -> C:\Users\zx123\Desktop\Metal-agnet-main\sample_holder\thermal_test\results\20261205T132626Z_design6
+C:\Users\zx123\Desktop\Metal-agnet-main\sample_holder\thermal_test\results\20261205T132626Z_design6

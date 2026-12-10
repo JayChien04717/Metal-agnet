@@ -1,0 +1,19 @@
+DOF 15167, 277 time points, MXC 300.0 K -> 10.00 mK
+  step 20/276 t=5.00 h MXC=176.02 K chip max=176.032 K
+  step 40/276 t=10.00 h MXC=84.853 K chip max=84.8579 K
+  step 60/276 t=15.00 h MXC=31.117 K chip max=31.1172 K
+  step 80/276 t=20.00 h MXC=8 K chip max=8.00001 K
+  step 100/276 t=24.13 h MXC=3.325 K chip max=3.32496 K
+  step 120/276 t=24.80 h MXC=1.3195 K chip max=1.31951 K
+  step 140/276 t=25.47 h MXC=0.41258 K chip max=0.412582 K
+  step 160/276 t=26.13 h MXC=0.12103 K chip max=0.121031 K
+  step 180/276 t=26.80 h MXC=0.041392 K chip max=0.0413951 K
+  step 200/276 t=27.47 h MXC=0.019562 K chip max=0.0195905 K
+  step 220/276 t=28.13 h MXC=0.011855 K chip max=0.0119796 K
+  step 240/276 t=28.80 h MXC=0.011156 K chip max=0.0113047 K
+  step 260/276 t=29.47 h MXC=0.010498 K chip max=0.0106756 K
+cooldown solved in 814.3 s (261 factorizations)
+max lag above MXC during cooldown (K): {"base": 0.013144885672488726, "cover": 0.004672302803271577, "pcb": 0.07611738607204188, "chip": 0.013209122691591801}
+final max T (K): {"base": 0.010000843073933292, "cover": 0.010000172324571665, "pcb": 0.010000883485458254, "chip": 0.010204138407945477}
+done in 819.0 s -> C:\Users\zx123\Desktop\Metal-agnet-main\sample_holder\thermal_test\results\20261205T121340Z_design6_rt_cooldown
+C:\Users\zx123\Desktop\Metal-agnet-main\sample_holder\thermal_test\results\20261205T121340Z_design6_rt_cooldown

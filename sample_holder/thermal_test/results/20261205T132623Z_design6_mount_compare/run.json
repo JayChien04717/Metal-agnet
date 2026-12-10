@@ -1,0 +1,46 @@
+{
+ "run_id": "20261205T132623Z_design6_mount_compare",
+ "created_utc": "20261205T132623Z",
+ "status": "test_sandbox_not_adopted",
+ "purpose": "chip mounting comparison (v2 measured laws): GE 7031, Apiezon N grease, dry spring clip",
+ "assumptions": {
+  "ge7031_1st_cooldown": "measured (other geometry); area-scaled",
+  "ge7031_2nd_cooldown": "measured after one thermal cycle (degraded); area-scaled",
+  "apiezon_n_1st_cooldown": "measured (other geometry); area-scaled",
+  "apiezon_n_2nd_cooldown": "measured after one thermal cycle; area-scaled",
+  "dry_clip": "measured analogue (sapphire balls, not a flat Si chip); linear-in-F scaling not measured; flat Si on flat Cu touches at a few asperities, so the real value can be lower; clip assumed ideal at T_MXC"
+ },
+ "sources": {
+  "dandrea2024": "D'Andrea, Torrioli, Macculi, Kiviranta, 'Thermalization of a SQUID chip at cryogenic temperature: thermal conductance measurement for GE 7031 varnish glue, Apiezon N grease and rubber cement between 20 and 200 mK', J. Low Temp. Phys. (LTD-20), doi:10.1007/s10909-023-03038-1, arXiv:2401.11846, Tab. 1",
+  "ricochet2022": "Pinckney et al. (Ricochet), 'The thermal conductance of sapphire ball based detector clamps', J. Low Temp. Phys. 2022, arXiv:2111.05217, Tab. 1 (steady state)",
+  "dhuley2019": "Dhuley, 'Pressed copper and gold-plated copper contacts at low temperatures - a review of thermal contact resistance', Cryogenics 101 (2019), FERMILAB-PUB-19-134-TD, Tab. 2 (Didschuns et al. entries)"
+ },
+ "references": {
+  "nist_cu": "https://trc.nist.gov/cryogenics/materials/OFHC%20Copper/OFHC_Copper_rev1.htm",
+  "nist_g10": "https://trc.nist.gov/cryogenics/materials/G-10%20CR%20Fiberglass%20Epoxy/G10CRFiberglassEpoxy_rev.htm",
+  "hpl_si": "https://srd.nist.gov/jpcrdreprint/1.3253100.pdf",
+  "hr_si_subK": "https://arxiv.org/html/2605.06146",
+  "fr4_subK": "https://arxiv.org/html/0806.1921v1",
+  "gamma_cu": "https://en.wikipedia.org/wiki/Electronic_specific_heat",
+  "debye": "https://en.wikipedia.org/wiki/Debye_model",
+  "wf": "https://en.wikipedia.org/wiki/Wiedemann%E2%80%93Franz_law",
+  "cu_density": "https://en.wikipedia.org/wiki/Copper",
+  "si_density": "https://en.wikipedia.org/wiki/Silicon",
+  "rogers": "https://rogerscorp.com/advanced-electronics-solutions/ro4000-series-laminates/ro4350b-laminates",
+  "rogers_pdf": "https://www.eurocircuits.com/content/uploads/2025/02/RO4000-Laminates-Data-sheet.pdf",
+  "dandrea2024": "https://arxiv.org/abs/2401.11846",
+  "ricochet2022": "https://arxiv.org/html/2111.05217",
+  "dhuley2019": "https://www.osti.gov/servlets/purl/1542958",
+  "kapitza_review": "https://arxiv.org/html/2001.07419v4",
+  "nut_factor": "https://www.engineeringtoolbox.com/bolt-torque-load-calculator-d_2065.html",
+  "bluefors_manual": "https://infrabooking.aalto.fi/kokvar/tilakuvat/aaltoinfra/211124155407_manual_xldseries_v1.5.0.pdf",
+  "bluefors_spec": "https://bluefors.com/news/increased-cooling-power-specifications-for-bluefors-dilution-refrigerators/",
+  "bluefors_xld": "https://bluefors.com/products/xld-dilution-refrigerator/"
+ },
+ "environment": {
+  "python": "3.10.14",
+  "platform": "Windows-10-10.0.26200-SP0",
+  "numpy": "1.24.2"
+ },
+ "wall_time_s": 943.5
+}

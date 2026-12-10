@@ -1,0 +1,38 @@
+{
+ "created_utc": "20261208T042238Z",
+ "status": "test_sandbox_not_adopted",
+ "run_id": "20261208T042238Z_design6_fenicsx_transient",
+ "solver": "dolfinx P1, conformal slab-interface mesh (fenicsx_steady_crosscheck.setup_level), backward Euler in enthalpy form, consistent quadrature (degree 2), Newton + GMRES/SuperLU",
+ "mesh": {
+  "scale": 1.0,
+  "dofs": 58924,
+  "tets": 268253,
+  "tets_per_body": {
+   "base": 61683,
+   "cover": 11598,
+   "pcb": 13260,
+   "chip": 65206,
+   "chip_slab": 73247,
+   "pcb_kapitza": 19110,
+   "pcb_pressed": 17715,
+   "seam": 6434
+  }
+ },
+ "slab_heat_capacity": "none (as the interfaces in cryo_thermal.py)",
+ "environment": {
+  "python": "3.12.16",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "dolfinx": "0.10.0",
+  "ufl": "2025.2.1",
+  "numpy": "2.5.5",
+  "conda_env": "fenicsx",
+  "jit_compiler": "MinGW-w64 gcc via scripts/fenicsx_win_mingw.py"
+ },
+ "validation": {
+  "time_step_convergence": "not checked (same time grid as the cryo_thermal run)"
+ },
+ "purpose": "microwave heat pulse on the chip from the report-case steady state (FEniCSx re-solve of the movie run)",
+ "parent_run": "20261205T132630Z_design6_transient (cryo_thermal.py)",
+ "materials": "power laws from config materials (as run_transient_design6.py)",
+ "wall_time_s": 2281.1
+}

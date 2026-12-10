@@ -223,7 +223,9 @@ def build_monoblock_base(
     sh, pcb, chip = par["sample_holder"], par["pcb"], par["chip"]
     ox, oy, bz = sh["outer_x_mm"], sh["outer_y_mm"], sh["base_thickness_mm"]
     pcb_t = pcb["thickness_mm"]
-    ped_x, ped_y = pcb["cutout_x_mm"] - 0.10, pcb["cutout_y_mm"] - 0.10
+    # Chip pedestal = PCB cutout minus a total shrink (default 0.10 mm = 0.05 mm/side; a plated cutout needs more)
+    ped_shrink = sh.get("pedestal_shrink_mm", 0.10)
+    ped_x, ped_y = pcb["cutout_x_mm"] - ped_shrink, pcb["cutout_y_mm"] - ped_shrink
     chip_t = chip.get("ctier_thickness_mm", chip.get("thickness_mm"))
     chip_x = chip.get("ctier_x_mm", chip.get("size_x_mm"))
     chip_y = chip.get("ctier_y_mm", chip.get("size_y_mm"))

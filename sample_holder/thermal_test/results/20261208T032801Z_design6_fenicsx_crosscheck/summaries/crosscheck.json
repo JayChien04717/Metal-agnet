@@ -1,0 +1,250 @@
+{
+ "reference_run": "20261205T132626Z_design6 (report_case)",
+ "levels": {
+  "1.0:1": {
+   "T_coldface": 0.01000040049197976,
+   "T_cover_seam": 0.010000406865339444,
+   "T_base_seam": 0.010002008671877075,
+   "T_chip_bottom_glued": 0.014696420907554172,
+   "T_pedestal": 0.010002026995359665,
+   "T_chip_top_mean": 0.014698688068432738,
+   "bodies": {
+    "base": {
+     "min": 0.010002001979552715,
+     "max": 0.010002041210008776,
+     "mean": 0.010002016092925274
+    },
+    "cover": {
+     "min": 0.010000393476194061,
+     "max": 0.010000409668407501,
+     "mean": 0.010000403114515784
+    },
+    "pcb": {
+     "min": 0.010002006824972707,
+     "max": 0.010002032802238728,
+     "mean": 0.010002021209714749
+    },
+    "chip": {
+     "min": 0.014694552532264043,
+     "max": 0.014702039766665436,
+     "mean": 0.01469857847557237
+    }
+   },
+   "P_in_W": 8.01e-10,
+   "P_to_bath_W": 8.010000000017015e-10,
+   "energy_balance_rel": 2.1242328589532807e-12,
+   "newton_iters": 7,
+   "newton_s": 50.7,
+   "mesh": {
+    "scale": 1.0,
+    "degree": 1,
+    "dofs": 58924,
+    "tets": 268253,
+    "tets_per_body": {
+     "base": 61683,
+     "cover": 11598,
+     "pcb": 13260,
+     "chip": 65206,
+     "chip_slab": 73247,
+     "pcb_kapitza": 19110,
+     "pcb_pressed": 17715,
+     "seam": 6434
+    }
+   },
+   "contact_areas_mm2": {
+    "bath": 1272.8529252950912,
+    "chip_top": 100.00000000000402,
+    "chip_glue": 36.86345150945401,
+    "chip_slab_bottom": 36.86345150945409,
+    "pcb_base": 424.0322828535698,
+    "pcb_slab_bottom": 448.8972573844406,
+    "seam": 294.93787891286195,
+    "seam_bottom": 294.93787891286246
+   },
+   "body_overlaps": {},
+   "T_chip_max": 0.014702039766665436,
+   "dT_breakdown": {
+    "cold_plate_contact": 4.004919797601092e-07,
+    "back_shell_bulk": 6.373359683758961e-09,
+    "seam_contact": 1.6018065376304652e-06,
+    "base_bulk": 1.832348259060701e-08,
+    "ge_glue_interface": 0.004694393912194507,
+    "chip_bulk_to_hottest": 5.618859111263669e-06
+   },
+   "analytic_glue_T_chip_K": 0.014696323564785112
+  },
+  "0.7:1": {
+   "T_coldface": 0.010000400491979703,
+   "T_cover_seam": 0.010000407142936901,
+   "T_base_seam": 0.01000200894943009,
+   "T_chip_bottom_glued": 0.014696558974544383,
+   "T_pedestal": 0.010002027894633893,
+   "T_chip_top_mean": 0.014698831761042256,
+   "bodies": {
+    "base": {
+     "min": 0.010002002121656061,
+     "max": 0.01000204335863825,
+     "mean": 0.010002016612665265
+    },
+    "cover": {
+     "min": 0.010000393236136386,
+     "max": 0.01000040997837706,
+     "mean": 0.010000403254226319
+    },
+    "pcb": {
+     "min": 0.010002006994105491,
+     "max": 0.010002034052580565,
+     "mean": 0.01000202196128305
+    },
+    "chip": {
+     "min": 0.014694696104992305,
+     "max": 0.014702187395759663,
+     "mean": 0.014698722119253575
+    }
+   },
+   "P_in_W": 8.01e-10,
+   "P_to_bath_W": 8.01000000001632e-10,
+   "energy_balance_rel": 2.0373582409370218e-12,
+   "newton_iters": 7,
+   "newton_s": 219.9,
+   "mesh": {
+    "scale": 0.7,
+    "degree": 1,
+    "dofs": 129264,
+    "tets": 623176,
+    "tets_per_body": {
+     "base": 134259,
+     "cover": 23488,
+     "pcb": 25741,
+     "chip": 145534,
+     "chip_slab": 212215,
+     "pcb_kapitza": 34679,
+     "pcb_pressed": 34540,
+     "seam": 12720
+    }
+   },
+   "contact_areas_mm2": {
+    "bath": 1266.5895058212284,
+    "chip_top": 100.00000000000757,
+    "chip_glue": 36.860848985227946,
+    "chip_slab_bottom": 36.86084898522734,
+    "pcb_base": 423.4093503522989,
+    "pcb_slab_bottom": 448.3487877395895,
+    "seam": 294.61951679681425,
+    "seam_bottom": 294.6195167968123
+   },
+   "body_overlaps": {},
+   "T_chip_max": 0.014702187395759663,
+   "dT_breakdown": {
+    "cold_plate_contact": 4.004919797028633e-07,
+    "back_shell_bulk": 6.650957198178764e-09,
+    "seam_contact": 1.6018064931885845e-06,
+    "base_bulk": 1.894520380331388e-08,
+    "ge_glue_interface": 0.00469453107991049,
+    "chip_bulk_to_hottest": 5.6284212152802465e-06
+   },
+   "analytic_glue_T_chip_K": 0.014696518993422456
+  }
+ },
+ "comparison_finest": {
+  "T_chip_max": {
+   "cryo_thermal_K": 0.01466553627399878,
+   "fenicsx_K": 0.014702187395759663,
+   "rise_above_mxc_rel_diff": 0.007855714672103437
+  },
+  "T_chip_top_mean": {
+   "cryo_thermal_K": 0.014662067238934722,
+   "fenicsx_K": 0.014698831761042256,
+   "rise_above_mxc_rel_diff": 0.007885884141802907
+  },
+  "T_chip_bottom_glued": {
+   "cryo_thermal_K": 0.014659906169800003,
+   "fenicsx_K": 0.014696558974544383,
+   "rise_above_mxc_rel_diff": 0.00786556711847987
+  },
+  "T_pedestal": {
+   "cryo_thermal_K": 0.010002026095656424,
+   "fenicsx_K": 0.010002027894633893,
+   "rise_above_mxc_rel_diff": 0.0008879035217434957
+  },
+  "T_base_seam": {
+   "cryo_thermal_K": 0.010002009406722216,
+   "fenicsx_K": 0.01000200894943009,
+   "rise_above_mxc_rel_diff": -0.00022757569235994264
+  },
+  "T_cover_seam": {
+   "cryo_thermal_K": 0.010000407600301882,
+   "fenicsx_K": 0.010000407142936901,
+   "rise_above_mxc_rel_diff": -0.0011220918602015777
+  },
+  "T_coldface": {
+   "cryo_thermal_K": 0.010000400491979504,
+   "fenicsx_K": 0.010000400491979703,
+   "rise_above_mxc_rel_diff": 4.981203368534727e-10
+  },
+  "base_max": {
+   "cryo_thermal_K": 0.010002039327688636,
+   "fenicsx_K": 0.01000204335863825,
+   "rise_above_mxc_rel_diff": 0.0019766071124771253
+  },
+  "cover_max": {
+   "cryo_thermal_K": 0.010000411166894973,
+   "fenicsx_K": 0.01000040997837706,
+   "rise_above_mxc_rel_diff": -0.0028905972905218786
+  },
+  "pcb_max": {
+   "cryo_thermal_K": 0.010002031348029223,
+   "fenicsx_K": 0.010002034052580565,
+   "rise_above_mxc_rel_diff": 0.0013314071752619945
+  },
+  "chip_max": {
+   "cryo_thermal_K": 0.01466553627399878,
+   "fenicsx_K": 0.014702187395759663,
+   "rise_above_mxc_rel_diff": 0.007855714672103437
+  },
+  "dT_breakdown": {
+   "cold_plate_contact": {
+    "cryo_thermal_K": 4.004919795033701e-07,
+    "fenicsx_K": 4.004919797028633e-07,
+    "rel_diff": 4.981203368534727e-10
+   },
+   "back_shell_bulk": {
+    "cryo_thermal_K": 7.108322378629461e-09,
+    "fenicsx_K": 6.650957198178764e-09,
+    "rel_diff": -0.06434221129668022
+   },
+   "seam_contact": {
+    "cryo_thermal_K": 1.601806420333668e-06,
+    "fenicsx_K": 1.6018064931885845e-06,
+    "rel_diff": 4.548297198665101e-08
+   },
+   "base_bulk": {
+    "cryo_thermal_K": 1.668893420854467e-08,
+    "fenicsx_K": 1.894520380331388e-08,
+    "rel_diff": 0.135195547335432
+   },
+   "ge_glue_interface": {
+    "cryo_thermal_K": 0.004657880074143578,
+    "fenicsx_K": 0.00469453107991049,
+    "rel_diff": 0.00786860227904225
+   },
+   "chip_bulk_to_hottest": {
+    "cryo_thermal_K": 5.630104198777602e-06,
+    "fenicsx_K": 5.6284212152802465e-06,
+    "rel_diff": -0.00029892581698954277
+   }
+  },
+  "T_chip_max_by_level_K": {
+   "1.0:1": 0.014702039766665436,
+   "0.7:1": 0.014702187395759663
+  },
+  "T_chip_rise_rel_diff_vs_cryo_thermal_by_level": {
+   "1.0:1": 0.007824072201536914,
+   "0.7:1": 0.007855714672103437
+  },
+  "analytic_glue_T_chip_K": {
+   "cryo_thermal_area": 0.014660165221118631,
+   "fenicsx_area": 0.014696518993422456
+  }
+ }
+}

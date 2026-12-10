@@ -1,0 +1,18 @@
+{
+ "run_id": "20261205T132630Z_design6_transient",
+ "created_utc": "20261205T132630Z",
+ "status": "test_sandbox_not_adopted",
+ "purpose": "cryogenic transient: cooldown from 100 mK and microwave heat pulse on chip, design6 holder + PCB + chip",
+ "solver": "cryo_thermal.py implicit Euler, exact enthalpy, modified Newton (splu COLAMD)",
+ "heat_capacities": "Cu electronic gamma*T, Si Debye C3*T^3, RO4350B c1*T (assumed); GE layer and Kapitza interfaces have no heat capacity; Cu nuclear heat capacity ignored",
+ "environment": {
+  "python": "3.10.14",
+  "platform": "Windows-10-10.0.26200-SP0",
+  "numpy": "1.24.2"
+ },
+ "validation": {
+  "time_step_convergence": "not checked",
+  "energy_conservation": "enthalpy-exact per step"
+ },
+ "wall_time_s": 1557.5
+}

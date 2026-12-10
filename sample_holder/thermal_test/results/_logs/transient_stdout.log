@@ -1,0 +1,26 @@
+steady report case: {'base': 0.8423, 'cover': 0.172, 'pcb': 0.8315, 'chip': 204.1377} uK above MXC (max)
+  cooldown step 10/90 t=7.2e-07 s chip max 100.0000 mK
+  cooldown step 20/90 t=6.45e-06 s chip max 100.0001 mK
+  cooldown step 30/90 t=5.78e-05 s chip max 99.9808 mK
+  cooldown step 40/90 t=0.000518 s chip max 96.5596 mK
+  cooldown step 50/90 t=0.00465 s chip max 48.5311 mK
+  cooldown step 60/90 t=0.0417 s chip max 10.2531 mK
+  cooldown step 70/90 t=0.373 s chip max 10.2044 mK
+  cooldown step 80/90 t=3.35 s chip max 10.2041 mK
+  cooldown step 90/90 t=30 s chip max 10.2041 mK
+cooldown done in 464.1 s
+  pulse step 10/115 t=1.05e-07 s chip max 13.2017 mK
+  pulse step 20/115 t=1.44e-06 s chip max 21.2586 mK
+  pulse step 30/115 t=1.97e-05 s chip max 30.1016 mK
+  pulse step 40/115 t=0.00027 s chip max 30.3631 mK
+  pulse step 50/115 t=0.001 s chip max 30.2888 mK
+  pulse step 60/115 t=0.001 s chip max 29.6738 mK
+  pulse step 70/115 t=0.00101 s chip max 20.4367 mK
+  pulse step 80/115 t=0.00115 s chip max 10.2046 mK
+  pulse step 90/115 t=0.00354 s chip max 10.2043 mK
+  pulse step 100/115 t=0.0441 s chip max 10.2041 mK
+  pulse step 110/115 t=0.73 s chip max 10.2041 mK
+pulse done in 628.9 s
+settling (within 1.0 uK of steady): {"base": {"cooldown_s": 0.24079811306614313, "after_pulse_s": 0.0, "peak_dT_K": 4.0832116612703195e-07}, "cover": {"cooldown_s": 0.12471176311735681, "after_pulse_s": 0.0, "peak_dT_K": 5.473555463389457e-08}, "pcb": {"cooldown_s": 3.3468459311075365, "after_pulse_s": 0.0, "peak_dT_K": 1.9681649839412008e-08}, "chip": {"cooldown_s": 0.24079811306614313, "after_pulse_s": 0.0001503352649018122, "peak_dT_K": 0.020158941240317953}}
+done in 1109.1 s -> C:\Users\zx123\Desktop\Metal-agnet-main\sample_holder\thermal_test\results\20261205T112354Z_design6_transient
+C:\Users\zx123\Desktop\Metal-agnet-main\sample_holder\thermal_test\results\20261205T112354Z_design6_transient

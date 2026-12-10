@@ -1,0 +1,149 @@
+# FreeCAD 1.1 GUI macro: real FreeCAD viewport screenshots of the light-tight 24-port assembly (with 24 SMPs).
+# Run (from this folder):  "C:/Program Files/FreeCAD 1.1/bin/freecad.exe" freecad_screenshots.FCMacro
+# Needs output/freecad/assembly_lighttight.FCStd from freecad_assembly_check.py. Writes fig/freecad_*.png, then quits.
+
+import os
+
+import time
+import traceback
+
+import FreeCAD as App
+import FreeCADGui as Gui
+import Part
+from pivy import coin
+
+HERE = os.getcwd()
+FCSTD = os.path.join(HERE, "output", "freecad", "assembly_lighttight.FCStd")
+FIG = os.path.join(HERE, "fig")
+W, H = 1800, 1300
+LOG = os.path.join(HERE, "output", "freecad", "screenshots.log")
+open(LOG, "w").close()
+
+
+def log(msg):
+    with open(LOG, "a", encoding="utf-8") as f:
+        f.write(msg + "\n")
+
+
+doc = App.openDocument(FCSTD)
+Gui.activateWorkbench("PartWorkbench")
+gdoc = Gui.getDocument(doc.Name)
+view = gdoc.ActiveView
+view.setCameraType("Orthographic")
+
+COL = {
+    "cu_base": (0.80, 0.50, 0.25), "cu_cover": (0.80, 0.50, 0.25), "al_cap": (0.78, 0.80, 0.84),
+    "pcb_dielectric": (0.18, 0.45, 0.25), "pcb_vias": (1.00, 0.80, 0.00), "pcb_plated_edge": (1.00, 0.80, 0.00),
+    "indium_wire": (0.55, 0.55, 0.62), "si_chip": (0.45, 0.50, 0.60), "smp_x24": (0.95, 0.72, 0.15),
+    "pcb_traces": (0.60, 0.20, 0.90),
+}
+# L3 striplines (display only; embedded in the dielectric by design)
+_tr = Part.Shape()
+_tr.read(os.path.join(HERE, "output", "step", "pcb_traces_lighttight.step"))
+doc.addObject("Part::Feature", "pcb_traces").Shape = _tr
+doc.recompute()
+BASE_NAMES = list(COL)
+
+
+def style(obj_name, key):
+    vo = gdoc.getObject(obj_name)
+    vo.ShapeColor = COL[key]
+    vo.LineColor = (0.1, 0.1, 0.1)
+    vo.Transparency = 0
+
+
+for n in BASE_NAMES:
+    style(n, n)
+
+
+def section(y0, tag, depth=100.0):
+    """Boolean model kept at y0 <= y <= y0 + depth (camera at -Y looks at the cut face)."""
+    half = Part.makeBox(200, depth, 60, App.Vector(-100, y0, -30))
+    names = []
+    for n in BASE_NAMES:
+        src = doc.getObject(n).Shape
+        keep = []
+        for s in src.Solids:
+            bb = s.BoundBox
+            if bb.YMax <= y0 or bb.YMin >= y0 + depth:
+                continue
+            keep.append(s if (bb.YMin >= y0 and bb.YMax <= y0 + depth) else s.common(half))
+        if not keep:
+            continue
+        o = doc.addObject("Part::Feature", f"{tag}_{n}")
+        o.Shape = Part.makeCompound(keep)
+        style(o.Name, n)
+        names.append(o.Name)
+    doc.recompute()
+    return names
+
+
+def show(names):
+    for o in doc.Objects:
+        gdoc.getObject(o.Name).Visibility = o.Name in names
+    Gui.updateGui()
+
+
+def save(fname):
+    for _ in range(3):
+        Gui.updateGui()
+        time.sleep(0.3)
+    view.saveImage(os.path.join(FIG, fname), W, H, "White")
+    log(f"saved {fname}")
+
+
+def frame(target, height, eye_dir, up=(0, 0, 1)):
+    """Orthographic camera looking at `target` from direction `eye_dir` (target -> camera), `height` mm tall."""
+    cam = view.getCameraNode()
+    e = coin.SbVec3f(*eye_dir)
+    e.normalize()
+    t = coin.SbVec3f(*target)
+    cam.position.setValue(t + e * 300.0)
+    cam.pointAt(t, coin.SbVec3f(*up))
+    cam.height.setValue(height)
+    cam.nearDistance.setValue(1.0)
+    cam.farDistance.setValue(700.0)
+    cam.focalDistance.setValue(300.0)
+
+
+def run():
+    OPEN = ["cu_base", "pcb_dielectric", "pcb_vias", "pcb_plated_edge", "indium_wire", "si_chip", "smp_x24", "pcb_traces"]
+
+    # 1) Full closed assembly (top side: Cu cover + Al cap)
+    show(BASE_NAMES)
+    frame((0, 0, 0), 95, (1, -1, 0.9))
+    save("freecad_1_full_assembly.png")
+
+    # 2) Underside: 24 SMPs through the Cu base bores
+    frame((0, 0, -2), 95, (1, -1, -0.9))
+    save("freecad_2_bottom_24_smp.png")
+
+    # 3) Lid + cover removed, whole PCB
+    show(OPEN)
+    frame((0, 0, 0), 80, (1, -1, 0.9))
+    save("freecad_3_open_lid.png")
+
+    # 4) Open lid zoom: chip, plated wall, fence, Indium
+    frame((0, 0, 0), 24, (1, -1, 0.9))
+    save("freecad_4_open_lid_zoom_fence.png")
+
+    # 5) Section y = 0, straight-on close-up: Cu pedestal | 0.075 mm gap | plated cutout wall | RO4350B
+    sec0 = section(0.0, "s0", depth=0.3)
+    show(sec0)
+    frame((5.6, 0.0, -0.55), 2.2, (0, -1, 0))
+    save("freecad_5_section_y0_pedestal_gap.png")
+
+    # 6) Section y = 3.25: chip -> coax via -> stripline under fence -> SMP in the Cu base
+    sec1 = section(3.25, "s1")
+    show(sec1)
+    frame((14.0, 3.25, -1.0), 14.0, (0, -1, 0.12))
+    save("freecad_6_section_y3p25_signal_path.png")
+
+
+try:
+    run()
+except Exception:
+    log(traceback.format_exc())
+finally:
+    App.closeDocument(doc.Name)
+    Gui.getMainWindow().close()

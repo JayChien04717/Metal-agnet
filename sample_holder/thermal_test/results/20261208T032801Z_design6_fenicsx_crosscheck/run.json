@@ -1,0 +1,37 @@
+{
+ "run_id": "20261208T032801Z_design6_fenicsx_crosscheck",
+ "created_utc": "20261208T032801Z",
+ "status": "test_sandbox_not_adopted",
+ "purpose": "independent FEniCSx cross-check of the cryo_thermal.py steady report case (design6, 1 pW chip, 0.1 nW/port coax)",
+ "parent_run": "20261205T132626Z_design6",
+ "method": "conformal gmsh mesh of all bodies; interfaces as thin anisotropic slabs with k_z = t*h(T) (exact integrated power-law flux in 1D); nonlinear Robin cold-plate; P1 Lagrange; Newton with UFL Jacobian; scipy spsolve",
+ "slab_thickness_mm": {
+  "chip_slab": 0.4,
+  "pcb_kapitza": 0.05,
+  "pcb_pressed": 0.05,
+  "seam": 0.02
+ },
+ "slab_lateral_ratio": 0.0001,
+ "geometry_differences": [
+  "vacuum moats: 0.15 mm of shelf ring outside the chip footprint and a 0.04 mm ring around the PCB slab, both in the slab band, are removed from the Cu base",
+  "chip and PCB slabs replace the top 0.40 mm of the shelf ring (chip) / 100 um of the island (PCB) of the Cu base",
+  "seam slab fills the 20 um CAD gap; cryo_thermal couples the faces across it directly"
+ ],
+ "environment": {
+  "python": "3.12.16",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "dolfinx": "0.10.0",
+  "ufl": "2025.2.1",
+  "gmsh": "4.15.2",
+  "linear_solver": "scipy spsolve (SuperLU)",
+  "numpy": "2.5.5",
+  "scipy": "1.18.1",
+  "conda_env": "fenicsx (conda-forge fenics-dolfinx 0.10.0, no PETSc on win-64)",
+  "jit_compiler": "MinGW-w64 gcc via scripts/fenicsx_win_mingw.py (no MSVC on this machine)"
+ },
+ "validation": {
+  "energy_balance": "reported per level",
+  "mesh_convergence": "mesh scale x element degree levels, see summaries/crosscheck.json"
+ },
+ "wall_time_s": 323.4
+}

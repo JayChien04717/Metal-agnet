@@ -1,0 +1,5 @@
+chip mount: dry chip pressed by spring clip, F = 5 N
+DOF 15167, 250 time points, MXC 300.0 K -> 10.00 mK
+  step 20/249 t=5.00 h MXC=152.97 K chip max=152.984 K
+  step 40/249 t=10.00 h MXC=64 K chip max=64.0054 K
+  step 60/249 t=15.00 h MXC=25.1 K chip max=25.1003 K

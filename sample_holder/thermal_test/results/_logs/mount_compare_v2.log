@@ -1,0 +1,34 @@
+[ge7031_1st_cooldown] P_chip=1e-13 W -> chip max 10.8487 mK, mean 10.8480 mK, balance -4.6e-10, clip share 0.00
+[ge7031_1st_cooldown] P_chip=1e-12 W -> chip max 14.6655 mK, mean 14.6621 mK, balance -5.1e-10, clip share 0.00
+[ge7031_1st_cooldown] P_chip=1e-11 W -> chip max 23.9723 mK, mean 23.9617 mK, balance -3.8e-10, clip share 0.00
+[ge7031_1st_cooldown] P_chip=1e-10 W -> chip max 40.7683 mK, mean 40.7384 mK, balance -5.5e-10, clip share 0.00
+[ge7031_2nd_cooldown] P_chip=1e-13 W -> chip max 11.2208 mK, mean 11.2201 mK, balance -3.2e-10, clip share 0.00
+[ge7031_2nd_cooldown] P_chip=1e-12 W -> chip max 16.0992 mK, mean 16.0964 mK, balance -1.6e-10, clip share 0.00
+[ge7031_2nd_cooldown] P_chip=1e-11 W -> chip max 27.3379 mK, mean 27.3301 mK, balance -2.4e-11, clip share 0.00
+[ge7031_2nd_cooldown] P_chip=1e-10 W -> chip max 47.8391 mK, mean 47.8188 mK, balance -5.1e-10, clip share 0.00
+[apiezon_n_1st_cooldown] P_chip=1e-13 W -> chip max 10.0746 mK, mean 10.0738 mK, balance -3.5e-10, clip share 0.00
+[apiezon_n_1st_cooldown] P_chip=1e-12 W -> chip max 10.6681 mK, mean 10.6606 mK, balance -2.5e-10, clip share 0.00
+[apiezon_n_1st_cooldown] P_chip=1e-11 W -> chip max 14.1253 mK, mean 14.0872 mK, balance -1.7e-10, clip share 0.00
+[apiezon_n_1st_cooldown] P_chip=1e-10 W -> chip max 23.7247 mK, mean 23.6146 mK, balance -5.3e-10, clip share 0.00
+[apiezon_n_2nd_cooldown] P_chip=1e-13 W -> chip max 10.0963 mK, mean 10.0955 mK, balance -1.9e-10, clip share 0.00
+[apiezon_n_2nd_cooldown] P_chip=1e-12 W -> chip max 10.8443 mK, mean 10.8371 mK, balance -4.3e-10, clip share 0.00
+[apiezon_n_2nd_cooldown] P_chip=1e-11 W -> chip max 14.7877 mK, mean 14.7536 mK, balance -7.2e-10, clip share 0.00
+[apiezon_n_2nd_cooldown] P_chip=1e-10 W -> chip max 24.8206 mK, mean 24.7219 mK, balance 8.3e-11, clip share 0.00
+[dry_clip_1N] P_chip=1e-13 W -> chip max 30.5388 mK, mean 30.5388 mK, balance -5.0e-10, clip share 0.00
+[dry_clip_1N] P_chip=1e-12 W -> chip max 54.8300 mK, mean 54.8298 mK, balance -3.9e-10, clip share 0.00
+[dry_clip_1N] P_chip=1e-11 W -> chip max 98.5204 mK, mean 98.5200 mK, balance -7.6e-10, clip share 0.01
+[dry_clip_1N] P_chip=1e-10 W -> chip max 176.7306 mK, mean 176.7295 mK, balance -2.1e-10, clip share 0.06
+[dry_clip_5N] P_chip=1e-13 W -> chip max 20.4847 mK, mean 20.4845 mK, balance -5.3e-10, clip share 0.00
+[dry_clip_5N] P_chip=1e-12 W -> chip max 36.4028 mK, mean 36.4023 mK, balance -3.4e-10, clip share 0.00
+[dry_clip_5N] P_chip=1e-11 W -> chip max 65.4192 mK, mean 65.4180 mK, balance -4.0e-10, clip share 0.01
+[dry_clip_5N] P_chip=1e-10 W -> chip max 117.4982 mK, mean 117.4953 mK, balance -3.4e-10, clip share 0.06
+[dry_clip_20N] P_chip=1e-13 W -> chip max 14.9895 mK, mean 14.9891 mK, balance -1.4e-10, clip share 0.00
+[dry_clip_20N] P_chip=1e-12 W -> chip max 25.6611 mK, mean 25.6599 mK, balance -4.2e-10, clip share 0.00
+[dry_clip_20N] P_chip=1e-11 W -> chip max 45.9641 mK, mean 45.9613 mK, balance -4.0e-10, clip share 0.01
+[dry_clip_20N] P_chip=1e-10 W -> chip max 82.6165 mK, mean 82.6099 mK, balance -4.3e-10, clip share 0.06
+[dry_clip_100N] P_chip=1e-13 W -> chip max 11.5772 mK, mean 11.5764 mK, balance -3.5e-10, clip share 0.00
+[dry_clip_100N] P_chip=1e-12 W -> chip max 17.4205 mK, mean 17.4176 mK, balance -1.9e-10, clip share 0.00
+[dry_clip_100N] P_chip=1e-11 W -> chip max 30.5610 mK, mean 30.5535 mK, balance 8.2e-11, clip share 0.01
+[dry_clip_100N] P_chip=1e-10 W -> chip max 54.8810 mK, mean 54.8630 mK, balance -2.7e-10, clip share 0.07
+done in 943.5 s -> C:\Users\zx123\Desktop\Metal-agnet-main\sample_holder\thermal_test\results\20261205T132623Z_design6_mount_compare
+C:\Users\zx123\Desktop\Metal-agnet-main\sample_holder\thermal_test\results\20261205T132623Z_design6_mount_compare

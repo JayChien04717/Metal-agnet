@@ -46,3 +46,11 @@ pcb/*/output/
 pcb/hfss_sim/aedt/
 sample_holder/*/output/
 sample_holder/vendor_models/
+*.FCStd
+*.npz
+*.xdmf
+*.h5
+*.vtu
+sample_holder/thermal_test/results/_superseded/
+pcb/*/results/*/raw/
+sample_holder/*/results/*/raw/

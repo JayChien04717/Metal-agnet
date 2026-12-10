@@ -1,0 +1,111 @@
+{
+  "z0_wave_port_ohm_at_6GHz": 54.85,
+  "z0_build_pcb_estimate_ohm": 50.33,
+  "cases": {
+    "bare": {
+      "n_vias": 0,
+      "solve_time_s": 165.1,
+      "S11_portZ_dB_at": {
+        "2.0": -57.01,
+        "6.0": -51.06,
+        "10.0": -53.67,
+        "12.0": -59.09
+      },
+      "S11_portZ_max_dB_4_8GHz": -50.95,
+      "S11_50ohm_max_dB_4_8GHz": -20.43,
+      "S21_50ohm_min_dB_4_8GHz": -0.0669,
+      "S21_phase_vs_bare_deg_at_6GHz": 0.0,
+      "equivalent_shunt_C_fF_from_S11_1_4GHz": null,
+      "convergence_tail": {
+        "raw_rows": [
+          [
+            "1",
+            "34167",
+            "N/A"
+          ],
+          [
+            "2",
+            "44420",
+            "0.002348"
+          ],
+          [
+            "3",
+            "57352",
+            "0.00096086"
+          ]
+        ],
+        "n_rows": 3
+      }
+    },
+    "parent": {
+      "n_vias": 2,
+      "solve_time_s": 240.7,
+      "S11_portZ_dB_at": {
+        "2.0": -59.6,
+        "6.0": -54.61,
+        "10.0": -56.28,
+        "12.0": -53.68
+      },
+      "S11_portZ_max_dB_4_8GHz": -54.61,
+      "S11_50ohm_max_dB_4_8GHz": -20.61,
+      "S21_50ohm_min_dB_4_8GHz": -0.0653,
+      "S21_phase_vs_bare_deg_at_6GHz": -0.022,
+      "equivalent_shunt_C_fF_from_S11_1_4GHz": 2.82,
+      "convergence_tail": {
+        "raw_rows": [
+          [
+            "1",
+            "47743",
+            "N/A"
+          ],
+          [
+            "2",
+            "62066",
+            "0.0022268"
+          ],
+          [
+            "3",
+            "80691",
+            "0.00066306"
+          ]
+        ],
+        "n_rows": 3
+      }
+    },
+    "lighttight": {
+      "n_vias": 4,
+      "solve_time_s": 328.1,
+      "S11_portZ_dB_at": {
+        "2.0": -69.12,
+        "6.0": -64.99,
+        "10.0": -57.5,
+        "12.0": -52.83
+      },
+      "S11_portZ_max_dB_4_8GHz": -63.01,
+      "S11_50ohm_max_dB_4_8GHz": -20.82,
+      "S21_50ohm_min_dB_4_8GHz": -0.0635,
+      "S21_phase_vs_bare_deg_at_6GHz": -0.027,
+      "equivalent_shunt_C_fF_from_S11_1_4GHz": 0.96,
+      "convergence_tail": {
+        "raw_rows": [
+          [
+            "1",
+            "61620",
+            "N/A"
+          ],
+          [
+            "2",
+            "80104",
+            "0.0021656"
+          ],
+          [
+            "3",
+            "104132",
+            "0.00067235"
+          ]
+        ],
+        "n_rows": 3
+      }
+    }
+  }
+}

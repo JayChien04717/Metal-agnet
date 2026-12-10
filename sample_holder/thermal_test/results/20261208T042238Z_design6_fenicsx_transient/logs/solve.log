@@ -1,0 +1,26 @@
+  base: 1 volume(s), 2240.9908 mm^3
+  cover: 1 volume(s), 3117.4442 mm^3
+  pcb: 1 volume(s), 335.0373 mm^3
+  chip: 1 volume(s), 50.0000 mm^3
+  chip_slab: 1 volume(s), 14.7434 mm^3
+  pcb_kapitza: 1 volume(s), 22.3504 mm^3
+  pcb_pressed: 1 volume(s), 22.3504 mm^3
+  seam: 1 volume(s), 5.8856 mm^3
+  mesh: 58924 vertices, 268253 tets, 17.7 s
+  tets per body: {'base': 61683, 'cover': 11598, 'pcb': 13260, 'chip': 65206, 'chip_slab': 73247, 'pcb_kapitza': 19110, 'pcb_pressed': 17715, 'seam': 6434}
+  areas mm^2: {'bath': 1272.85, 'chip_top': 100.0, 'chip_glue': 36.86, 'chip_slab_bottom': 36.86, 'pcb_base': 424.03, 'pcb_slab_bottom': 448.9, 'seam': 294.94, 'seam_bottom': 294.94} coax ring 29.67
+steady report case: chip max 14.70204 mK
+  pulse step 10/115 t=1.05e-07 s chip max 15.7602 mK, 4 it
+  pulse step 20/115 t=1.44e-06 s chip max 22.1246 mK, 4 it
+  pulse step 30/115 t=1.97e-05 s chip max 39.9734 mK, 4 it
+  pulse step 40/115 t=0.00027 s chip max 65.3783 mK, 4 it
+  pulse step 50/115 t=0.001 s chip max 69.6969 mK, 2 it
+  pulse step 60/115 t=0.001 s chip max 69.6488 mK, 3 it
+  pulse step 70/115 t=0.00101 s chip max 68.8422 mK, 3 it
+  pulse step 80/115 t=0.00115 s chip max 57.4469 mK, 4 it
+  pulse step 90/115 t=0.00354 s chip max 15.9179 mK, 5 it
+  pulse step 100/115 t=0.0441 s chip max 14.7020 mK, 2 it
+  pulse step 110/115 t=0.73 s chip max 14.7020 mK, 1 it
+pulse done in 2205.7 s (281 factorizations)
+settling: {"base": {"after_pulse_s": 0.0, "peak_dT_K": 3.935715613308244e-07}, "cover": {"after_pulse_s": 0.0, "peak_dT_K": 5.467459910507566e-08}, "pcb": {"after_pulse_s": 0.0, "peak_dT_K": 3.3337690823719013e-07}, "chip": {"after_pulse_s": 0.010468436861089052, "peak_dT_K": 0.054999441118071535}}
+done in 2281.1 s -> C:\Users\zx123\Desktop\Metal-agnet-main\sample_holder\thermal_test\results\20261208T042238Z_design6_fenicsx_transient

@@ -1,0 +1,40 @@
+{
+ "run_id": "20261205T132633Z_design6_rt_cooldown",
+ "created_utc": "20261205T132633Z",
+ "status": "test_sandbox_not_adopted",
+ "purpose": "room-temperature to 10 mK cooldown driven by a Bluefors XLD-class MXC profile reconstructed from the BF-XLD manual + spec (not a measured log)",
+ "references": {
+  "nist_cu": "https://trc.nist.gov/cryogenics/materials/OFHC%20Copper/OFHC_Copper_rev1.htm",
+  "nist_g10": "https://trc.nist.gov/cryogenics/materials/G-10%20CR%20Fiberglass%20Epoxy/G10CRFiberglassEpoxy_rev.htm",
+  "hpl_si": "https://srd.nist.gov/jpcrdreprint/1.3253100.pdf",
+  "hr_si_subK": "https://arxiv.org/html/2605.06146",
+  "fr4_subK": "https://arxiv.org/html/0806.1921v1",
+  "gamma_cu": "https://en.wikipedia.org/wiki/Electronic_specific_heat",
+  "debye": "https://en.wikipedia.org/wiki/Debye_model",
+  "wf": "https://en.wikipedia.org/wiki/Wiedemann%E2%80%93Franz_law",
+  "cu_density": "https://en.wikipedia.org/wiki/Copper",
+  "si_density": "https://en.wikipedia.org/wiki/Silicon",
+  "rogers": "https://rogerscorp.com/advanced-electronics-solutions/ro4000-series-laminates/ro4350b-laminates",
+  "rogers_pdf": "https://www.eurocircuits.com/content/uploads/2025/02/RO4000-Laminates-Data-sheet.pdf",
+  "dandrea2024": "https://arxiv.org/abs/2401.11846",
+  "ricochet2022": "https://arxiv.org/html/2111.05217",
+  "dhuley2019": "https://www.osti.gov/servlets/purl/1542958",
+  "kapitza_review": "https://arxiv.org/html/2001.07419v4",
+  "nut_factor": "https://www.engineeringtoolbox.com/bolt-torque-load-calculator-d_2065.html",
+  "bluefors_manual": "https://infrabooking.aalto.fi/kokvar/tilakuvat/aaltoinfra/211124155407_manual_xldseries_v1.5.0.pdf",
+  "bluefors_spec": "https://bluefors.com/news/increased-cooling-power-specifications-for-bluefors-dilution-refrigerators/",
+  "bluefors_xld": "https://bluefors.com/products/xld-dilution-refrigerator/"
+ },
+ "materials": "full_range_materials v2 (computed by materials_v2.py from NIST / JPCRD / arXiv sources)",
+ "mxc_profile": "Bluefors XLD-class MXC profile RECONSTRUCTED from the BF-XLD-series user manual v1.5.0 text, Sec. 4.2 (pulse-tube precool 10-12 h for the 50 K / 4 K shields, DR cooled through the gas heat switches; example curve: still reaches 15 K at ~18 h, then >1 h pulse pre-cooling, condensing, circulation) and the Bluefors cooldown spec (24 h guaranteed / 22 h expected to base for an empty system). Not a measured log; an experiment-loaded fridge is slower. Replace with the user's XLD400 MXC log.",
+ "solver": "cryo_thermal.py implicit Euler, exact tabulated enthalpy, Newton + GMRES/LU",
+ "environment": {
+  "python": "3.10.14",
+  "platform": "Windows-10-10.0.26200-SP0",
+  "numpy": "1.24.2"
+ },
+ "validation": {
+  "time_step_convergence": "not checked"
+ },
+ "wall_time_s": 1128.0
+}

@@ -1,0 +1,39 @@
+{
+ "created_utc": "20261208T042242Z",
+ "status": "test_sandbox_not_adopted",
+ "run_id": "20261208T042242Z_design6_fenicsx_rt_cooldown",
+ "solver": "dolfinx P1, conformal slab-interface mesh (fenicsx_steady_crosscheck.setup_level), backward Euler in enthalpy form, consistent quadrature (degree 2), Newton + GMRES/SuperLU",
+ "mesh": {
+  "scale": 1.0,
+  "dofs": 58924,
+  "tets": 268253,
+  "tets_per_body": {
+   "base": 61683,
+   "cover": 11598,
+   "pcb": 13260,
+   "chip": 65206,
+   "chip_slab": 73247,
+   "pcb_kapitza": 19110,
+   "pcb_pressed": 17715,
+   "seam": 6434
+  }
+ },
+ "slab_heat_capacity": "none (as the interfaces in cryo_thermal.py)",
+ "environment": {
+  "python": "3.12.16",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "dolfinx": "0.10.0",
+  "ufl": "2025.2.1",
+  "numpy": "2.5.5",
+  "conda_env": "fenicsx",
+  "jit_compiler": "MinGW-w64 gcc via scripts/fenicsx_win_mingw.py"
+ },
+ "validation": {
+  "time_step_convergence": "not checked (same time grid as the cryo_thermal run)"
+ },
+ "purpose": "300 K -> 10 mK cooldown, reconstructed XLD MXC profile (FEniCSx re-solve of the movie run)",
+ "parent_run": "20261205T132633Z_design6_rt_cooldown (cryo_thermal.py)",
+ "materials": "full_range_materials tables (MaterialTable interpolation from cryo_thermal.py)",
+ "mxc_profile": "Bluefors XLD-class MXC profile RECONSTRUCTED from the BF-XLD-series user manual v1.5.0 text, Sec. 4.2 (pulse-tube precool 10-12 h for the 50 K / 4 K shields, DR cooled through the gas heat switches; example curve: still reaches 15 K at ~18 h, then >1 h pulse pre-cooling, condensing, circulation) and the Bluefors cooldown spec (24 h guaranteed / 22 h expected to base for an empty system). Not a measured log; an experiment-loaded fridge is slower. Replace with the user's XLD400 MXC log.",
+ "wall_time_s": 3064.5
+}

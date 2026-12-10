@@ -1,0 +1,66 @@
+# FreeCAD 1.1 GUI macro: save a colored copy of the light-tight 24-port assembly.
+# freecadcmd (freecad_assembly_check.py) cannot store view colors, so assembly_lighttight.FCStd opens all grey.
+# Run (from this folder):  "C:/Program Files/FreeCAD 1.1/bin/freecad.exe" freecad_colorize.FCMacro
+# Writes output/freecad/assembly_lighttight_color.FCStd (adds the L3 striplines), then quits.
+
+import os
+import traceback
+
+import FreeCAD as App
+import FreeCADGui as Gui
+import Part
+
+HERE = os.getcwd()
+SRC = os.path.join(HERE, "output", "freecad", "assembly_lighttight.FCStd")
+DST = os.path.join(HERE, "output", "freecad", "assembly_lighttight_color.FCStd")
+LOG = os.path.join(HERE, "output", "freecad", "colorize.log")
+
+# name: (RGB, transparency %, label)
+STYLE = {
+    "cu_base": ((0.85, 0.50, 0.25), 0, "Cu base (OFHC)"),
+    "cu_cover": ((0.85, 0.50, 0.25), 70, "Cu cover plate"),
+    "al_cap": ((0.75, 0.78, 0.85), 60, "Al 1100 qubit cap"),
+    "pcb_dielectric": ((0.10, 0.45, 0.20), 0, "PCB RO4350B dielectric"),
+    "pcb_vias": ((1.00, 0.80, 0.00), 0, "PCB plated vias (460)"),
+    "pcb_plated_edge": ((1.00, 0.55, 0.00), 0, "PCB plated cutout wall"),
+    "pcb_traces": ((0.65, 0.20, 0.90), 0, "PCB L3 striplines"),
+    "indium_wire": ((0.30, 0.55, 1.00), 0, "Indium gasket wire"),
+    "si_chip": ((0.35, 0.35, 0.45), 0, "Si chip 10 x 10 mm"),
+    "smp_x24": ((0.95, 0.85, 0.30), 0, "SMP connectors (24)"),
+}
+
+
+def log(msg):
+    with open(LOG, "a", encoding="utf-8") as f:
+        f.write(msg + "\n")
+
+
+open(LOG, "w").close()
+try:
+    doc = App.openDocument(SRC)
+    tr = os.path.join(HERE, "output", "step", "pcb_traces_lighttight.step")
+    if doc.getObject("pcb_traces") is None and os.path.exists(tr):
+        s = Part.Shape()
+        s.read(tr)
+        doc.addObject("Part::Feature", "pcb_traces").Shape = s
+    doc.recompute()
+    gdoc = Gui.getDocument(doc.Name)
+    for name, (rgb, transp, label) in STYLE.items():
+        o = doc.getObject(name)
+        if o is None:
+            log(f"missing {name}")
+            continue
+        o.Label = label
+        vo = gdoc.getObject(name)
+        vo.ShapeColor = rgb
+        vo.LineColor = (0.15, 0.15, 0.15)
+        vo.Transparency = transp
+        vo.Visibility = True
+    doc.saveAs(DST)
+    log(f"saved {DST}")
+except Exception:
+    log(traceback.format_exc())
+finally:
+    for d in list(App.listDocuments()):
+        App.closeDocument(d)
+    Gui.getMainWindow().close()

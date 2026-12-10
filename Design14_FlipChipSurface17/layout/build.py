@@ -815,6 +815,25 @@ def build_flipchip_surface_d(d: int, overrides: dict | None = None,
         # --- C-tier GDS ---
         lib_c = gdstk.Library(unit=1e-6, precision=1e-9)
         c_bump_cell = _build_bump_launch_cell(lib_c, 'IBL_G78_CTIER', draw_bumps=True)
+        # Build standard Qiskit Metal LaunchpadWirebond cell (pin 'tie' shifted to (0,0), pointing +X inward)
+        from qiskit_metal.qlibrary.terminations.launchpad_wb import LaunchpadWirebond
+        lp_design = designs.DesignPlanar()
+        lp_comp = LaunchpadWirebond(lp_design, 'LP_STD', options=dict(
+            pos_x='0mm', pos_y='0mm', orientation='0',
+            trace_width='10um', trace_gap='6um',
+            pad_width='200um', pad_height='200um', pad_gap='120um',
+            taper_height='200um', lead_length='25um',
+        ))
+        tie_x_um = float(lp_comp.pins['tie']['middle'][0]) * um  # +25.0 um
+        lp_cell = lib_c.new_cell('METAL_LAUNCHPAD_WB')
+        for _, row in lp_design.qgeometry.tables['poly'].iterrows():
+            pts_lp = [(x * um - tie_x_um, y * um) for x, y in row['geometry'].exterior.coords]
+            lp_cell.add(gdstk.Polygon(pts_lp, layer=(2 if row['subtract'] else 1)))
+        lp_wb_offset_mm = 0.325  # Center of 200x200 um wirebond pad outward from pin 'tie'
+        lp_manifest = []
+        side_rot_deg = {'W': 0.0, 'E': 180.0, 'S': 90.0, 'N': -90.0}
+        side_out_vec = {'W': (-1.0, 0.0), 'E': (1.0, 0.0), 'S': (0.0, -1.0), 'N': (0.0, 1.0)}
+
         c_top = lib_c.new_cell(f'DESIGN14_D{d}_CTIER')
         c_top.add(gdstk.rectangle((-c_half * um, -c_half * um), (c_half * um, c_half * um), layer=99))
         # Q-tier footprint outline on L98 (reference only)
@@ -828,24 +847,40 @@ def build_flipchip_surface_d(d: int, overrides: dict | None = None,
             pts_um = [(x * um, y * um) for x, y in rd['pts']]
             c_top.add(gdstk.FlexPath(pts_um, 10.0, bend_radius=FILLET_RO_MM * um, layer=1))
             c_top.add(gdstk.FlexPath(pts_um, 22.0, bend_radius=FILLET_RO_MM * um, layer=2))
-        # Horizontal Purcell buses + E/W feedline launch pads
-        for pb in purcell_buses.values():
-            y_um = pb['y'] * um
+        # Horizontal Purcell buses + E/W Qiskit Metal LaunchpadWirebond ports
+        for pb_name, pb in purcell_buses.items():
+            y_mm = pb['y']
+            y_um = y_mm * um
             c_top.add(gdstk.FlexPath([(pb['x0'] * um, y_um), (pb['x1'] * um, y_um)], 10.0, layer=1))
             c_top.add(gdstk.FlexPath([(pb['x0'] * um, y_um), (pb['x1'] * um, y_um)], 22.0, layer=2))
-            for xp in (pb['x0'], pb['x1']):
-                c_top.add(gdstk.rectangle((xp * um - 120.0, y_um - 90.0), (xp * um + 120.0, y_um + 90.0), layer=1))
-        # Control CPWs + perimeter launch pads
+            for xp, side in ((pb['x0'], 'W'), (pb['x1'], 'E')):
+                c_top.add(gdstk.Reference(lp_cell, (xp * um, y_um), rotation=math.radians(side_rot_deg[side])))
+                ox_s, oy_s = side_out_vec[side]
+                lp_manifest.append({
+                    'name': f'{pb_name}_{side}', 'side': side, 'role': 'Purcell Feedline',
+                    'pin_mm': [round(xp, 4), round(y_mm, 4)],
+                    'wb_center_mm': [round(xp + ox_s * lp_wb_offset_mm, 4), round(y_mm + oy_s * lp_wb_offset_mm, 4)],
+                })
+        # Control CPWs + perimeter Qiskit Metal LaunchpadWirebond ports
         for nm, poly in routed_poly.items():
             pts_um = [(x * um, y * um) for x, y in poly]
             c_top.add(gdstk.FlexPath(pts_um, 10.0, bend_radius=FILLET_CTL_MM * um, layer=1))
             c_top.add(gdstk.FlexPath(pts_um, 22.0, bend_radius=FILLET_CTL_MM * um, layer=2))
         for side, pool in pad_pools_by_side.items():
+            ox_s, oy_s = side_out_vec[side]
+            rot_r = math.radians(side_rot_deg[side])
             for (px, py), _de, pid in pool:
                 if pid not in used_pads:
                     continue
-                pw, ph = (95.0, 125.0) if side in ('N', 'S') else (125.0, 95.0)
-                c_top.add(gdstk.rectangle((px * um - pw, py * um - ph), (px * um + pw, py * um + ph), layer=1))
+                c_top.add(gdstk.Reference(lp_cell, (px * um, py * um), rotation=rot_r))
+                lp_manifest.append({
+                    'name': pid, 'side': side, 'role': 'XY/Flux Ctl',
+                    'pin_mm': [round(px, 4), round(py, 4)],
+                    'wb_center_mm': [round(px + ox_s * lp_wb_offset_mm, 4), round(py + oy_s * lp_wb_offset_mm, 4)],
+                })
+        lp_json_path = DESIGN / 'gds' / f'Design14_d{d}_launchpads.json'
+        with open(lp_json_path, 'w', encoding='utf-8') as f_lp:
+            json.dump(lp_manifest, f_lp, indent=2)
         # Matching Design15-validated IndiumBumpLaunch (g78) on C-tier: Flux-only L31 signal + L30 GSG ground
         for _nm, _xm, _ym, is_horiz, bx, by, d_s in flux_bumps:
             _q_ori, c_ori = _flux_bump_orientations(is_horiz, d_s)

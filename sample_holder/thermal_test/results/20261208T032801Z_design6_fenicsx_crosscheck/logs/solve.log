@@ -1,0 +1,61 @@
+== level 1.0:1: mesh scale 1.0, P1
+  base: 1 volume(s), 2240.9908 mm^3
+  cover: 1 volume(s), 3117.4442 mm^3
+  pcb: 1 volume(s), 335.0373 mm^3
+  chip: 1 volume(s), 50.0000 mm^3
+  chip_slab: 1 volume(s), 14.7434 mm^3
+  pcb_kapitza: 1 volume(s), 22.3504 mm^3
+  pcb_pressed: 1 volume(s), 22.3504 mm^3
+  seam: 1 volume(s), 5.8856 mm^3
+  mesh: 58924 vertices, 268253 tets, 18.1 s
+  tets per body: {'base': 61683, 'cover': 11598, 'pcb': 13260, 'chip': 65206, 'chip_slab': 73247, 'pcb_kapitza': 19110, 'pcb_pressed': 17715, 'seam': 6434}
+  areas mm^2: {'bath': 1272.85, 'chip_top': 100.0, 'chip_glue': 36.86, 'chip_slab_bottom': 36.86, 'pcb_base': 424.03, 'pcb_slab_bottom': 448.9, 'seam': 294.94, 'seam_bottom': 294.94} coax ring 29.67
+    newton 0: alpha=1.000 max|dT|/T=4.97e-01
+    newton 1: alpha=1.000 max|dT|/T=2.03e-01
+    newton 2: alpha=1.000 max|dT|/T=1.01e-01
+    newton 3: alpha=1.000 max|dT|/T=1.97e-02
+    newton 4: alpha=1.000 max|dT|/T=6.62e-04
+    newton 5: alpha=1.000 max|dT|/T=7.23e-07
+    newton 6: alpha=1.000 max|dT|/T=8.61e-13
+  T_chip_max = 14.702040 mK, PCB max dT = 2.033 uK, balance 2.1e-12, 7 it
+== level 0.7:1: mesh scale 0.7, P1
+  base: 1 volume(s), 2240.9908 mm^3
+  cover: 1 volume(s), 3117.4442 mm^3
+  pcb: 1 volume(s), 335.0373 mm^3
+  chip: 1 volume(s), 50.0000 mm^3
+  chip_slab: 1 volume(s), 14.7434 mm^3
+  pcb_kapitza: 1 volume(s), 22.3504 mm^3
+  pcb_pressed: 1 volume(s), 22.3504 mm^3
+  seam: 1 volume(s), 5.8856 mm^3
+  mesh: 129264 vertices, 623176 tets, 30.2 s
+  tets per body: {'base': 134259, 'cover': 23488, 'pcb': 25741, 'chip': 145534, 'chip_slab': 212215, 'pcb_kapitza': 34679, 'pcb_pressed': 34540, 'seam': 12720}
+  areas mm^2: {'bath': 1266.59, 'chip_top': 100.0, 'chip_glue': 36.86, 'chip_slab_bottom': 36.86, 'pcb_base': 423.41, 'pcb_slab_bottom': 448.35, 'seam': 294.62, 'seam_bottom': 294.62} coax ring 25.72
+    newton 0: alpha=1.000 max|dT|/T=4.97e-01
+    newton 1: alpha=1.000 max|dT|/T=2.03e-01
+    newton 2: alpha=1.000 max|dT|/T=1.01e-01
+    newton 3: alpha=1.000 max|dT|/T=1.97e-02
+    newton 4: alpha=1.000 max|dT|/T=6.62e-04
+    newton 5: alpha=1.000 max|dT|/T=7.23e-07
+    newton 6: alpha=1.000 max|dT|/T=8.62e-13
+  T_chip_max = 14.702187 mK, PCB max dT = 2.034 uK, balance 2.0e-12, 7 it
+T_chip_max by level: {'1.0:1': 14.70204, '0.7:1': 14.702187} mK
+analytic 1D glue check: {'cryo_thermal_area': 14.660165, 'fenicsx_area': 14.696519} mK
+comparison (last level 0.7:1):
+  T_chip_max: cryo_thermal 14.665536 mK, fenicsx 14.702187 mK, rise diff +0.79 %
+  T_chip_top_mean: cryo_thermal 14.662067 mK, fenicsx 14.698832 mK, rise diff +0.79 %
+  T_chip_bottom_glued: cryo_thermal 14.659906 mK, fenicsx 14.696559 mK, rise diff +0.79 %
+  T_pedestal: cryo_thermal 10.002026 mK, fenicsx 10.002028 mK, rise diff +0.09 %
+  T_base_seam: cryo_thermal 10.002009 mK, fenicsx 10.002009 mK, rise diff -0.02 %
+  T_cover_seam: cryo_thermal 10.000408 mK, fenicsx 10.000407 mK, rise diff -0.11 %
+  T_coldface: cryo_thermal 10.000400 mK, fenicsx 10.000400 mK, rise diff +0.00 %
+  base_max: cryo_thermal 10.002039 mK, fenicsx 10.002043 mK, rise diff +0.20 %
+  cover_max: cryo_thermal 10.000411 mK, fenicsx 10.000410 mK, rise diff -0.29 %
+  pcb_max: cryo_thermal 10.002031 mK, fenicsx 10.002034 mK, rise diff +0.13 %
+  chip_max: cryo_thermal 14.665536 mK, fenicsx 14.702187 mK, rise diff +0.79 %
+  dT cold_plate_contact: cryo_thermal 4.0049e-07 K, fenicsx 4.0049e-07 K, +0.00 %
+  dT back_shell_bulk: cryo_thermal 7.1083e-09 K, fenicsx 6.6510e-09 K, -6.43 %
+  dT seam_contact: cryo_thermal 1.6018e-06 K, fenicsx 1.6018e-06 K, +0.00 %
+  dT base_bulk: cryo_thermal 1.6689e-08 K, fenicsx 1.8945e-08 K, +13.52 %
+  dT ge_glue_interface: cryo_thermal 4.6579e-03 K, fenicsx 4.6945e-03 K, +0.79 %
+  dT chip_bulk_to_hottest: cryo_thermal 5.6301e-06 K, fenicsx 5.6284e-06 K, -0.03 %
+done in 323.4 s -> C:\Users\zx123\Desktop\Metal-agnet-main\sample_holder\thermal_test\results\20261208T032801Z_design6_fenicsx_crosscheck

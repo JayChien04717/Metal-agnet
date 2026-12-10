@@ -17,7 +17,7 @@ import matplotlib.patches as patches
 import matplotlib.pyplot as plt
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent / " common\))
+sys.path.insert(0, str(HERE.parent / "common"))
 import rf_pcb_utils as rfu  # noqa: E402
 
 PARAMS_PATH = HERE / "package_params.json"
@@ -86,6 +86,8 @@ def build_and_export(par, ports):
     gnd_vias = []
     extra_sig_vias = []
     smd_footprints = []
+    fcu_launchpads = []
+    fcu_segments = []
     silk_labels = []
 
     for pt_info in ports:
@@ -97,12 +99,17 @@ def build_and_export(par, ports):
 
         if side in ("N", "S"):
             sgn = 1.0 if side == "N" else -1.0
-            raw_pts = [tuple(p_via), (p_via[0], sgn * 11.5), (p_smp[0], sgn * 20.5), tuple(p_smp)]
+            # Exit SMP straight radially inward past the r=2.10 mm 8-via GND cage before bending
+            raw_pts = [tuple(p_via), (p_via[0], sgn * 10.5), (p_smp[0], sgn * 18.8), tuple(p_smp)]
+            pad_w, pad_h = 0.25, 0.55
+            sx_off, sy_off = 0.0, -sgn * 3.7
         else:
             sgn = 1.0 if side == "E" else -1.0
-            raw_pts = [tuple(p_via), (sgn * 11.5, p_via[1]), (sgn * 20.5, p_smp[1]), tuple(p_smp)]
+            raw_pts = [tuple(p_via), (sgn * 10.5, p_via[1]), (sgn * 18.8, p_smp[1]), tuple(p_smp)]
+            pad_w, pad_h = 0.55, 0.25
+            sx_off, sy_off = -sgn * 3.7, 0.0
 
-        cl = rfu.fillet_polyline(raw_pts, radius=1.2, n_arc=8)
+        cl = rfu.fillet_polyline(raw_pts, radius=1.0, n_arc=8)
         sig_poly, ko_poly = rfu.build_tapered_cpwg_polygons(
             cl, w_start=sl_w, g_start=0.25, pad_len_start=0.3, taper_len_start=0.3, w_main=sl_w, g_main=0.25,
         )
@@ -111,23 +118,35 @@ def build_and_export(par, ports):
             "signal_poly": sig_poly, "keepout_poly": ko_poly,
         }
 
+        # Top-side (F.Cu) wirebond launchpad + short launch trace to coaxial via
+        fcu_launchpads.append({
+            "name": f"WB_{nm}", "net": nm, "x": p_pcb[0], "y": p_pcb[1],
+            "w_mm": pad_w, "h_mm": pad_h, "layer": "F.Cu",
+        })
+        fcu_segments.append({
+            "net": nm, "start": tuple(p_pcb), "end": tuple(p_via),
+            "width_mm": sl_w, "layer": "F.Cu",
+        })
+
         # Chip-side & SMP-side coaxial signal vias + 4x/8x GND cage vias
         extra_sig_vias.append({"net": nm, "x": p_via[0], "y": p_via[1], "drill_mm": 0.20, "pad_mm": 0.45})
         extra_sig_vias.append({"net": nm, "x": p_smp[0], "y": p_smp[1], "drill_mm": 0.25, "pad_mm": 0.50})
         for ang in (45, 135, 225, 315):
             r = math.radians(ang)
-            gnd_vias.append((p_via[0] + 0.70 * math.cos(r), p_via[1] + 0.70 * math.sin(r)))
+            gnd_vias.append((p_via[0] + 0.85 * math.cos(r), p_via[1] + 0.85 * math.sin(r)))
         for k_g in range(8):
             ang = math.radians(k_g * 45.0 + 22.5)
             gnd_vias.append((p_smp[0] + 2.10 * math.cos(ang), p_smp[1] + 2.10 * math.sin(ang)))
 
         smd_footprints.append({
             "name": f"J_{nm}", "net": nm, "x": p_smp[0], "y": p_smp[1],
+            "layer": "B.Cu",
+            "body_size_mm": smp_cfg["gnd_pad_size_mm"],
             "sig_pad_diam_mm": smp_cfg["center_pad_diameter_mm"],
             "gnd_pad_size_mm": 1.45,
             "gnd_pad_offset_mm": 1.85,
         })
-        silk_labels.append((nm, p_smp[0], p_smp[1] + (3.6 if side == "N" else (-3.6 if side == "S" else 0.0))))
+        silk_labels.append((nm, p_smp[0] + sx_off, p_smp[1] + sy_off, "B.SilkS"))
 
     # Perimeter GND stitching vias (inside 54x54 mm board)
     lim_v = px / 2.0 - 1.6
@@ -139,13 +158,46 @@ def build_and_export(par, ports):
             gnd_vias.append((x, float(y)))
     gnd_vias = rfu.deduplicate_points(gnd_vias, min_dist=0.55)
 
+    # Hard geometric DRC filter: remove any GND via violating clearance to any signal trace, pad, signal via, or hole
+    from shapely.geometry import LineString, Point
     mh_pos = [tuple(m) for m in pcb_cfg["mounting_holes"]["positions_mm"]]
+    sig_lines = [LineString(td["centerline"]) for td in traces_dict.values()]
+    sig_lines.extend(LineString([s["start"], s["end"]]) for s in fcu_segments)
+    via_pad_r = 0.25  # 0.50 mm GND via pad diameter -> 0.25 mm radius
+    min_cu_clr = 0.20  # >= 0.20 mm copper-to-copper clearance (exceeds 0.15 mm fab DRC)
+    min_line_dist = via_pad_r + 0.5 * sl_w + min_cu_clr  # 0.575 mm center-to-centerline
+
+    filtered_gnd_vias = []
+    for vx, vy in gnd_vias:
+        p = Point(vx, vy)
+        if abs(vx) > px / 2.0 - 0.8 or abs(vy) > py / 2.0 - 0.8:
+            continue
+        if abs(vx) < cx / 2.0 + 0.55 and abs(vy) < cy / 2.0 + 0.55:
+            continue
+        if any(ls.distance(p) < min_line_dist for ls in sig_lines):
+            continue
+        if any(math.hypot(vx - sv["x"], vy - sv["y"]) < (via_pad_r + 0.5 * sv["pad_mm"] + min_cu_clr) for sv in extra_sig_vias):
+            continue
+        if any(math.hypot(vx - mx, vy - my) < (via_pad_r + 1.8 + min_cu_clr) for mx, my in mh_pos):
+            continue
+        filtered_gnd_vias.append((vx, vy))
+    gnd_vias = filtered_gnd_vias
     rfu.export_kicad_pcb_generic(
         OUT_DIR / "chip10mm_24port.kicad_pcb",
         board_x_mm=px, board_y_mm=py, cutout_x_mm=cx, cutout_y_mm=cy, thickness_mm=pt,
         traces=traces_dict, vias=gnd_vias, via_drill_mm=0.25, via_pad_mm=0.50,
         mounting_holes=mh_pos, mh_drill_mm=pcb_cfg["mounting_holes"]["drill_mm"], mh_pad_mm=3.6,
-        silk_labels=silk_labels, num_layers=4, extra_signal_vias=extra_sig_vias, smd_smp_footprints=smd_footprints,
+        silk_labels=silk_labels, num_layers=4, extra_signal_vias=extra_sig_vias,
+        smd_smp_footprints=smd_footprints, smd_pads=fcu_launchpads, extra_segments=fcu_segments,
+        emit_signal_zones=False,
+    )
+    rfu.export_easyeda_pcb_json(
+        OUT_DIR / "chip10mm_24port_easyeda.json",
+        board_x_mm=px, board_y_mm=py, cutout_x_mm=cx, cutout_y_mm=cy,
+        traces=traces_dict, vias=gnd_vias, via_drill_mm=0.25, via_pad_mm=0.50,
+        mounting_holes=mh_pos, mh_drill_mm=pcb_cfg["mounting_holes"]["drill_mm"], mh_pad_mm=3.6,
+        silk_labels=silk_labels, num_layers=4, extra_signal_vias=extra_sig_vias,
+        smd_smp_footprints=smd_footprints, smd_pads=fcu_launchpads, extra_segments=fcu_segments,
     )
     rfu.export_dxf_generic(
         OUT_DIR / "chip10mm_24port.dxf",

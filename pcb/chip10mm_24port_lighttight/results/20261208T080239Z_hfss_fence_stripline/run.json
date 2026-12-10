@@ -1,0 +1,94 @@
+{
+  "run_id": "20261208T080239Z_hfss_fence_stripline",
+  "status": "completed",
+  "validation_status": "converged_adaptive (all 3 cases dS < 0.005 at passes 2 and 3; final dS 6.6e-4 / 6.6e-4 / 6.7e-4). Via-only S11 is at or below the numerical floor set by the bare line (-51 dB at 6 GHz); treat S11 differences below -50 dB as noise.",
+  "started_at": "2026-12-08T08:02:39.046871+00:00",
+  "entrypoint": "pcb/chip10mm_24port_lighttight/hfss_fence_stripline.py",
+  "command": [
+    "pcb/chip10mm_24port_lighttight/hfss_fence_stripline.py"
+  ],
+  "python": "C:\\Users\\zx123\\miniforge3\\envs\\qmetal\\python.exe",
+  "inputs": [
+    {
+      "path": "pcb/chip10mm_24port_lighttight/package_params.json",
+      "sha256": "1674fe4b6460de7ba53310eb7112d485aed52655a7c4332c16e5fbd50b9dbac0"
+    },
+    {
+      "path": "pcb/chip10mm_24port_lighttight/output/chip10mm_24port_lighttight.kicad_pcb",
+      "sha256": "95061ae57be73e4db47866172bd5e7d58fded4f7ef4c4d3dfb35b37bfa52de3d"
+    },
+    {
+      "path": "pcb/chip10mm_24port/output/chip10mm_24port.kicad_pcb",
+      "sha256": "844d30da3d0a7413a643b53dc93099c8d2ae34e44c9a0d1357a29524c0bb8751"
+    }
+  ],
+  "geometry": {
+    "eps_r": 3.48,
+    "tan_delta": 0.0037,
+    "b_mm": 0.543,
+    "trace_w_mm": 0.2,
+    "trace_t_mm": 0.035,
+    "trace_z_mm": 0.254,
+    "y_trace_mm": 0.65,
+    "x_range_mm": [
+      5.0,
+      11.0
+    ],
+    "half_width_mm": 1.3,
+    "via_r_mm": 0.125,
+    "vias_parent_xy_mm": [
+      [
+        7.195,
+        1.145
+      ],
+      [
+        7.195,
+        -0.155
+      ]
+    ],
+    "vias_new_xy_mm": [
+      [
+        8.05,
+        1.3
+      ],
+      [
+        8.05,
+        0.0
+      ]
+    ],
+    "type": "simulation geometry (L2-L4 stripline sandwich only)"
+  },
+  "solver": {
+    "aedt": "2021 R2 (AnsysEM21.2)",
+    "type": "HFSS DrivenModal, wave ports, outer faces PEC",
+    "adapt_freq": "12GHz",
+    "max_passes": 12,
+    "min_passes": 3,
+    "max_delta_s": 0.005,
+    "basis_order": 1,
+    "sweep": "Interpolating 1.0-12.0 GHz step 0.05 GHz",
+    "initial_mesh": {
+      "Trace_L3": "0.05 mm",
+      "vias": "0.05 mm"
+    },
+    "deviation_from_skill_defaults": "max passes 12 / dS 0.005 instead of 4 passes: small model, and the quantity of interest is a weak reflection (-30 to -50 dB) that the 4-pass default cannot resolve. Initial mesh 50 um (PCB scale) instead of the on-chip 10 um CPW default."
+  },
+  "finished_at": "2026-12-08T08:15:30.148199+00:00",
+  "wall_time_s": 734.7,
+  "outputs": [
+    "raw/*.s2p",
+    "raw/*_Zo_port1.csv",
+    "raw/*_convergence.conv",
+    "summaries/summary.json",
+    "figures/fence_stripline_sparams.png"
+  ],
+  "interpretation": {
+    "via_effect": "no resolvable effect: via-only S11 < -50 dB (floor), S21 phase shift <= 0.055 deg at 12 GHz, |S21| change < 0.005 dB",
+    "z0_finding": "wave-port Zo of the 0.200 mm L3 trace = 54.85 ohm at eps_r 3.48 (build_pcb closed-form estimate 50.33 ohm). Applies to the parent design too. Not caused by the fence.",
+    "not_validated": [
+      "eps_r 3.48 vs RO4350B design Dk 3.66 and cryogenic Dk",
+      "coax via transition at x = 6.70 and antipads not modelled",
+      "neighbour striplines replaced by PEC side walls at +/-1.3 mm"
+    ]
+  }
+}
