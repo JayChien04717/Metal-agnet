@@ -1,6 +1,6 @@
 # Skill: Cryogenic Superconducting Qubit RF PCB Design
 
-Design-agnostic rules for designing, verifying, and exporting cryogenic RF interposer PCBs (`10 mK` dilution refrigerator operation) that interface vertical SMD SMP connectors to superconducting qubit chips via wirebonds. Put chip-specific port maps, dimensions, and run records inside each target package folder under `pcb/`.
+Design-agnostic rules for designing, verifying, and exporting cryogenic RF interposer PCBs (`10 mK` dilution refrigerator operation) that interface vertical SMD SMP connectors to superconducting qubit chips via wirebonds. Put chip-specific port maps, dimensions, and run records inside each unified package folder under `sample_holder/<package>/`.
 
 - Sample holder mechanical, thermal, and IR shielding rules: [../holder/sample_holder_design.md](../holder/sample_holder_design.md)
 - HFSS / Q3D simulation defaults and `silicon_eps11p45` (`εr = 11.45`): [../em_simulation.md](../em_simulation.md)
@@ -47,26 +47,30 @@ Design-agnostic rules for designing, verifying, and exporting cryogenic RF inter
 
 ## 4. Parametric Single Source of Truth & Verification
 
-1. Store all stackup, trace, cutout, SMP, and fastener dimensions in `pcb/<package>/package_params.json`, and generate `.kicad_pcb`, `.dxf`, `ports_manifest.json`, and layout figures from `build_pcb.py`.
-2. Run automated trace/via/pad DRC before handing `package_params.json` and `ports_manifest.json` to `sample_holder/<package>/build_sample_holder.py`.
-3. Verify broadband `S21 / S11` (`1–12 GHz`), adjacent-port crosstalk, and 2D XY/XZ `|E|` and `|H|` field distributions in HFSS (`pcb/hfss_sim/`) with `silicon_eps11p45` (`εr = 11.45`) and explicit length-based initial meshes.
+1. Store all stackup, trace, cutout, SMP, and fastener dimensions in `sample_holder/<package>/package_params.json`, and generate `.kicad_pcb`, `.dxf`, `ports_manifest.json`, and layout figures from `build_pcb.py`.
+2. Run automated trace/via/pad DRC before running `sample_holder/<package>/build_sample_holder.py`.
+3. Verify broadband `S21 / S11` (`1–12 GHz`), adjacent-port crosstalk, and 2D XY/XZ `|E|` and `|H|` field distributions in HFSS (`sample_holder/hfss_sim/`) with `silicon_eps11p45` (`εr = 11.45`) and explicit length-based initial meshes.
 
 ---
 
 ## 5. Standard Package Directory Layout & Required Documentation
 
-Every package folder under `pcb/<package>/` must follow one uniform layout so reviewers can inspect it directly on GitHub:
+Every unified cryogenic package folder under `sample_holder/<package>/` holds both its Sample Holder and RF PCB together so reviewers can inspect everything in one click on GitHub:
 
 ```text
-pcb/<package>/
-├── README.md              # Key specs table, embedded fig/pcb_layout.png (+ stackup/fence/HFSS figs), matching holder link, rebuild command
-├── build_pcb.py           # Parametric KiCad / DXF / DRC builder
-├── package_params.json    # Single source of truth shared with sample_holder/<package>/
+sample_holder/<package>/
+├── README.md              # Unified specs table + embedded datasheet, exploded view, cross-section, PCB layout & HFSS results
+├── package_params.json    # Single source of truth shared by build_pcb.py and build_sample_holder.py
+├── build_pcb.py           # Parametric KiCad / DXF / DRC builder (uses sample_holder/common/rf_pcb_utils.py)
+├── build_sample_holder.py # Parametric build123d CAD builder (uses sample_holder/common/cad_utils.py)
 ├── fig/
-│   └── pcb_layout.png     # Required 2D multi-layer layout with mm dimensions and port map (+ optional stackup / via-fence zoom figs)
+│   ├── datasheet.png      # Required: 1-page commercial holder datasheet with mm dimensions
+│   ├── exploded_view.png  # Required: Dual-side (+Z / -Z) 3D PBR exploded view
+│   ├── cross_section.png  # Required: Annotated X-Z mechanical & cryogenic cross-section
+│   └── pcb_layout.png     # Required: 2D multi-layer PCB layout with mm dimensions & port map (+ optional stackup / fence figs)
 ├── scripts/               # Optional auxiliary STEP / FreeCAD / HFSS helper scripts (keep folder root clean)
 ├── results/               # Optional adopted HFSS run records (run.json, summaries/, figures/)
-└── output/                # Local only (gitignored: .kicad_pcb, .dxf, drc_report.json, ports_manifest.json)
+└── output/                # Local only (gitignored: .step, .stl, .kicad_pcb, .dxf, DRC, ports_manifest)
 ```
 
-- Do not leave superseded sibling PCB folders in `pcb/`; keep only the active revision for each port-count family and update `pcb/scripts/run_all.py` and `pcb/README.md` together.
+- Do not leave superseded sibling package folders in `sample_holder/`; keep only the active revision for each port-count family and keep `sample_holder/scripts/run_all.py` and `sample_holder/README.md` synchronized.

@@ -4,7 +4,7 @@
  "geometry": {
   "base_step": "../design6_8port/output/sample_holder_base.step",
   "cover_step": "../design6_8port/output/flush_cover_plate.step",
-  "package_params": "../../pcb/design6_8port/package_params.json",
+  "package_params": "../design6_8port/package_params.json",
   "chip_box_mm": {
    "x": 10.0,
    "y": 10.0,

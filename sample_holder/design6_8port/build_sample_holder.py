@@ -41,7 +41,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "common"))
 import cad_utils as cu  # noqa: E402
 
-PARAMS_PATH = HERE.parents[1] / "pcb" / "design6_8port" / "package_params.json"
+PARAMS_PATH = HERE / "package_params.json"
 OUT_DIR = HERE / "output"
 
 RIM_H = 3.3

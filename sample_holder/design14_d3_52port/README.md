@@ -1,23 +1,22 @@
-# Design14 (`d = 3`) — 52-Port Flip-Chip Surface-17 Sample Holder
+# Design14 (`d = 3`) — 52-Port Flip-Chip Cryogenic Package (Holder + RF PCB)
 
-High-density 52-port cryogenic sample holder for the `d = 3` Surface-17 flip-chip processor (`24 × 24 mm` C-tier + `12 × 12 mm` Q-tier), paired with [`pcb/design14_d3_52port/`](../../pcb/design14_d3_52port/) and directly compatible with [`../radiation_shield_xld400/`](../radiation_shield_xld400/).
+Unified 52-port cryogenic sample holder & 4-layer `Rogers RO4350B` hybrid CPWG/stripline RF interposer PCB for the `d = 3` Surface-17 flip-chip processor (`24 × 24 mm` C-tier + `12 × 12 mm` Q-tier), directly compatible with [`../radiation_shield_xld400/`](../radiation_shield_xld400/).
 
 ## Key Specifications
 
-| Parameter | Value | Notes |
+| Category | Parameter | Value |
 |---|---|---|
-| Outer Dimensions | `108.0 × 98.0 × 7.30 mm` | Au-plated OFHC Cu monoblock + bare Al 1100 SC cap (`0.10 mm` recessed) |
-| Total Mass | `395.50 g` (`-65.2%` vs. solid Cu) | Real 3-axis CNC R-fillets, `0.00000 mm³` interference verified |
-| Ports / Connectors | `52×` bottom Non-Mag Vertical SMD SMP | 2-row staggered perimeter array (`9.0 mm` min pitch) |
-| Cavity & Mode Posts | `28.0 × 28.0 × 2.0 mm` | `8×` grounded Al mode-suppression posts + Indium wire gasket |
-| Fridge Mount | `4× Ø3.4 mm` M3 thru-holes (`100 × 60 mm`) | Direct Bluefors MXC grid & XLD400 radiation shield carrier ring |
-| Matching PCB | [`pcb/design14_d3_52port/`](../../pcb/design14_d3_52port/) | 4-layer RO4350B CPWG + buried stripline, Ni-free ImAg |
+| **Sample Holder** | Outer Dimensions / Mass | `108.0 × 98.0 × 7.30 mm` · **`395.50 g`** (`-65.2%` vs. solid Cu) |
+| **Housing & Cap** | Materials | Au-plated OFHC Cu monoblock + bare Al 1100 SC cap (`8×` grounded mode posts) |
+| **RF PCB** | Stackup & Finish | 4-layer `1.05 mm` RO4350B (`88 × 88 mm`), `L1 CPWG + L3 stripline`, Ni-free **ImAg** |
+| **Connectors** | Bottom Vertical Launch | `52×` Non-Mag Vertical SMD SMP (2-row staggered perimeter, `9.0 mm` min pitch) |
+| **Fridge Mount** | Cold-Plate Grid | `4× Ø3.4 mm` M3 thru-holes (`100 × 60 mm`: Bluefors MXC & XLD400 shield carrier) |
 
 ## 1. Dimensions & Technical Datasheet
 
-![Design14 52-Port Datasheet and Orthographic Dimensions](fig/datasheet.png)
+![Design14 52-Port Datasheet](fig/datasheet.png)
 
-## 2. 3D PBR Exploded View (Top-Down & Bottom-Up)
+## 2. 3D PBR Exploded View
 
 ![Design14 52-Port 3D Exploded View](fig/exploded_view.png)
 
@@ -25,9 +24,16 @@ High-density 52-port cryogenic sample holder for the `d = 3` Surface-17 flip-chi
 
 ![Design14 52-Port Cross-Section](fig/cross_section.png)
 
-## Rebuild (`qmetal` environment)
+## 4. RF PCB Layout & 4-Layer Stackup
+
+![Design14 52-Port PCB Layout](fig/pcb_layout.png)
+
+![Design14 4-Layer Stackup Schematic](fig/stackup_4layer_schematic.png)
+
+## 5. Rebuild (`qmetal` environment)
 
 ```powershell
+python sample_holder/design14_d3_52port/build_pcb.py
 python sample_holder/design14_d3_52port/build_sample_holder.py
 python sample_holder/scripts/audit_mechanical_dfm.py
 ```

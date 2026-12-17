@@ -35,7 +35,7 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parents[1]
 ROOT = HERE.parents[1]
-sys.path[:0] = [str(ROOT / "code" / "general"), str(ROOT / "code" / "aedt"), str(ROOT / "pcb" / "hfss_sim")]
+sys.path[:0] = [str(ROOT / "code" / "general"), str(ROOT / "code" / "aedt"), str(ROOT / "sample_holder" / "hfss_sim")]
 import project_paths  # noqa: E402
 
 project_paths.configure(__file__)
@@ -155,7 +155,7 @@ def main():
     for d in (raw, summ, figs, code):
         d.mkdir(parents=True, exist_ok=True)
     shutil.copy2(__file__, code / Path(__file__).name)
-    shutil.copy2(ROOT / "pcb" / "hfss_sim" / "sim_pcb_to_chip_s21_field.py", code / "sim_pcb_to_chip_s21_field.py")
+    shutil.copy2(ROOT / "sample_holder" / "hfss_sim" / "sim_pcb_to_chip_s21_field.py", code / "sim_pcb_to_chip_s21_field.py")
     inputs = [HERE / "package_params.json", HERE / "output" / "chip10mm_24port_lighttight.kicad_pcb",
               ROOT / "pcb" / "chip10mm_24port" / "output" / "chip10mm_24port.kicad_pcb"]
     record = {
