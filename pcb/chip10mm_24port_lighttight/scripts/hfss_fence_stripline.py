@@ -33,7 +33,7 @@ from pathlib import Path
 
 import numpy as np
 
-HERE = Path(__file__).resolve().parent
+HERE = Path(__file__).resolve().parents[1]
 ROOT = HERE.parents[1]
 sys.path[:0] = [str(ROOT / "code" / "general"), str(ROOT / "code" / "aedt"), str(ROOT / "pcb" / "hfss_sim")]
 import project_paths  # noqa: E402

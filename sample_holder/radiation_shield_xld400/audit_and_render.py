@@ -56,7 +56,7 @@ def run_brep_audit():
     z_ad_bot = z_deck_bot - brs.SPEC["cold_stage"]["adapter_t_mm"]
     _, h52_mech = brs.load_inverted_holder("design14_d3_52port", z_deck_bot, include_pcb_and_smps=False)
     holder_52p_mech = Compound(children=h52_mech, label="holder_52p_mech")
-    holder_24p_mech, _ = brs.load_inverted_holder("chip10mm_24port", z_ad_bot, include_pcb_and_smps=False)
+    holder_24p_mech, _ = brs.load_inverted_holder("chip10mm_24port_lighttight", z_ad_bot, include_pcb_and_smps=False)
     rf_cables, coax_solids, route_paths = brs.build_demo_rf_cables(z_deck_bot)
 
     pairs = [

@@ -14,7 +14,7 @@ Parametric `build123d` / OpenCASCADE 3D CAD suite for a **lightweight (`6.16 kg`
 - **Full Inverted 52-Port Sample Holder + 8 Demo RF Coax Assemblies (`12_demo_rf_coax_cables`):**
   - **Direct mount:** [`design14_d3_52port`](../design14_d3_52port/) (`108×98 mm`, full 4-layer PCB + 52 gold SMD vertical SMPs + C-tier/Q-tier Flip-Chip + Local SC Al Qubit Cap).
   - **8× Demo UT-047 (`Ø1.19 mm`) Semi-Rigid RF Coax Assemblies:** 2 per quadrant (1 outer-row + 1 inner-row SMP), exact `R = 2.6 mm` filleted 3D bends from gold SMP female plugs through the labyrinth into the 72 mm open lowering zone to gold SMA connectors (`>= 2.81 mm` verified 3D clearance to all labyrinth/hub walls).
-  - **Bolt-in Sub-Adapters (`07`, `08`):** Also supports [`chip10mm_24port`](../chip10mm_24port/), [`design6_8port`](../design6_8port/), and [`design5_2port`](../design5_2port/).
+  - **Bolt-in Sub-Adapters (`07`, `08`):** Also supports [`chip10mm_24port_lighttight`](../chip10mm_24port_lighttight/), [`design6_8port`](../design6_8port/), and [`design5_2port`](../design5_2port/).
 
 ## 1. Bluefors XLD400 Integration & 20 mK Thermal Summary
 

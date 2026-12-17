@@ -12,7 +12,7 @@ import os
 import FreeCAD as App
 import Part
 
-HERE = os.path.dirname(os.path.abspath(__file__)) if "__file__" in dir() else os.path.join(os.getcwd(), "pcb", "chip10mm_24port_lighttight")
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) if "__file__" in dir() else os.path.join(os.getcwd(), "pcb", "chip10mm_24port_lighttight")
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 HOLDER = os.path.join(ROOT, "sample_holder", "chip10mm_24port_lighttight", "output")
 STEP = os.path.join(HERE, "output", "step")

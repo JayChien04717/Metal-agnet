@@ -19,7 +19,7 @@ from pathlib import Path
 from build123d import Box, BuildPart, Compound, Cylinder, Locations, Mode, export_step
 from kiutils.board import Board
 
-HERE = Path(__file__).resolve().parent
+HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE.parents[1] / "sample_holder" / "common"))
 import cad_utils as cu  # noqa: E402
 

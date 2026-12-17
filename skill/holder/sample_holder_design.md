@@ -67,3 +67,23 @@ Design-agnostic rules for designing, CNC-optimizing (DFM), auditing, rendering, 
 3. **Studio-Grade Visualization & Commercial Datasheets:**
    - Render 3D views using **PyVista / VTK PBR** (`pbr=True`, studio softbox equirectangular environment map, MSAA + SSAO, `tol = 0.04–0.08 mm`) including **both Top-Down (`+Z`) and Bottom-Up (`-Z`) exploded views** so internal pockets and grooves are clearly visible.
    - Generate a clean **1-page commercial Technical Datasheet** (`3300 × 2320 px`) per holder combining 2D orthographic mm dimension drawings (Side, Bottom SMP + Pin 1 + Port Map, Top Cold-Plate + R-Fillets), PBR 3D hero views, technical specifications table, and quick cryogenic assembly guide.
+
+---
+
+## 5. Standard Package Directory Layout & Required Figures
+
+Every package folder under `sample_holder/<package>/` must follow one uniform layout so reviewers clicking into any folder on GitHub immediately see dimensions, exploded assembly, and cross-section details:
+
+```text
+sample_holder/<package>/
+├── README.md                  # Spec table + embedded datasheet, exploded view, cross-section, matching PCB link & rebuild command
+├── build_sample_holder.py     # Parametric build123d CAD builder reading pcb/<package>/package_params.json
+├── fig/
+│   ├── datasheet.png          # Required: 1-page commercial datasheet with 2D orthographic mm dimensions & port map
+│   ├── exploded_view.png      # Required: Dual-side (+Z Top-Down & -Z Bottom-Up) 3D PBR exploded view
+│   └── cross_section.png      # Required: Annotated X-Z mechanical & cryogenic cross-section (gasket, cavity, pedestal gap, SMP)
+└── output/                    # Local only (gitignored: .step, .stl, mass_report.json, box_modes.json)
+```
+
+- Shared generators live in `sample_holder/scripts/` (`run_all.py`, `audit_mechanical_dfm.py`, `render_other3_datasheets.py`, `render_holder_standard_figs.py`, `render_all4_pbr_studio.py`).
+- Do not keep superseded duplicate holder folders; retain only the active revision per port-count family and keep `sample_holder/README.md` and `SAMPLE_HOLDER_FAMILY_SPEC.md` synchronized.

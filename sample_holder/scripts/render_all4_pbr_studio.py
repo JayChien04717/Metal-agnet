@@ -154,7 +154,7 @@ def build_holder_renders(folder: str):
         tol, dist, dz_ex = 0.12, 138.0, 22.0
         title = "Design14 (52-Port d=3)"
         sub = "108×98 mm • 395.5 g (-65.2%) • Real R-Fillets"
-    elif folder == "chip10mm_24port":
+    elif folder == "chip10mm_24port_lighttight":
         ports = mod.load_ports()
         smp_pos = [p["smp_pos_mm"] for p in ports]
         base = mod.build_base(par, ports, for_em=False)
@@ -163,8 +163,8 @@ def build_holder_renders(folder: str):
         pcb_s, chip_s = mod.build_pcb_and_chip(par)
         chips = [(solid_to_pv(chip_s, 0.08), SI_CHIP)]
         tol, dist, dz_ex = 0.08, 92.0, 16.0
-        title = "Chip10mm (24-Port)"
-        sub = "68×64 mm • 138.8 g (-64.4%) • Real R-Fillets"
+        title = "Chip10mm (24-Port Light-Tight)"
+        sub = "68×64 mm • 138.8 g (-64.4%) • Via Fence + R-Fillets"
     elif folder == "design6_8port":
         smp_pos = [p["smp_pos_mm"] for p in chip["ports"]]
         base = mod.build_base(par, for_em=False)
@@ -213,7 +213,7 @@ def build_holder_renders(folder: str):
 
 
 def main():
-    folders = ("design5_2port", "design6_8port", "chip10mm_24port", "design14_d3_52port")
+    folders = ("design5_2port", "design6_8port", "chip10mm_24port_lighttight", "design14_d3_52port")
     data = [build_holder_renders(f) for f in folders]
 
     f_title = get_font(44, bold=True)

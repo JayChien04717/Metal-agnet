@@ -149,7 +149,7 @@ def build_datasheet(folder: str, out_name: str, header_title: str, compat_str: s
         n_ports = len(smp_pos)
         chip_desc = "24×24 mm C-tier + 12×12 mm Q-tier Flip-Chip (Si εr=11.45)"
         mode_desc = "28×28×2.1 mm w/ 8× Mode-Suppression Posts (Box Mode > 7.1 GHz)"
-    elif folder == "chip10mm_24port":
+    elif folder == "chip10mm_24port_lighttight":
         ports = mod.load_ports()
         smp_pos = [p["smp_pos_mm"] for p in ports]
         base = mod.build_base(par, ports, for_em=False)
@@ -273,19 +273,19 @@ def build_datasheet(folder: str, out_name: str, header_title: str, compat_str: s
 
 def main():
     build_datasheet(
-        "design5_2port", "design5_datasheet.png",
+        "design5_2port", "datasheet.png",
         "DESIGN5 — 2-PORT CRYOGENIC PURCELL READOUT SAMPLE HOLDER",
         "4× Ø3.4 mm M3 Thru-Holes (40×20 mm): Bluefors MXC & QMC-CRYOBRD-03",
         "D5\n2P", dist=60.0, tol=0.05,
     )
     build_datasheet(
-        "chip10mm_24port", "chip10mm_24port_datasheet.png",
-        "CHIP10MM — 24-PORT HIGH-DENSITY CRYOGENIC SAMPLE HOLDER",
+        "chip10mm_24port_lighttight", "datasheet.png",
+        "CHIP10MM — 24-PORT LIGHT-TIGHT CRYOGENIC SAMPLE HOLDER",
         "4× Ø3.4 mm M3 Thru-Holes (60×20 mm): Bluefors MXC & QMC-CRYOBRD-03",
-        "24P\n10mm", dist=92.0, tol=0.08,
+        "24P\nLT", dist=92.0, tol=0.08,
     )
     build_datasheet(
-        "design14_d3_52port", "design14_datasheet.png",
+        "design14_d3_52port", "datasheet.png",
         "DESIGN14 (d=3) — 52-PORT FLIP-CHIP SURFACE-17 SAMPLE HOLDER",
         "4× Ø3.4 mm M3 Thru-Holes (100×60 mm): Bluefors MXC Plate",
         "D14\n52P", dist=138.0, tol=0.12,

@@ -50,3 +50,23 @@ Design-agnostic rules for designing, verifying, and exporting cryogenic RF inter
 1. Store all stackup, trace, cutout, SMP, and fastener dimensions in `pcb/<package>/package_params.json`, and generate `.kicad_pcb`, `.dxf`, `ports_manifest.json`, and layout figures from `build_pcb.py`.
 2. Run automated trace/via/pad DRC before handing `package_params.json` and `ports_manifest.json` to `sample_holder/<package>/build_sample_holder.py`.
 3. Verify broadband `S21 / S11` (`1–12 GHz`), adjacent-port crosstalk, and 2D XY/XZ `|E|` and `|H|` field distributions in HFSS (`pcb/hfss_sim/`) with `silicon_eps11p45` (`εr = 11.45`) and explicit length-based initial meshes.
+
+---
+
+## 5. Standard Package Directory Layout & Required Documentation
+
+Every package folder under `pcb/<package>/` must follow one uniform layout so reviewers can inspect it directly on GitHub:
+
+```text
+pcb/<package>/
+├── README.md              # Key specs table, embedded fig/pcb_layout.png (+ stackup/fence/HFSS figs), matching holder link, rebuild command
+├── build_pcb.py           # Parametric KiCad / DXF / DRC builder
+├── package_params.json    # Single source of truth shared with sample_holder/<package>/
+├── fig/
+│   └── pcb_layout.png     # Required 2D multi-layer layout with mm dimensions and port map (+ optional stackup / via-fence zoom figs)
+├── scripts/               # Optional auxiliary STEP / FreeCAD / HFSS helper scripts (keep folder root clean)
+├── results/               # Optional adopted HFSS run records (run.json, summaries/, figures/)
+└── output/                # Local only (gitignored: .kicad_pcb, .dxf, drc_report.json, ports_manifest.json)
+```
+
+- Do not leave superseded sibling PCB folders in `pcb/`; keep only the active revision for each port-count family and update `pcb/scripts/run_all.py` and `pcb/README.md` together.

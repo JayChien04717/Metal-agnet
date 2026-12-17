@@ -7,7 +7,7 @@ from pathlib import Path
 from build123d import Box, Compound, Pos, Rot, export_step
 import math
 
-HERE = Path(__file__).resolve().parent
+HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE))
 import build_pcb as b  # noqa: E402
 

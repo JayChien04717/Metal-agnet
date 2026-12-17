@@ -13,7 +13,7 @@ import matplotlib.pyplot as plt
 from matplotlib.collections import PolyCollection
 from matplotlib.patches import Patch
 
-HERE = Path(__file__).resolve().parent
+HERE = Path(__file__).resolve().parents[1]
 data = json.loads((HERE / "output" / "freecad" / "section_fence.json").read_text(encoding="utf-8"))
 par = json.loads((HERE / "package_params.json").read_text(encoding="utf-8"))
 lt = par["pcb"]["light_tight"]

@@ -569,7 +569,7 @@ def load_inverted_holder(folder: str, z_mating_face: float, include_pcb_and_smps
                 s.color = cu.MAT_COLORS["smp_gold"]
                 smp_list.append(s)
             extra_children.append(Compound(children=smp_list, label="design14_52x_vertical_smps"))
-    elif folder == "chip10mm_24port":
+    elif folder == "chip10mm_24port_lighttight":
         ports = mod.load_ports()
         base = mod.build_base(par, ports, for_em=False)
         frame = mod.build_clamp_frame(par, for_em=False)
@@ -725,7 +725,7 @@ def main():
 
     print("  Loading inverted 52-port holder (full PCB + 52 SMPs + Flip-Chip) and building 8 demo RF cables...")
     holder_52p, _ = load_inverted_holder("design14_d3_52port", z_deck_bot, include_pcb_and_smps=True)
-    holder_24p, _ = load_inverted_holder("chip10mm_24port", z_ad_bot, include_pcb_and_smps=False)
+    holder_24p, _ = load_inverted_holder("chip10mm_24port_lighttight", z_ad_bot, include_pcb_and_smps=False)
     rf_cables, _, _ = build_demo_rf_cables(z_deck_bot)
 
     parts_export = [

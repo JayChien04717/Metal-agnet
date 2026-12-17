@@ -62,7 +62,7 @@ def check_design(name: str, folder: str):
             with open(mod.PORTS_MANIFEST, "r", encoding="utf-8") as f:
                 manifest = json.load(f)
             port_specs = [(p["chip_pad_mm"][0], p["chip_pad_mm"][1], p["side"]) for p in manifest]
-    elif folder == "chip10mm_24port":
+    elif folder == "chip10mm_24port_lighttight":
         ports = mod.load_ports()
         smp_positions = [p["smp_pos_mm"] for p in ports]
         base = mod.build_base(par, ports, for_em=False)
@@ -243,7 +243,7 @@ def main():
     for name, folder in [
         ("Design5 (2-Port)", "design5_2port"),
         ("Design6 (8-Port)", "design6_8port"),
-        ("Chip10mm (24-Port)", "chip10mm_24port"),
+        ("Chip10mm (24-Port Light-Tight)", "chip10mm_24port_lighttight"),
         ("Design14 (52-Port d=3)", "design14_d3_52port"),
     ]:
         all_issues[name] = check_design(name, folder)
