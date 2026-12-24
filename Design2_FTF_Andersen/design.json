@@ -1,6 +1,18 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "design_id": "Design2_FTF_Andersen",
+  "geometry_revision": "r14",
+  "airbridges": {
+    "enabled": false,
+    "source": "planar FTF layout"
+  },
+  "substrate": {
+    "material": "silicon_eps11p45",
+    "eps_r": 11.45,
+    "thickness_um": 500,
+    "previous": "silicon (11.9) in layout3_full.py until 2026-12-24",
+    "note": "matches Q3D run 20261224_182242_q3d_full_r14_ffac74e6 (eps_r=11.45)"
+  },
   "squid_ground_tail_candidate": {
     "revision": "2026-11-18_wafer_r10",
     "parent_revision": "2026-11-18_wafer_r9",

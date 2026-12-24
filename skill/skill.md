@@ -25,7 +25,7 @@ Task routing is in [AGENTS.md](../AGENTS.md); parameter rules are in [parameter_
 - [ ] Only parsed values are used in arithmetic; shapes are rotated before they are translated; slivers are cleaned.
 - [ ] `subtract` flags are right; pin normals point outward after rotation and mirroring.
 - [ ] Junctions are in the `'junction'` table, touch metal at both ends, and follow the direction rule.
-- [ ] Every ground strip is at least 4 µm wide (`metal_width.require_strip()`).
+- [ ] Every ground strip and etch gap meets hard min 3 µm (recommended ≥ 4 µm; `metal_width.require_strip()`).
 
 ---
 

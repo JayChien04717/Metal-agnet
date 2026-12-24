@@ -1,12 +1,13 @@
-"""Report metal narrower than the minimum width (default 4 um) in GDS masks.
+"""Report base metal width and etch gaps below hard minimum (3 um) or recommended target (4 um) in GDS masks.
 
-    python -I code/layout/check_metal_width.py <mask>.gds [--min-width 4]
+    python -I code/layout/check_metal_width.py <mask>.gds [--min-width 3] [--recommended-width 4]
+        [--check-gaps] [--min-gap 3] [--recommended-gap 4]
         [--layer 1] [--datatype N] [--window xmin ymin xmax ymax] [--png out.png]
         [--exempt xmin ymin xmax ymax ...]
 
-Exempt by rule (skill/chip_drc.md C12a): resonator parts (readout / Purcell resonators, coupled-line
-tees, resonator capacitors; their coupling strips set kappa), site alignment marker verniers, and
-etched die-ID / coupon labels. By default (`datatype=None`), all metal datatypes on `--layer` (`1/0`, `1/10`,
+Rules (skill/chip_drc.md C12a / C12b): error below 3 um, warning between 3 and 4 um (prefer >= 4 um).
+Exempt by rule: resonator parts (readout / Purcell resonators, coupled-line tees, resonator capacitors;
+their coupling strips set kappa), site alignment marker verniers, and etched die-ID / coupon labels. By default (`datatype=None`), all metal datatypes on `--layer` (`1/0`, `1/10`,
 `1/11`, `1/100`) are merged so both `*_sim.gds` and single-die `*_fab.gds` masks are checked completely.
 The qiskit-metal no-cheese region (`1/99`) is not metal and is left out: merging it would hide thin metal.
 """
@@ -27,7 +28,14 @@ import gdstk  # noqa: E402
 from shapely.geometry import Polygon, box  # noqa: E402
 from shapely.ops import unary_union  # noqa: E402
 
-from metal_width import MIN_METAL_WIDTH_UM, thin_metal  # noqa: E402
+from metal_width import (  # noqa: E402
+    MIN_ETCH_GAP_UM,
+    MIN_METAL_WIDTH_UM,
+    RECOMMENDED_ETCH_GAP_UM,
+    RECOMMENDED_METAL_WIDTH_UM,
+    narrow_gaps,
+    thin_metal,
+)
 
 
 NO_CHEESE_DATATYPE = 99
@@ -98,6 +106,23 @@ def check(path, min_width=MIN_METAL_WIDTH_UM, layer=1, datatype=None, window=Non
     return found
 
 
+def check_gaps(path, min_gap=MIN_ETCH_GAP_UM, layer=1, datatype=None, window=None, exempt=None):
+    """[(region, gap_um)] for etched space below min_gap; window-clipped and `exempt` regions are dropped."""
+    metal = gds_metal(path, layer, datatype, window)
+    bounds = window if window is not None else metal.bounds
+    etch = box(*bounds).difference(metal)
+    found = narrow_gaps(etch, min_gap)
+    if window is not None:
+        inner = box(*window).buffer(-min_gap)
+        found = [(g, w) for g, w in found if g.within(inner)]
+    if exempt is not None:
+        if isinstance(exempt, (list, tuple)):
+            exempt = unary_union([box(*b) for b in exempt]) if exempt else None
+        if exempt is not None:
+            found = [(g, w) for g, w in found if not g.within(exempt)]
+    return found
+
+
 def plot(path, found, png, layer=1, datatype=None, pad=25):
     import matplotlib
     matplotlib.use('Agg')
@@ -126,6 +151,10 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('gds', type=Path, nargs='+')
     parser.add_argument('--min-width', type=float, default=MIN_METAL_WIDTH_UM)
+    parser.add_argument('--recommended-width', type=float, default=RECOMMENDED_METAL_WIDTH_UM)
+    parser.add_argument('--check-gaps', action='store_true', help='Also check etched space (C12b)')
+    parser.add_argument('--min-gap', type=float, default=MIN_ETCH_GAP_UM)
+    parser.add_argument('--recommended-gap', type=float, default=RECOMMENDED_ETCH_GAP_UM)
     parser.add_argument('--layer', type=int, default=1)
     parser.add_argument('--datatype', type=int, default=None, help='optional datatype filter (default: all metal on layer)')
     parser.add_argument('--window', type=float, nargs=4)
@@ -136,10 +165,33 @@ if __name__ == '__main__':
     failed = False
     for i, path in enumerate(args.gds):
         found = check(path, args.min_width, args.layer, args.datatype, args.window, args.exempt)
-        print(f'{path}: {len(found)} region(s) below {args.min_width} um')
+        print(f'{path}: {len(found)} metal region(s) below hard min {args.min_width} um')
         for region, width in sorted(found, key=lambda item: item[1]):
             x0, y0, x1, y1 = region.bounds
-            print(f'  {width:6.3f} um  bounds ({x0:.1f}, {y0:.1f}) - ({x1:.1f}, {y1:.1f})')
+            print(f'  ERROR width {width:6.3f} um  bounds ({x0:.1f}, {y0:.1f}) - ({x1:.1f}, {y1:.1f})')
+        if args.recommended_width > args.min_width:
+            warns = [item for item in check(path, args.recommended_width, args.layer, args.datatype, args.window, args.exempt)
+                     if item[1] >= args.min_width - 1e-6]
+            if warns:
+                print(f'{path}: {len(warns)} metal region(s) between {args.min_width} and recommended {args.recommended_width} um')
+                for region, width in sorted(warns, key=lambda item: item[1]):
+                    x0, y0, x1, y1 = region.bounds
+                    print(f'  WARN  width {width:6.3f} um  bounds ({x0:.1f}, {y0:.1f}) - ({x1:.1f}, {y1:.1f})')
+        if args.check_gaps:
+            gfound = check_gaps(path, args.min_gap, args.layer, args.datatype, args.window, args.exempt)
+            print(f'{path}: {len(gfound)} etch gap(s) below hard min {args.min_gap} um')
+            for region, gap in sorted(gfound, key=lambda item: item[1]):
+                x0, y0, x1, y1 = region.bounds
+                print(f'  ERROR gap   {gap:6.3f} um  bounds ({x0:.1f}, {y0:.1f}) - ({x1:.1f}, {y1:.1f})')
+            if args.recommended_gap > args.min_gap:
+                gwarns = [item for item in check_gaps(path, args.recommended_gap, args.layer, args.datatype, args.window, args.exempt)
+                          if item[1] >= args.min_gap - 1e-6]
+                if gwarns:
+                    print(f'{path}: {len(gwarns)} etch gap(s) between {args.min_gap} and recommended {args.recommended_gap} um')
+                    for region, gap in sorted(gwarns, key=lambda item: item[1]):
+                        x0, y0, x1, y1 = region.bounds
+                        print(f'  WARN  gap   {gap:6.3f} um  bounds ({x0:.1f}, {y0:.1f}) - ({x1:.1f}, {y1:.1f})')
+            failed |= bool(gfound)
         if found and args.png and i == 0:
             plot(path, found, args.png, args.layer, args.datatype)
         failed |= bool(found)

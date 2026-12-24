@@ -488,11 +488,32 @@ def check_design(
                                                f'{comp_name}: interior segment {inner_min:.1f} um < 2*fillet ({2 * r_um:.1f} um)',
                                                value=inner_min, limit=2.0 * r_um))
 
-            comp_obj = design.components.get(comp_name)
+            comp_obj = design.components[comp_name] if comp_name in design.components else None
             prio = 0 if (comp_obj is not None and 'purcell' in type(comp_obj).__name__.lower()) else 1
             nets.setdefault(comp_name, {'polys': [], 'priority': prio})['polys'].append(
                 [(p[0] / unit_um * 1e-3, p[1] / unit_um * 1e-3) for p in coords]
             )
+
+    # Auto-derive pin-connected neighbor pairs from QRoute pin_inputs AND directly abutted pins (<= 2 um)
+    auto_connected: dict[str, set[str]] = {k: set(v) for k, v in (connected or {}).items()}
+    pin_pts = []
+    for comp_name, comp in design.components.items():
+        pi = getattr(comp.options, 'pin_inputs', None) if hasattr(comp, 'options') else None
+        if isinstance(pi, dict):
+            for key in ('start_pin', 'end_pin'):
+                ref = pi.get(key)
+                if isinstance(ref, dict) and ref.get('component'):
+                    peer = str(ref['component'])
+                    auto_connected.setdefault(comp_name, set()).add(peer)
+                    auto_connected.setdefault(peer, set()).add(comp_name)
+        for pin in getattr(comp, 'pins', {}).values():
+            m = pin.middle
+            pin_pts.append((comp_name, float(m[0]) / unit_um, float(m[1]) / unit_um))
+    for i, (ca, ax, ay) in enumerate(pin_pts):
+        for cb, bx, by in pin_pts[i + 1:]:
+            if ca != cb and math.hypot(ax - bx, ay - by) <= 2.0:
+                auto_connected.setdefault(ca, set()).add(cb)
+                auto_connected.setdefault(cb, set()).add(ca)
 
     # B6: crossings
     all_cross, obl_cross = cpw_clearance.crossing_report(
@@ -512,7 +533,7 @@ def check_design(
     # B7a: centerline clearance
     cl_bad = cpw_clearance.clearance_violations(
         nets, d_min=clearance_um * 1e-3, min_cross_deg=min_cross_deg,
-        skip_pairs=skip_pairs, connected=connected,
+        skip_pairs=skip_pairs, connected=auto_connected,
         check_priority0_pairs=check_priority0_pairs,
         cpw_width_mm=cpw_width_um * 1e-3, cpw_gap_mm=cpw_gap_um * 1e-3,
     )
@@ -596,8 +617,17 @@ th {{ background:#f1f5f9; font-weight:600; }}
     return out
 
 
-def write_klayout_drc(out_path: str | Path, *, min_metal_um: float = 4.0, edge_margin_um: float = 500.0,
-                      layer: int = 1, die_size_um: float = 10000.0) -> Path:
+def write_klayout_drc(
+    out_path: str | Path,
+    *,
+    min_metal_um: float = 3.0,
+    recommended_metal_um: float = 4.0,
+    min_gap_um: float = 3.0,
+    recommended_gap_um: float = 4.0,
+    edge_margin_um: float = 500.0,
+    layer: int = 1,
+    die_size_um: float = 10000.0,
+) -> Path:
     """Export a ready-to-run KLayout ``.lydrc`` rule deck matching ``skill/chip_drc.md``."""
     half = die_size_um / 2.0
     deck = f"""# Auto-generated KLayout DRC deck (sql-qeda / skill/chip_drc.md)
@@ -609,8 +639,13 @@ die = polygon_layer
 die.insert(box(-{half:.1f}, -{half:.1f}, {half:.1f}, {half:.1f}))
 etch = die - metal
 
-# C12a: minimum base-metal width (exempt resonator coupling strips, markers & labels manually)
-metal.width({min_metal_um:.2f}.um, euclidian).output("C12a_min_metal_width", "Base metal narrower than {min_metal_um:.2f} um")
+# C12a: base-metal width (hard min {min_metal_um:.2f} um error; {recommended_metal_um:.2f} um recommended warning)
+metal.width({min_metal_um:.2f}.um, euclidian).output("C12a_min_metal_width_ERROR", "Base metal narrower than hard min {min_metal_um:.2f} um")
+metal.width({recommended_metal_um:.2f}.um, euclidian).output("C12a_min_metal_width_WARN", "Base metal below recommended {recommended_metal_um:.2f} um")
+
+# C12b: etch gap / metal-to-metal space (hard min {min_gap_um:.2f} um error; {recommended_gap_um:.2f} um recommended warning)
+metal.space({min_gap_um:.2f}.um, euclidian).output("C12b_min_etch_gap_ERROR", "Etch gap narrower than hard min {min_gap_um:.2f} um")
+metal.space({recommended_gap_um:.2f}.um, euclidian).output("C12b_min_etch_gap_WARN", "Etch gap below recommended {recommended_gap_um:.2f} um")
 
 # B11: active structures inside dicing-edge margin
 inner = die.sized(-{edge_margin_um:.1f}.um)

@@ -68,7 +68,8 @@ Rules to check before exporting a planar chip. Values are for a `10 / 6 µm` CPW
 | C10 | Test-junction coupons (if requested) | In open ground, passing B11a. **Not** at the retired `(±4.20, ±4.00) mm` corners, which hit TSRI A12 crosses ([gds_export.md §6](gds_export.md#6-corner-test-junction-coupons)); 50 µm cheese keep-out |
 | C11 | Fluxonium array | Symmetric, straight, small loop area; wire ≥ fab minimum (2 µm) |
 | C12 | Smallest wire / gap | ≥ fab limit; list it in the build log |
-| C12a | Base-metal width, including ground strips between etches | `≥ 4 µm`. **Exempt:** resonator parts (resonators, coupled-line tees, resonator capacitors; their strips set κ), site alignment marker verniers, and etched die-ID / coupon labels. Junction metal is not checked here. Enforced by `metal_width.require_strip`; checked by `code/layout/check_metal_width.py` |
+| C12a | Base-metal width, including ground strips between etches | **Hard min `≥ 3 µm` (error); recommended `≥ 4 µm` (warning 3–4 µm).** **Exempt:** resonator parts (resonators, coupled-line tees, resonator capacitors; their strips set κ), site alignment marker verniers, and etched die-ID / coupon labels. Junction metal is not checked here. Enforced by `metal_width.require_strip`; checked by `code/layout/check_metal_width.py` |
+| C12b | Minimum etch gap / space between adjacent base-metal features | **Hard min `≥ 3 µm` (error); recommended `≥ 4 µm` (warning 3–4 µm).** Same exemptions as C12a. Checked by `metal_width.narrow_gaps` / `code/layout/check_metal_width.py --check-gaps` and KLayout `.lydrc` |
 | C13 | Cheese | No holes within 50 µm of an etched feature |
 
 ### C.3 Flux and charge lines
@@ -81,8 +82,8 @@ Rules to check before exporting a planar chip. Values are for a `10 / 6 µm` CPW
 | C17 | Flux crosstalk | Each line couples mainly to its own loop |
 | C18 | Charge line | Open end near one pad only; C_c ≈ 0.1–1 fF; T1 limit ≥ 10⁷ Q_d |
 | C19 | Charge line to resonator / feedline | Not closer than B7 |
-| C19a | Ground strip between the SQUID pocket and the flux slot | `≥ 4 µm` (`d + fbl_sep - cpw_gap - etch_edge`; `fluxline.geometry` raises) |
-| C19b | Ground strip between the qubit pocket and the charge-line slot | `≥ 4 µm` (`cl_sep - cpw_gap`; raises) |
+| C19a | Ground strip between the SQUID pocket and the flux slot | **Hard min `≥ 3 µm` (error); recommended `≥ 4 µm`** (`d + fbl_sep - cpw_gap - etch_edge`; `fluxline.geometry` enforces) |
+| C19b | Ground strip between the qubit pocket and the charge-line slot | **Hard min `≥ 3 µm` (error); recommended `≥ 4 µm`** (`cl_sep - cpw_gap`; enforces) |
 
 ### C.4 Resonators and couplers
 

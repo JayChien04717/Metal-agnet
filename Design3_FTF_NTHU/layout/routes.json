@@ -28,34 +28,22 @@
       ]
     },
     "res_FX1": {
-      "class": "RouteMixed",
+      "class": "UniformMeander",
       "start": ["tee_FX1", "second_end"],
       "end": ["FX1", "readout_line"],
-      "initial_total_length_mm": 8.296,
+      "rows": 8,
+      "end_offset": 0.29,
       "target_length_mm": 9.337,
-      "extra_length_path": ["tee_FX1", "second_cpw"],
-      "meander": {"spacing": "230um", "asymmetry": "0um"},
-      "lead": {"start_straight": "200um", "end_straight": "100um"},
-      "anchors": [
-        [{"pin": ["tee_FX1", "second_end"], "axis": "x"}, {"pin": ["FX1", "readout_line"], "axis": "y", "offset": 0.30}],
-        [{"pin": ["FX1", "readout_line"], "axis": "x"}, {"pin": ["FX1", "readout_line"], "axis": "y", "offset": 0.30}]
-      ],
-      "between_anchors": {"0": "M", "1": "S", "2": "S"}
+      "extra_length_path": ["tee_FX1", "second_cpw"]
     },
     "res_FX2": {
-      "class": "RouteMixed",
+      "class": "UniformMeander",
       "start": ["tee_FX2", "second_end"],
       "end": ["FX2", "readout_line"],
-      "initial_total_length_mm": 8.047,
+      "rows": 8,
+      "end_offset": 0.29,
       "target_length_mm": 9.047,
-      "extra_length_path": ["tee_FX2", "second_cpw"],
-      "meander": {"spacing": "230um", "asymmetry": "0um"},
-      "lead": {"start_straight": "200um", "end_straight": "100um"},
-      "anchors": [
-        [{"pin": ["tee_FX2", "second_end"], "axis": "x"}, {"pin": ["FX2", "readout_line"], "axis": "y", "offset": 0.30}],
-        [{"pin": ["FX2", "readout_line"], "axis": "x"}, {"pin": ["FX2", "readout_line"], "axis": "y", "offset": 0.30}]
-      ],
-      "between_anchors": {"0": "M", "1": "S", "2": "S"}
+      "extra_length_path": ["tee_FX2", "second_cpw"]
     },
     "fl_FX1": {
       "class": "RouteAnchors",

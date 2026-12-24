@@ -392,7 +392,7 @@ def build_design(source, readout_ports=False, *, tc_flux_offset_um=0, squid_grou
                 self.add_qgeometry("poly",{f"cut_{i}":scale(poly,.001,.001,origin=(0,0))},subtract=True)
 
     design = designs.DesignPlanar()
-    design.chips.main.material = "silicon"
+    design.chips.main.material = "silicon_eps11p45"
     design.chips.main.size.update(size_x="10mm",size_y="10mm",size_z="-525um")
     for name in nets:
         Conductor(design,name)

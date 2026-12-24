@@ -12,7 +12,7 @@ import numpy as np
 from shapely.geometry import LineString, Polygon, box
 
 ROOT = Path(__file__).resolve().parents[1]
-for sub in ('code/layout', 'code/fab', 'code/general', 'code/resonator', 'pattern design/marker'):
+for sub in ('code/layout', 'code/fab', 'code/general', 'code/resonator', 'pattern design', 'pattern design/marker'):
     p = str(ROOT / sub)
     if p not in sys.path:
         sys.path.insert(0, p)
@@ -20,6 +20,7 @@ for sub in ('code/layout', 'code/fab', 'code/general', 'code/resonator', 'patter
 import chip_drc_engine as drc  # noqa: E402
 import cpw_clearance  # noqa: E402
 import deliver_wafer  # noqa: E402
+import metal_width  # noqa: E402
 import octi_accel  # noqa: E402
 import octi_pathfinder as opf  # noqa: E402
 import param_optimizer as popt  # noqa: E402
@@ -130,6 +131,48 @@ class TestCpwClearanceAndDrc(unittest.TestCase):
             metal, die_box_um=(-2000, -2000, 2000, 2000),
             cross_tier_metal_parts=[die], cross_tier_ties=[bump]
         )), 0)
+
+    def test_metal_width_and_etch_gap_3_4_um_rules(self):
+        import warnings
+
+        self.assertEqual(metal_width.MIN_METAL_WIDTH_UM, 3.0)
+        self.assertEqual(metal_width.RECOMMENDED_METAL_WIDTH_UM, 4.0)
+        self.assertEqual(metal_width.MIN_ETCH_GAP_UM, 3.0)
+        self.assertEqual(metal_width.RECOMMENDED_ETCH_GAP_UM, 4.0)
+
+        # < 3 um raises hard error
+        with self.assertRaises(metal_width.MetalWidthError):
+            metal_width.require_strip('test', 'strip', 2.8, metal_width.MIN_METAL_WIDTH_UM,
+                                      recommended=metal_width.RECOMMENDED_METAL_WIDTH_UM)
+
+        # 3..4 um emits warning (passes hard gate)
+        with warnings.catch_warnings(record=True) as w:
+            warnings.simplefilter('always')
+            metal_width.require_strip('test', 'strip', 3.5, metal_width.MIN_METAL_WIDTH_UM,
+                                      recommended=metal_width.RECOMMENDED_METAL_WIDTH_UM)
+            self.assertEqual(len(w), 1)
+
+        # >= 4 um passes silently
+        with warnings.catch_warnings(record=True) as w:
+            warnings.simplefilter('always')
+            metal_width.require_strip('test', 'strip', 4.2, metal_width.MIN_METAL_WIDTH_UM,
+                                      recommended=metal_width.RECOMMENDED_METAL_WIDTH_UM)
+            self.assertEqual(len(w), 0)
+
+        # Etch gap detection via narrow_gaps()
+        slot_2p5 = box(-10.0, -1.25, 10.0, 1.25)
+        self.assertGreaterEqual(len(metal_width.narrow_gaps(slot_2p5, 3.0)), 1)
+        slot_3p5 = box(-10.0, -1.75, 10.0, 1.75)
+        self.assertEqual(len(metal_width.narrow_gaps(slot_3p5, 3.0)), 0)
+        self.assertGreaterEqual(len(metal_width.narrow_gaps(slot_3p5, 4.0)), 1)
+
+        with tempfile.TemporaryDirectory() as td:
+            lydrc = drc.write_klayout_drc(Path(td) / 'rules.lydrc')
+            txt = lydrc.read_text(encoding='utf-8')
+            self.assertIn('metal.width(3.00.um', txt)
+            self.assertIn('metal.width(4.00.um', txt)
+            self.assertIn('metal.space(3.00.um', txt)
+            self.assertIn('metal.space(4.00.um', txt)
 
     def test_xmark_gdstk_text_geometry(self):
         g = xmark.text_geometry('FTF07', 150.0)

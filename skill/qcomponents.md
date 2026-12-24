@@ -9,7 +9,7 @@ Shared `QComponent` library. Chip assemblies stay in `Design<N>/layout/`; Design
 ## Rules for every component
 
 1. **ASCII sketch** of geometry (`orientation=0`), pins, and option names in the module or class docstring.
-2. **Minimum metal width 4 µm** ([chip_drc.md C12a](chip_drc.md)): enforce every option-defined ground strip with `metal_width.require_strip()` in `make()`. Stage 1 check: `require_strip()` / `check_component()`; full mask check is Stage 3 only.
+2. **Minimum metal width & etch gap: hard min 3 µm, recommended ≥ 4 µm** ([chip_drc.md C12a/C12b](chip_drc.md)): enforce every option-defined ground strip with `metal_width.require_strip(..., recommended=recommended_metal_width(unit))` in `make()`. Stage 1 check: `require_strip()` / `check_component()`; full mask check is Stage 3 only.
 3. **Mask vs. simulation:** `jj_metal='False'` drops junction metal; `*_fab.py` adds Dolan contact notches only (create in Stage 3 only); `flux_as_ground='True'` merges shorted flux lines into ground for Q3D.
 4. **Labels:** die / design ID height `LABEL_SIZE_UM = 150 µm` (`marker/xmark.py`).
 5. **Keep-outs:** marker and coupon components (`marker/*`, `junction_test_coupon.py`) must expose `keepouts()` (Shapely polygons in mm) for Stage 1 `check_keepouts` ([layout_structure.md](layout_structure.md)).
@@ -26,7 +26,7 @@ Shared `QComponent` library. Chip assemblies stay in `Design<N>/layout/`; Design
 | `pcbport.py`, `wafer_pcbport.py` | `pcb_ports`, `wafer_pcb_ports` | PCB anchors; standard 8-port wafer ports at ±2 mm on all 4 sides (4 mm pitch) |
 | `bondpad.py` | `BondPad`, `add_bond_pad` | [Standard wire-bond launch pad](gds_export.md#wire-bond-launch-pad-standard) |
 | `junction_test_coupon.py` | `HookedTestJunction`, `ManhattanTestJunction` | Dolan (`F`/`T`) and 4-probe Manhattan (`M`) test coupons ([gds_export.md §6](gds_export.md#6-corner-test-junction-coupons)) |
-| `metal_width.py`, `corner_rounding.py` | `require_strip`, `thin_metal`, `check_component`; `round_corners`, `round_together` | 4 µm min-metal check; creation-time `R = 5 µm` base-metal corner rounding |
+| `metal_width.py`, `corner_rounding.py` | `require_strip`, `thin_metal`, `narrow_gaps`, `check_component`; `round_corners`, `round_together` | 3 µm min / 4 µm recommended metal-width & etch-gap checks; creation-time `R = 5 µm` base-metal corner rounding |
 | `fluxonium/fluxonium_nthu_dolan{,_fab}.py` | `MyFluxoniumDolan`, `FluxoniumArrayJJDolan`, `MyFluxoniumDolanFab` | Planar NTHU fluxonium (`cl_sep - cpw_gap ≥ 4 µm`), sim model (`flux_as_ground`, array closure), and fab Dolan hooks (`contact_hooks()`) |
 | `fluxonium/fluxonium_delft_dolan{,_fab}.py` | `FluxoniumDelftDolan`, `FluxoniumDelftDolanFab` | **Stage 1 draft:** round-pad Delft/Andersen fluxonium (`signal_leg` `'top'`/`'bottom'`), NTHU hairpin array, optional Dolan hooks; check `code/qubit/preview_fluxonium_delft.py` |
 | `transmon/tmon_coupler_{dolan_nthu,dolan_nthu_fab,manhattan}.py` | `TmonCouplerDolanNthu`, `...Fab`, `TmonCouplerManhattan` | Grounded tunable transmon/coupler (flat paddles); flux/charge strips ≥ 4 µm; optional readout pad; Dolan `contact_hooks()` or 2-JJ Manhattan `manhattan_sites()` |

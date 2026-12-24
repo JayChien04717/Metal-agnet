@@ -1,6 +1,18 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "design_id": "Design6_TXT",
+  "airbridges": {
+    "enabled": false,
+    "source": "planar layout; 0 crossings verified by chip_drc_engine"
+  },
+  "substrate": {
+    "material": "silicon_eps11p45",
+    "eps_r": 11.45,
+    "thickness_um": 500,
+    "previous": "silicon_eps11p5 (11.5) in design6_layout.py until 2026-12-24",
+    "em_rerun": false,
+    "electrical_applicability": "needs_revalidation"
+  },
   "squid_ground_tail_candidate": {
     "revision": "2026-11-18_wafer_r12",
     "parent_revision": "2026-11-18_wafer_r11",

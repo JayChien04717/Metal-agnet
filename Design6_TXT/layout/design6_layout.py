@@ -115,7 +115,7 @@ def _serpentine_tail(design, name, start, length, lead, side, direction, height,
     route(design, name, start, (end, 'end'), anchors, CPW_RO)
 
 
-_SI_EPS = float(os.environ.get('SI_EPS', 11.5))
+_SI_EPS = float(os.environ.get('SI_EPS', 11.45))
 _SI_MATERIAL = 'silicon' if abs(_SI_EPS - 11.9) < 1e-9 else 'silicon_eps' + f'{_SI_EPS:g}'.replace('.', 'p')
 _ENC = dict(plate_width=140.0, plate_length=41.0, gap=8.0, wall=52.0, wall_side=57.0,
             leg_ext=72.0, lead_length=40.0, ground_gap=12.0)

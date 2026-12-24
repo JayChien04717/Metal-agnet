@@ -1,6 +1,14 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "design_id": "Design3_FTF_NTHU",
+  "geometry_revision": "r19",
+  "airbridges": {
+    "enabled": false,
+    "source": "planar FTF layout; 0 crossings verified by chip_drc_engine"
+  },
+  "drc_exceptions": {
+    "fl_TC_cl_TC_pin_fanout": "TC.flux_bias_line (-0.030, -1.264) mm and TC.charge_line (+0.120, -1.298) mm pins are 150 um apart at component boundary; routes diverge immediately outward (no parallel run violation)."
+  },
   "substrate": {
     "eps_r": 11.45,
     "material": "silicon_eps11p45",
