@@ -120,5 +120,49 @@
     "gds": "gds",
     "fig": "fig"
   },
-  "organization": "general/qubit/resonator/flux; mixed historical runs stay intact"
+  "organization": "general/qubit/resonator/flux; mixed historical runs stay intact",
+  "removed_gds_2026-12-24": {
+    "date": "2026-12-24",
+    "reason": "superseded GDS revisions; list approved by the user (chat 2026-12-24)",
+    "recoverable": "not guaranteed: these GDS files were local only",
+    "note": "references to these paths elsewhere in this file are historical",
+    "files": [
+      {
+        "path": "gds/previous/Design1_2026-11-16_wafer_fab.gds",
+        "sha256": "832b40e2f537fc72967dc04ca7e20725bc9646d2e5a2145a7bb18c6fb38c6a60"
+      },
+      {
+        "path": "gds/previous/Design1_2026-11-16_wafer_r4_fab.gds",
+        "sha256": "9c8f5558ea2f062b4f9b0d51875c7b3c2c394d37fe4db82598f5f5ad3e4af832"
+      },
+      {
+        "path": "gds/previous/Design1_2026-11-16_wafer_r5_fab.gds",
+        "sha256": "21a8d59b6f50ba753a067279b4c624e833f986ae37ef28c52b737560f18fa413"
+      },
+      {
+        "path": "gds/previous/Design1_2026-11-16_wafer_r5_reference.gds",
+        "sha256": "f3cf7afc65911b20a311121fb9d1f4e1b8154ac165e270412e42073adf451aac"
+      },
+      {
+        "path": "gds/previous/Design1_2026-11-16_wafer_r6_fab.gds",
+        "sha256": "861f9c2d75ae083ace0dd6d100c5c1c75112e5b2d91aa7ddc28ce8585c8a70a6"
+      },
+      {
+        "path": "gds/previous/Design1_2026-11-16_wafer_r6_reference.gds",
+        "sha256": "2571fe75cc8e1fd60e9ca5d85383cf13d0a7711e2bfc26e3f6e4c5463c50b2e0"
+      },
+      {
+        "path": "gds/previous/Design1_2026-11-16_wafer_reference.gds",
+        "sha256": "4aea97b489c37d96c8db28319bfd46638bcd20d8088cd22f8f4af1f5cabebd4e"
+      },
+      {
+        "path": "gds/previous/ftf_layout.gds",
+        "sha256": "6d61f32acf26d44d87c0c978fd1ae98f0e765af1a0ee5f243a413a3c69927dea"
+      },
+      {
+        "path": "gds/previous/ftf_layout_fab.gds",
+        "sha256": "3157bba2ec96e7635cbe70601bda36b3c4d64aa5b99800ac1e47546a380d6af2"
+      }
+    ]
+  }
 }

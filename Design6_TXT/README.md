@@ -4,6 +4,8 @@
 
 ![Design6_TXT whole chip](fig/chip.png)
 
+**Q3D re-verification (2026-12-24, εr 11.45, adoption pending).** E_C left / TC / right = 0.1897 / 0.2024 / 0.1896 GHz, idle ZZ = -13 kHz (14 passes, 0.26 % vs 0.3 % target: converged). Readout, flux-line and CZ results were not repeated. Record: `reverification_2026-12-24` in [design.json](design.json).
+
 **40 µm cheese fab mask (2026-11-23, no EM rerun).** Fab GDS (`gds/Design6_2026-11-23_wafer_purcell_resonator_pair_r1_txt02_fab.gds`) is the parent mask (`gds/Design6_2026-11-19_wafer_purcell_resonator_pair_r1_txt02_fab.gds`) with the ground perforation rebuilt on a 40 µm lattice (5 × 5 µm holes, was 20 µm). The 7.36 mm² ground enclosed by the readout CPW loop (x ±1883 µm, y −33…2133.5 µm) is now cheesed too; the earlier cheese step perforated only the largest connected ground. The KLayout comparison shows only moved holes; simulation geometry is unchanged. Used by the `Fabrication output/20261123` NTHU wafer. Record: `design.json` → `purcell_resonator_pair_candidate.fabrication_gds_cheese40`.
 
 

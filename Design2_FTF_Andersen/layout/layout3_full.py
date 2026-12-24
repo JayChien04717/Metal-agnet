@@ -12,6 +12,7 @@ from pathlib import Path
 import argparse
 import sys
 import numpy as np
+import shapely
 import gdstk
 from shapely import STRtree, get_parts, set_precision
 from shapely.affinity import rotate, scale, translate
@@ -223,6 +224,30 @@ def fx_geometry(fab=False):
     return set_precision(metal, .001), set_precision(cut, .001), keep
 
 
+def widen_coupling_strip(metal, strip_um, extension_um):
+    """Ground strip between feedline slot and resonator slot: 2 um in the source mask -> strip_um.
+
+    The feedline moves up by strip_um - 2. Each coupling leg gets extension_um longer at its open end, and the
+    first outer meander turn moves inward by extension_um / 2, so the resonator length does not change.
+    """
+    lift, moved = strip_um - 2.0, dict(feed=0, open_end=0, turn=0)
+
+    def shift(xy):
+        x, y = xy[:, 0].copy(), xy[:, 1].copy()
+        ax, sx = abs(x), np.sign(x)
+        feed = (y > 2481.5) & (y < 3000) & (ax < 3100)
+        open_end = (ax > 995) & (ax < 1015) & (y > 2440) & (y < 2481.5)
+        turn = (ax > 1200) & (ax < 1600) & (y > 1600) & (y < 2130)
+        for k, m in (('feed', feed), ('open_end', open_end), ('turn', turn)):
+            moved[k] += int(m.sum())
+        return np.column_stack([x + sx * (open_end * extension_um - turn * extension_um / 2), y + feed * lift])
+
+    out = shapely.transform(metal, shift)
+    if not out.is_valid or min(moved.values()) == 0:
+        raise ValueError(f'Coupling-strip edit failed: {moved}')
+    return out
+
+
 def use_fluxonium_delft(joined, fab=False):
     """Replace the source-mask fluxonia (Manhattan JJ stubs included) by FluxoniumDelftDolan."""
     metal, cut, keep = fx_geometry(fab)
@@ -230,7 +255,7 @@ def use_fluxonium_delft(joined, fab=False):
 
 
 def recover(source, fab=False, *, standard_launches=False, port_options=None, tc_flux_offset_um=0,
-            squid_ground_tail_um=None):
+            squid_ground_tail_um=None, coupling_strip_um=None, coupling_extension_um=0):
     lib = gdstk.read_gds(source)
     source_ground = unary_union([Polygon(p.points).buffer(0) for p in lib["TOP_MAIN_1_CHEESE_100"].polygons])
     # Holes smaller than 30 um² are the reference cheese pattern.
@@ -286,6 +311,8 @@ def recover(source, fab=False, *, standard_launches=False, port_options=None, tc
         # pocket edge across both sides of the ground-side landing.
         edge = cy - 12 - squid_ground_tail_um
         joined = joined.union(box(-37.5, cy - 22, 37.5, edge))
+    if coupling_strip_um is not None:
+        joined = widen_coupling_strip(joined, coupling_strip_um, coupling_extension_um)
     parts = list(get_parts(joined))
     ground = max(parts,key=lambda p:p.area)
     nets = {}
@@ -342,11 +369,11 @@ def export(source, output, fab=False, *, standard_launches=False, port_options=N
                 top.add(*gdstk.boolean(fragment,glyphs,"not",layer=1,precision=.001))
     lib.write_gds(output,max_points=199)
 
-def build_design(source, readout_ports=False, *, tc_flux_offset_um=0, squid_ground_tail_um=None):
+def build_design(source, readout_ports=False, *, tc_flux_offset_um=0, squid_ground_tail_um=None, **coupling):
     from qiskit_metal import designs
     from qiskit_metal.qlibrary.core import QComponent
     ground,nets = recover(source, tc_flux_offset_um=tc_flux_offset_um,
-                          squid_ground_tail_um=squid_ground_tail_um)
+                          squid_ground_tail_um=squid_ground_tail_um, **coupling)
 
     class Conductor(QComponent):
         def make(self):

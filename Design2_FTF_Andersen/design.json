@@ -532,7 +532,7 @@
     "reason": "superseded intermediate candidates; removed on user request (cleanup before push); kept in git history"
   },
   "fab_junction_targets": {
-    "revision": "2026-11-25_nthu_r13",
+    "revision": "2026-12-24_ncku_r14",
     "junctions": [
       {
         "name": "FX1, FX2",
@@ -556,5 +556,174 @@
     ],
     "recorded": "2026-11-23",
     "purpose": "Junction energies the fab team must target (shown under the chip image in delivery reports). Inputs, not EM results."
+  },
+  "removed_gds_2026-12-24": {
+    "date": "2026-12-24",
+    "reason": "superseded GDS revisions; list approved by the user (chat 2026-12-24)",
+    "recoverable": "not guaranteed: these GDS files were local only",
+    "note": "references to these paths elsewhere in this file are historical",
+    "files": [
+      {
+        "path": "gds/Design2_2026-11-16_wafer_r8_fab.gds",
+        "sha256": "12546a5b961a8cf11f3738369aa8ca74029684ba1f5fcd5a6dce77cbc0c829df"
+      },
+      {
+        "path": "gds/Design2_2026-11-16_wafer_r8_reference.gds",
+        "sha256": "3b981943e16bb437d5753f2f1798f6108610e8d9b1cc2c840a1b34619ff5754f"
+      },
+      {
+        "path": "gds/Design2_2026-11-18_wafer_r11_fab.gds",
+        "sha256": "8c6a9d05ab9616957f71be45225307c0db480ae7b0e9224a4c0187e42e83956e"
+      },
+      {
+        "path": "gds/Design2_2026-11-23_wafer_r11_fab.gds",
+        "sha256": "ae89d9387fe0df08eea9f838fa0d5c72a0d3eeb25638182d9f13b9f2c0153c29"
+      },
+      {
+        "path": "gds/Design2_2026-11-24_tsri_r12_fab.gds",
+        "sha256": "0187b1db6a60d9cf6fd80cb12da7ef6d0a78a252ca70bc93d9125c1183b8718b"
+      },
+      {
+        "path": "gds/previous/Design2_2026-11-16_wafer_fab.gds",
+        "sha256": "dbaf92f8bccac08438415c94c5217c716139d96769f7d12f1ac1bae15f8791ee"
+      },
+      {
+        "path": "gds/previous/Design2_2026-11-16_wafer_r4_fab.gds",
+        "sha256": "46413c48e1c5e162c70bf60fb619b8b72b541b663ba9c8fc6416da0ab56b1c94"
+      },
+      {
+        "path": "gds/previous/Design2_2026-11-16_wafer_r5_fab.gds",
+        "sha256": "cae674ada8092953d43e3b9781adb91f0a47dfcfb54bb56722b7b9549a3b3290"
+      },
+      {
+        "path": "gds/previous/Design2_2026-11-16_wafer_r5_reference.gds",
+        "sha256": "266618fa89a5c3431bf36672e464b056b5bdab1d790c1052b090a6150262e6e7"
+      },
+      {
+        "path": "gds/previous/Design2_2026-11-16_wafer_r6_fab.gds",
+        "sha256": "b8f93a6d331599ed8850a2d54d08149c2fba66f5ff647d3eb62c507062327383"
+      },
+      {
+        "path": "gds/previous/Design2_2026-11-16_wafer_r6_reference.gds",
+        "sha256": "3b981943e16bb437d5753f2f1798f6108610e8d9b1cc2c840a1b34619ff5754f"
+      },
+      {
+        "path": "gds/previous/Design2_2026-11-16_wafer_r7_fab.gds",
+        "sha256": "8af340b5a47bc75c94e92bfda282ec026cfe8bc1f76ada1660d2a265dbb8aaa9"
+      },
+      {
+        "path": "gds/previous/Design2_2026-11-16_wafer_r7_reference.gds",
+        "sha256": "3b981943e16bb437d5753f2f1798f6108610e8d9b1cc2c840a1b34619ff5754f"
+      },
+      {
+        "path": "gds/previous/Design2_2026-11-16_wafer_reference.gds",
+        "sha256": "a6672b3585f038ba8fff57274340954f1df5865607992cd9f4384eef6a82e7b2"
+      },
+      {
+        "path": "gds/previous/Design2_2026-11-16_wafer_test_junctions_fab.gds",
+        "sha256": "449cbcf41db6529e827d8cf9ea3ebe009b11ebd1c3c892e6331b3a85b61f79f1"
+      },
+      {
+        "path": "gds/previous/ftf_layout.gds",
+        "sha256": "362c9841ff44ed8ec30ef4a9a5ce7bf8bff75b907f9034f8e82bad1a2b551bd6"
+      },
+      {
+        "path": "gds/previous/ftf_layout_before_layout3_restore.gds",
+        "sha256": "9b9246afba03c3e7d358e54237595346521b0e047b4627329b1027e4d5166396"
+      },
+      {
+        "path": "gds/previous/ftf_layout_before_q3_squid.gds",
+        "sha256": "b902830d6935d71e2cef51e32cf1adf2a888953bd628b8b7d70f252586253540"
+      },
+      {
+        "path": "gds/previous/ftf_layout_fab.gds",
+        "sha256": "e108ca79381e13d60e45c88d83c15af77aac986f1635337a83a10a78efdfc0c0"
+      },
+      {
+        "path": "gds/previous/ftf_layout_fab_before_layout3_restore.gds",
+        "sha256": "62868d2c36b9c353653c6dc870b168e8c635c3c7b8d2caca0eca9457e1f24723"
+      },
+      {
+        "path": "gds/previous/ftf_layout_fab_before_q3_squid.gds",
+        "sha256": "17af5a4ea4997127ee30f1638bdf7a302f22cc1c8006aee0994e94db3214e363"
+      },
+      {
+        "path": "gds/Design2_2026-11-25_nthu_r13_fab.gds",
+        "sha256": "67cf6385ca005080e33df59651261e199f5e83d7a22a61f699d2a2da98cee09a"
+      }
+    ]
+  },
+  "reverification_2026-12-24": {
+    "run": "results/qubit/20261224_173617_q3d_full_r13_33016566",
+    "eps_r": 11.45,
+    "geometry": "r13 qubit geometry; no cheese, no wafer launch pads",
+    "convergence": "8 passes, 1.83 % vs 0.5 % target: not converged; E_C and J changed < 0.3 % in the last pass",
+    "results": {
+      "order": "left / TC / right; J, g: left-TC, right-TC, left-right",
+      "E_C_GHz": [
+        0.9761,
+        0.1462,
+        0.9761
+      ],
+      "J_MHz": [
+        206.6,
+        -206.5,
+        -37.9
+      ],
+      "idle_ZZ_kHz": -0.413,
+      "EJ_TC_GHz": 16.87
+    },
+    "zz_method": "static diagonalisation with the target junction energies; reproduces the earlier value from the earlier inputs",
+    "status": "new result, adoption pending user confirmation",
+    "not_repeated": [
+      "readout HFSS",
+      "flux mutual inductance",
+      "CZ"
+    ]
+  },
+  "coupling_strip_r14": {
+    "requested_by": "user, chat 2026-12-24: the process needs at least 3 um, preferably 4 um, at the resonator-feedline coupling",
+    "eps_r": 11.45,
+    "kappa_method": "lumped C_c formula (linewidth.py) at the earlier eigenmode frequencies (eps_r 11.9); code/resonator/feed_coupled_line_model.py gives 2 to 6 % lower values",
+    "status": "fab GDS exported and used in the NCKU Batch6 review draft r3 (2026-12-24); release not confirmed",
+    "not_repeated": [
+      "eigenmode frequency at eps_r 11.45 (about +1.8 % expected, kappa about +5 %)",
+      "driven S21"
+    ],
+    "strip_um": [
+      2,
+      4
+    ],
+    "change": "feedline +2 um in y; coupling legs +100 um at the open end; first outer meander turn 50 um inward, total length unchanged",
+    "options": "recover(..., coupling_strip_um=4, coupling_extension_um=100)",
+    "runs": [
+      "results/qubit/20261224_173617_q3d_full_r13_33016566",
+      "results/qubit/20261224_182242_q3d_full_r14_ffac74e6"
+    ],
+    "Cc_fF": {
+      "old": [
+        12.71,
+        12.72
+      ],
+      "new": [
+        12.63,
+        12.62
+      ]
+    },
+    "kappa_MHz": {
+      "old": [
+        1.41,
+        1.28
+      ],
+      "new": [
+        1.39,
+        1.25
+      ]
+    },
+    "convergence": "8 passes, C_c changed 0.9 / 1.2 % in the last pass",
+    "fab_gds": "gds/Design2_2026-12-24_ncku_r14_fab.gds",
+    "sha256": "77a34dda595c685ffb52533ef20c7f7e44566f6f1b815895ef6ce0b644f54320",
+    "exporter": "layout/export_ncku.py",
+    "fab_corner_rounding": "5 um round_mask step included; EM geometry has square coupling-leg corners"
   }
 }

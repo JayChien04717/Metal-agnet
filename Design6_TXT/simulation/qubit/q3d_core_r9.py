@@ -83,6 +83,7 @@ def main():
             return
         from qiskit_metal.analyses.quantization import LOManalysis
         import save_aedt, hfss_dirs
+        from ground_nets import join_squid_grounds
         temp = hfss_dirs.use_d_drive()
         project = save_aedt.project_file(ROOT / 'Design6_TXT/simulation')
         save_aedt.use_project(project)
@@ -92,6 +93,7 @@ def main():
         manifest.write_text(json.dumps(record, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
         lom = LOManalysis(d, 'q3d')
         lom.sim.setup.update(setup)
+        join_squid_grounds(lom.sim.renderer)
         t0 = time.time()
         lom.sim.run(name='D6CORE_' + folder.name[-8:], components=COMPS, open_terminations=OPENS)
         cmat = lom.sim.capacitance_matrix

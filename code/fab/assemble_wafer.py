@@ -49,6 +49,27 @@ ROWS_DEVICES_ONLY = (
     '-     -     D5    D6    D2    D3    -     -',
 )
 
+# Balanced 52-die grid for three devices (0, 1, 2 = position in --devices): 18/17/17 in total, 3 each in the outer
+# regions B-E, no adjacent duplicates.
+ROWS_THREE_DEVICES = (
+    '- - 1 2 0 2 - -',
+    '- 1 2 0 1 0 2 -',
+    '1 0 1 2 0 2 1 0',
+    '0 2 0 1 2 0 2 1',
+    '1 0 1 2 1 2 1 0',
+    '2 1 0 1 2 0 2 1',
+    '- 0 1 2 1 2 0 -',
+    '- - 2 0 2 0 - -',
+)
+
+
+def device_rows(keys):
+    """Rows of the 52-die grid that hold only ``keys`` (all four devices, or any three of them)."""
+    if tuple(keys) == DEVICE_KEYS:
+        return ROWS_DEVICES_ONLY
+    return tuple(' '.join(n if n == '-' else keys[int(n)] for n in row.split()) for row in ROWS_THREE_DEVICES)
+
+
 WAFER_RADIUS = 50_800.0  # 4 inches in diameter
 EDGE_MARGIN = 1_000.0
 STREET = 100.0
@@ -134,11 +155,11 @@ def load_die(path, name):
     }
 
 
-def place_dies(size, *, devices_only=False):
+def place_dies(size, *, devices_only=False, devices=DEVICE_KEYS):
     width, height = size
     pitch_x, pitch_y = width + STREET, height + STREET
-    rows_grid = ROWS_DEVICES_ONLY if devices_only else ROWS
-    active_keys = DEVICE_KEYS if devices_only else tuple(INPUTS)
+    rows_grid = device_rows(devices) if devices_only else ROWS
+    active_keys = tuple(devices) if devices_only else tuple(INPUTS)
     occupied = {}
     for j, row in enumerate(rows_grid):
         for i, name in enumerate(row.split()):
@@ -419,14 +440,14 @@ def check_die_ids(path, cells, dies, wafer_die_ids, sources):
 
 
 def assemble(folder, *, replace=False, source_folder=None, design6_gds=None, output_stem='summery',
-             inputs=None, devices_only=False, global_crosses=(), global_cross_span=1200.0,
+             inputs=None, devices_only=False, devices=DEVICE_KEYS, global_crosses=(), global_cross_span=1200.0,
              global_cross_stroke=4.0, global_cross_window_margin=100.0):
     """inputs: {INPUTS key: GDS path} overrides (e.g. new Design masks); design6_gds is the older D6-only form."""
     folder.mkdir(parents=True, exist_ok=True)
     inputs = dict(inputs or {})
     if design6_gds:
         inputs.setdefault('D6', design6_gds)
-    active_inputs = {k: INPUTS[k] for k in DEVICE_KEYS} if devices_only else INPUTS
+    active_inputs = {k: INPUTS[k] for k in devices} if devices_only else INPUTS
     unknown = set(inputs) - set(active_inputs)
     if unknown:
         raise ValueError(f'Unknown input keys {sorted(unknown)}; use {sorted(active_inputs)}')
@@ -441,7 +462,7 @@ def assemble(folder, *, replace=False, source_folder=None, design6_gds=None, out
         if path.parent.resolve() != folder.resolve():
             sources[name]['path_from_assembly'] = Path(relpath(path, folder)).as_posix()
     size = tuple(max(info['size_um'][axis] for info in sources.values()) for axis in (0, 1))
-    dies, counts, marks = place_dies(size, devices_only=devices_only)
+    dies, counts, marks = place_dies(size, devices_only=devices_only, devices=devices)
     wafer_die_ids = add_die_ids(cells, sources, dies)
 
     lib = gdstk.Library('WAFER', unit=1e-6, precision=1e-9)
@@ -504,6 +525,8 @@ if __name__ == '__main__':
     parser.add_argument('--output-stem', default='summery', help='stem of the output GDS, map and manifest')
     parser.add_argument('--devices-only', action='store_true',
                         help='populate all 52 slots with D2, D3, D5, D6 only (13 each, no Chip4/PCM)')
+    parser.add_argument('--devices', default=','.join(DEVICE_KEYS), metavar='KEYS',
+                        help='with --devices-only: all four, or three, of ' + ', '.join(DEVICE_KEYS))
     parser.add_argument('--input', action='append', default=[], metavar='KEY=PATH',
                         help='replace one source mask, KEY in ' + ', '.join(INPUTS) + ' (repeatable)')
     parser.add_argument('--global-cross', action='append', default=[], metavar='X,Y',
@@ -515,9 +538,14 @@ if __name__ == '__main__':
     parser.add_argument('--global-cross-window-margin', type=float, default=100.0,
                         help='bare-window margin around each wafer global mark cross in etch in um (default 100)')
     args = parser.parse_args()
+    devices = tuple(args.devices.split(','))
+    if len(set(devices)) != len(devices) or set(devices) - set(DEVICE_KEYS) or (devices != DEVICE_KEYS and len(devices) != 3):
+        parser.error(f'--devices needs three different keys from {DEVICE_KEYS} (or all four)')
+    if devices != DEVICE_KEYS and not args.devices_only:
+        parser.error('--devices needs --devices-only')
     gcentres = [tuple(float(v) for v in item.split(',', 1)) for item in args.global_cross]
     assemble(args.folder, replace=args.replace, source_folder=args.source_folder, design6_gds=args.design6_gds,
              output_stem=args.output_stem, inputs=dict(item.split('=', 1) for item in args.input),
-             devices_only=args.devices_only, global_crosses=gcentres,
+             devices_only=args.devices_only, devices=devices, global_crosses=gcentres,
              global_cross_span=args.global_cross_span, global_cross_stroke=args.global_cross_stroke,
              global_cross_window_margin=args.global_cross_window_margin)
