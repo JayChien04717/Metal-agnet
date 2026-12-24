@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": "2026-12-24_r18",
+  "revision": "2026-12-24_r19",
   "ebeam_site": "TSRI",
   "die_id": {
     "text": "FTF01",
@@ -311,7 +311,7 @@
       "class": "CoupledLineTee",
       "options": {
         "chip": "main",
-        "pos_x": "-1.0285mm",
+        "pos_x": "-1.1985mm",
         "pos_y": "2.70mm",
         "mirror": false,
         "coupling_length": "0.998mm",
@@ -329,7 +329,7 @@
       "class": "CoupledLineTee",
       "options": {
         "chip": "main",
-        "pos_x": "1.0670mm",
+        "pos_x": "1.1760mm",
         "pos_y": "2.70mm",
         "mirror": true,
         "coupling_length": "0.952mm",

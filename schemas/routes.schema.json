@@ -13,7 +13,7 @@
         "required": ["class", "start", "end"],
         "properties": {
           "class": {
-            "enum": ["RouteStraight", "RouteAnchors", "RouteMixed", "RouteMeander", "RoutePolyline", "OctiRoute"]
+            "enum": ["RouteStraight", "RouteAnchors", "RouteMixed", "RouteMeander", "RoutePolyline", "UniformMeander", "OctiRoute"]
           },
           "start": {
             "type": "array",

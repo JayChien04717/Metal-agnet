@@ -95,8 +95,8 @@
   "Design3_FTF_NTHU": {
     "chips": {
       "main": {
-        "gds": "gds/Design3_2026-12-24_r18_sim.gds",
-        "revision": "2026-12-24_r18",
+        "gds": "gds/Design3_2026-12-24_r19_sim.gds",
+        "revision": "2026-12-24_r19",
         "parts": {
           "q1": {
             "label": "Fluxonium Q1",

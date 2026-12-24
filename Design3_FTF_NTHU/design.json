@@ -37,7 +37,7 @@
     ],
     "simulation_gds": "gds/Design3_2026-11-30_r17_sim.gds",
     "fabrication_gds": "gds/Design3_2026-11-30_ncku_r17_fab.gds",
-    "figures": "fig/ now shows r18",
+    "figures": "fig/ now shows r19",
     "checks": {
       "date": "2026-11-30",
       "scope": "build_design(sim) and route_checks() of export_draft.py on the built layout, TSRI A12 openings off, no GDS export and no GDS-level check",
@@ -1342,7 +1342,7 @@
     }
   },
   "fab_junction_targets": {
-    "revision": "2026-12-24_ncku_r18",
+    "revision": "2026-12-24_ncku_r19",
     "junctions": [
       {
         "name": "FX1, FX2",
@@ -1585,6 +1585,16 @@
       {
         "path": "gds/Design3_2026-11-30_r17_sim.gds",
         "sha256": "010ec7ff8f9263f9d2b41fc3d28e3d25926343fd4aa64badb179cdde33d39dda"
+      },
+      {
+        "path": "gds/Design3_2026-12-24_ncku_r18_fab.gds",
+        "sha256": "9802962a5934f1b985837896a5a9c0d621c4d1feeb0d50a33a9492d0e79c8317",
+        "note": "made and superseded the same day; rebuild from commit f6bacd3"
+      },
+      {
+        "path": "gds/Design3_2026-12-24_r18_sim.gds",
+        "sha256": "45a6c5230aaef6140ffc0b260b42437af9a1928b3abc34a3eadd2ee9b338b5b2",
+        "note": "made and superseded the same day; rebuild from commit f6bacd3"
       }
     ]
   },
@@ -1620,7 +1630,7 @@
     "requested_by": "user, chat 2026-12-24: the process needs at least 3 um, preferably 4 um, at the resonator-feedline coupling",
     "eps_r": 11.45,
     "kappa_method": "lumped C_c formula (linewidth.py) at the earlier eigenmode frequencies (eps_r 11.9); code/resonator/feed_coupled_line_model.py gives 2 to 6 % lower values",
-    "status": "fab GDS exported and used in the NCKU Batch6 review draft r3 (2026-12-24); release not confirmed",
+    "status": "coupling geometry kept in r19; r18 GDS removed 2026-12-24; release not confirmed",
     "not_repeated": [
       "eigenmode frequency at eps_r 11.45 (about +1.8 % expected, kappa about +5 %)",
       "driven S21"
@@ -1660,5 +1670,26 @@
     "exporter": "layout/export_ncku.py",
     "fab_corner_rounding": "5 um round_mask step included; EM geometry has square coupling-leg corners",
     "simulation_gds": "gds/Design3_2026-12-24_r18_sim.gds"
+  },
+  "meander_r19": {
+    "revision": "2026-12-24_r19",
+    "parent_revision": "2026-12-24_r18",
+    "requested_by": "user, chat 2026-12-24 (tidier resonator meanders; r19 adopted after figure review)",
+    "status": "fab GDS exported and used in the NCKU Batch6 review draft r4; needs_revalidation (readout not simulated); release not confirmed",
+    "change": "res_FX1 / res_FX2: 8 equal rows at 371.75 um pitch; tee pos_x -1.1985 / 1.1760 mm. Lengths, coupling length, 4 um strip, qubits and coupler unchanged.",
+    "resonator_length_mm": {
+      "res_FX1": 9.336998,
+      "res_FX2": 9.047002
+    },
+    "row_width_um": {
+      "res_FX1": 679.7,
+      "res_FX2": 649.2
+    },
+    "meander_trench_gap_um": 349.75,
+    "fab_gds": "gds/Design3_2026-12-24_ncku_r19_fab.gds",
+    "sha256": "496a29e12415b586fab717162b6c94bd84735e279adc0107d8a86f135607bae1",
+    "simulation_gds": "gds/Design3_2026-12-24_r19_sim.gds",
+    "simulation_gds_sha256": "c1dd7595436e4513bab96cb75489450bf6af0fd68738c495e1af3c6cce81a2a2",
+    "checks": "B2, B6, B7 and keep-outs passed; mask differs from r18 only in the readout area; coupling strip 4.0 um"
   }
 }

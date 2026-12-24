@@ -51,7 +51,7 @@ from fluxonium_nthu_dolan import FluxoniumArrayJJDolan, MyFluxoniumDolan
 from fluxonium_nthu_dolan_fab import MyFluxoniumDolanFab
 from junction_test_coupon import HookedTestJunction
 from nthu_tiau_marker import TiAuChipMarker
-from route_length_solver import path_length, solve_route_length
+from route_length_solver import check_meander_spacing, check_min_segments, path_length, solve_route_length
 from tsri_a12_mark import TSRIA12Mark
 from xmark import XMark
 
@@ -175,7 +175,56 @@ def _build_route(design, name, spec, default_fillet, route_override=None):
             )
         return None
 
+    if rclass == 'UniformMeander':
+        return _uniform_meander(design, name, cfg, fillet, pin_inputs)
+
     raise ValueError(f'Unsupported route class {rclass!r} for route {name!r}')
+
+
+def _uniform_meander(design, name, cfg, fillet, pin_inputs):
+    """Resonator with ``rows`` equal rows at one pitch, from the coupling leg down to the row above the qubit.
+
+    The inner edge is the x of the start pin (end of the coupling leg). ``rows`` must be even, so the last row
+    runs inward to the x of the end pin; it lies ``end_offset`` mm above that pin. The row width sets the length.
+    """
+    rows = int(cfg['rows'])
+    if rows % 2:
+        raise ValueError(f'{name}: rows must be even')
+    leg = cfg['extra_length_path']
+    x_in, _ = design.components[cfg['start'][0]].pins[cfg['start'][1]].middle
+    x_end, y_end = design.components[cfg['end'][0]].pins[cfg['end'][1]].middle
+    table = design.qgeometry.tables['path']
+    y_leg = table[(table['component'] == design.components[leg[0]].id) & (table['name'] == leg[1])
+                  & ~table['subtract'].astype(bool)].iloc[0].geometry.coords[0][1]
+    ys = np.linspace(y_leg, y_end + float(cfg['end_offset']), rows + 1)[1:]
+    side = np.sign(x_in - x_end)
+
+    def draw_route(width):
+        x_out, pts = x_in + side * width, []
+        for i, y in enumerate(ys):
+            pts += [(x_in, y), (x_out, y)] if i % 2 == 0 else [(x_out, y), (x_in, y)]
+        pts[-1] = (x_end, ys[-1])
+        if name in design.components:
+            design.delete_component(name)
+        RoutePolyline(design, name, Dict(
+            chip='main', fillet=fillet, hfss_wire_bonds=False,
+            anchors=OrderedDict((i, np.array(q)) for i, q in enumerate(pts)), pin_inputs=pin_inputs))
+        return path_length(design, name) + path_length(design, *leg)
+
+    target, width = float(cfg['target_length_mm']), 0.7
+    for _ in range(4):                          # the length is linear in the width
+        actual = draw_route(width)
+        if abs(target - actual) <= 1e-5:
+            break
+        width = round(width + (target - actual) / rows, 6)
+    if abs(target - actual) > 1e-3:
+        raise RuntimeError(f'{name}: length {actual:.4f} mm, target {target:.4f} mm')
+    return {
+        'component': name, 'target_mm': target, 'actual_mm': round(actual, 6), 'error_mm': round(actual - target, 6),
+        'row_width_mm': width, 'row_pitch_um': round((y_leg - ys[0]) * 1e3, 2),
+        'min_segment_mm': round(check_min_segments(design, name)[0], 6),
+        'meander_trench_gap_um': check_meander_spacing(design, name),
+    }
 
 
 def build_design(variant='sim', overrides=None, placement_path=None, routes_path=None,
