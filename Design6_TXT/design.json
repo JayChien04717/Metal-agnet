@@ -1055,5 +1055,116 @@
     ],
     "recorded": "2026-11-23",
     "purpose": "Junction energies the fab team must target (shown under the chip image in delivery reports). Inputs, not EM results."
+  },
+  "removed_gds_2026-12-24": {
+    "date": "2026-12-24",
+    "reason": "superseded GDS revisions; list approved by the user (chat 2026-12-24)",
+    "recoverable": "not guaranteed: these GDS files were local only",
+    "note": "references to these paths elsewhere in this file are historical",
+    "files": [
+      {
+        "path": "gds/Design6_2026-11-17_wafer_r10_fab.gds",
+        "sha256": "6febe9761dd67d62c7a37819f49e61dfe9a78e9bd46475dfdae4bb7671658fac"
+      },
+      {
+        "path": "gds/Design6_2026-11-17_wafer_r10_sim.gds",
+        "sha256": "6b0945c5d0a4a916e25253d8b879ff8f6eb4dae1a4ad86d1069287ba2ad2cd89"
+      },
+      {
+        "path": "gds/Design6_2026-11-17_wafer_r10_txt01_fab.gds",
+        "sha256": "0c1e84cc9dc0fa10a6508db1a8ab1f9aac3ee7461a53aa52a9b1c572b6a0f004"
+      },
+      {
+        "path": "gds/Design6_2026-11-18_wafer_r13_sim.gds",
+        "sha256": "17e0977a0b6aae2e92643ef0bcd066321c3a3beebfc71c788df60eb92c72a2ca"
+      },
+      {
+        "path": "gds/Design6_2026-11-18_wafer_r13_txt01_fab.gds",
+        "sha256": "25d2b8332f6cbc3e19db2923127edd2896b9c1f78ec5d1a3e6955fcc2112eecf"
+      },
+      {
+        "path": "gds/Design6_2026-11-19_purcell_resonator_pair_r1_mask.gds",
+        "sha256": "b97802004f69208baa9e0d2d8a9b54caefc389b141f4c010ecd2e479d3c7dd9d"
+      },
+      {
+        "path": "gds/Design6_2026-11-19_purcell_resonator_pair_r1_sim.gds",
+        "sha256": "fb52ccee507ea3b01904f8a88f60d24f6047cfc945ae325b6342b14f9e47ad90"
+      },
+      {
+        "path": "gds/Design6_2026-11-19_wafer_purcell_resonator_pair_r1_txt02_fab.gds",
+        "sha256": "d41de2c0380deec02110f3e0b997b8d27138b885cbc76eb6686053a8d22d885d"
+      },
+      {
+        "path": "gds/Design6_2026-11-24_tsri_r2_txt02_fab.gds",
+        "sha256": "796c5d7e9a4c81fa130e84cd59626c34a16ef6d7f9f31eaee36fb3a53e0cd205"
+      },
+      {
+        "path": "gds/previous/Design6_2026-11-15_fab.gds",
+        "sha256": "9b2c9af3dd7a7fb4a0a67c1cdd90f943219b0f802291d322f01afbd9e1039749"
+      },
+      {
+        "path": "gds/previous/Design6_2026-11-16_wafer_fab.gds",
+        "sha256": "2ef26ecc4a0cd887e64da69fd009647a8c8cd5249a3abfbdb2b85706c9f6646d"
+      },
+      {
+        "path": "gds/previous/Design6_2026-11-16_wafer_r5_fab.gds",
+        "sha256": "e1398bf018ddb50b302b2f03cc9515d22ca5b08193ba238ee66f780428a6c591"
+      },
+      {
+        "path": "gds/previous/Design6_2026-11-16_wafer_r6_fab.gds",
+        "sha256": "8d1ed44d3e515908336bc415fbc4379f2e16dbdf35fd677b4ba4cdb94067ff1a"
+      },
+      {
+        "path": "gds/previous/Design6_2026-11-16_wafer_r7_fab.gds",
+        "sha256": "d897e49fd4c0bc7b72cea2db25e32c67c464e314052b35b51895b0e0fcdcadbb"
+      },
+      {
+        "path": "gds/previous/Design6_2026-11-16_wafer_r7_sim.gds",
+        "sha256": "4bf612ba9359df30ec4efc2ce921eff70c7369c58cca62e8febd626d20b7cb02"
+      },
+      {
+        "path": "gds/previous/Design6_2026-11-16_wafer_r8_fab.gds",
+        "sha256": "233c942a8cee833221d9badfabb25430f3833e2e0aa879e36d5a338b82b5ad8d"
+      },
+      {
+        "path": "gds/previous/Design6_2026-11-16_wafer_r8_sim.gds",
+        "sha256": "4bf612ba9359df30ec4efc2ce921eff70c7369c58cca62e8febd626d20b7cb02"
+      },
+      {
+        "path": "gds/previous/Design6_2026-11-16_wafer_sim.gds",
+        "sha256": "bb35b8c062bb2f5e953c23a9501b4caf6341753def538dab3e72dda3587fe657"
+      },
+      {
+        "path": "gds/previous/Design6_2026-11-16_wafer_test_junctions_fab.gds",
+        "sha256": "e49599882f4748207dbdaec334686af7e3e2e151f02291d2ea103409e5d5aa07"
+      }
+    ]
+  },
+  "reverification_2026-12-24": {
+    "run": "results/qubit/20261224_173212_q3d_core_r9_b83f09f2",
+    "eps_r": 11.45,
+    "geometry": "current design6_layout core (script name keeps r9)",
+    "convergence": "14 passes, 0.26 % vs 0.3 % target: converged",
+    "results": {
+      "order": "left / TC / right; J, g: left-TC, right-TC, left-right",
+      "E_C_GHz": [
+        0.1897,
+        0.2024,
+        0.1896
+      ],
+      "g_n_MHz": [
+        52.04,
+        51.98,
+        2.47
+      ],
+      "idle_ZZ_kHz": -13
+    },
+    "zz_method": "static diagonalisation with the target junction energies; reproduces the earlier value from the earlier inputs",
+    "status": "new result, adoption pending user confirmation",
+    "not_repeated": [
+      "readout HFSS",
+      "flux mutual inductance",
+      "CZ"
+    ]
   }
 }

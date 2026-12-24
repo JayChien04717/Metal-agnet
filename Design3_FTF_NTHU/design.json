@@ -27,7 +27,7 @@
   "b7_route_candidate": {
     "revision": "2026-11-30_r17",
     "parent_revision": "2026-11-30_r16",
-    "stage": "layout fix applied and checked; simulation GDS not exported (waits until the user accepts the flux results)",
+    "stage": "3 (simulation GDS and NCKU fab GDS exported 2026-12-24)",
     "requested_by": "user, chat 2026-11-30 (apply B7 to the leg to the qubit and fix the routes; the 10 um move was chosen by the assistant)",
     "change": "res_FX1 and res_FX2: the y offset of the last two anchors from the readout_line pin is 0.30 -> 0.29 mm, so the leg moves 10 um closer to the qubit. Die ID stays FTF01.",
     "layout": [
@@ -35,9 +35,9 @@
       "layout/routes_tsri.json",
       "layout/build.py"
     ],
-    "simulation_gds": null,
-    "fabrication_gds": null,
-    "figures": "fig/ still shows r16",
+    "simulation_gds": "gds/Design3_2026-11-30_r17_sim.gds",
+    "fabrication_gds": "gds/Design3_2026-11-30_ncku_r17_fab.gds",
+    "figures": "fig/ now shows r18",
     "checks": {
       "date": "2026-11-30",
       "scope": "build_design(sim) and route_checks() of export_draft.py on the built layout, TSRI A12 openings off, no GDS export and no GDS-level check",
@@ -54,8 +54,27 @@
     "electrical_validation": "The r16 local flux results describe the same FX1, TC and FX2 geometry, with the same convergence limit. Readout frequencies, readout coupling and full-chip crosstalk: needs_revalidation (resonator routes moved). The substrate is now eps_r 11.45; see substrate for the other results that need revalidation. The r16 flux runs used 11.9.",
     "older_masks": "r12 and r13 probably have the same 293 um spacing; their masks were not measured.",
     "final_selection": {
-      "status": "pending"
-    }
+      "status": "selected for the NCKU Batch6 review draft by the user (chat 2026-12-24)",
+      "release": "not confirmed"
+    },
+    "simulation_sha256": "010ec7ff8f9263f9d2b41fc3d28e3d25926343fd4aa64badb179cdde33d39dda",
+    "fabrication_sha256": "67c7bb324e52c3b219be21e58f07e985bb95001f60d2c8a4db9954639be52475",
+    "ncku_fab_export": {
+      "date": "2026-12-24",
+      "requested_by": "user, chat 2026-12-24 (\"design3用r17\", for NCKU Batch6)",
+      "exporter": "layout/export_ncku.py",
+      "content": "base metal on 1/0 only; no alignment marker openings; 4 hooked test junctions (2 F, 2 T); die ID FTF01; 40 um cheese; no junction layers",
+      "checks": {
+        "B2_B6": "passed",
+        "keepout_min_um": 179.0,
+        "conductor_count": 22,
+        "ports": "8 launch pads centred on the nominal lines (0.1 um scan)",
+        "fab_vs_sim": "only the die ID and the 2 um junction hooks differ (XOR pieces above 1 um2, cheese left out)",
+        "metal_below_4um": "junction hooks 2.0 um (TC and T coupons); feedline coupling strips 3.556 um (exempt resonator parts)"
+      },
+      "electrical_validation": "no EM rerun; limits of electrical_validation above still apply"
+    },
+    "gds_status": "both removed 2026-12-24; superseded by coupling_strip_r18"
   },
   "rounded_corner_candidate": {
     "revision": "2026-11-30_r16",
@@ -1323,7 +1342,7 @@
     }
   },
   "fab_junction_targets": {
-    "revision": "2026-11-25_nthu_r13",
+    "revision": "2026-12-24_ncku_r18",
     "junctions": [
       {
         "name": "FX1, FX2",
@@ -1345,6 +1364,301 @@
       }
     ],
     "recorded": "2026-11-23",
-    "purpose": "Junction energies the fab team must target (shown under the chip image in delivery reports). Inputs, not EM results."
+    "purpose": "Junction energies the fab team must target (shown under the chip image in delivery reports). Inputs, not EM results.",
+    "previous_revision": "2026-11-25_nthu_r13",
+    "revision_note": "Same targets as r13; r17 changes the TC loop, flux line, corners and routes, not the junction inputs (placement_tsri.json ebeam_junctions)."
+  },
+  "removed_gds_2026-12-24": {
+    "date": "2026-12-24",
+    "reason": "superseded GDS revisions; list approved by the user (chat 2026-12-24)",
+    "recoverable": "not guaranteed: these GDS files were local only",
+    "note": "references to these paths elsewhere in this file are historical",
+    "files": [
+      {
+        "path": "gds/Design3_2026-11-18_wafer_r11_fab.gds",
+        "sha256": "f89598d5167952f265e0d65fea976c6a4a5e77e62035b1486b7e891300bacad1"
+      },
+      {
+        "path": "gds/Design3_2026-11-18_wafer_r11_tcres_fab.gds",
+        "sha256": "e56e8da56d9c8fdea8c58baab9014c59b64e697c08efdca341f5d7f7e96b6b20"
+      },
+      {
+        "path": "gds/Design3_2026-11-18_wafer_r11_tcres_sim.gds",
+        "sha256": "2a6d3e922c32c56edfc5a0b15c1d3ee18edc2528042c91b79e3888d7202f6d36"
+      },
+      {
+        "path": "gds/Design3_2026-11-19_wafer_r11_ebeamjj_fab.gds",
+        "sha256": "628b43fa411b054eced2334a1a1dcccf752292f4a22fef8bf29a9f2bed802cb4"
+      },
+      {
+        "path": "gds/Design3_2026-11-23_wafer_r11_fab.gds",
+        "sha256": "276593358c8de3b0a8a008679de7970b66c265368f36b49aae02f3339073bdcf"
+      },
+      {
+        "path": "gds/Design3_2026-11-24_tsri_r12_fab.gds",
+        "sha256": "5b2caae910c46b3291e725c93afa36a3f6fa3efa68153e9468a21820cd033a8c"
+      },
+      {
+        "path": "gds/Design3_2026-11-30_r14_sim.gds",
+        "sha256": "ef30796ffcbcc79328125466cacf8edb5f10fc1060bdf4fce2e7055de7f97309"
+      },
+      {
+        "path": "gds/Design3_2026-11-30_r15_sim.gds",
+        "sha256": "fae0839b26da89ea9118b56599fcb1a1ac73a8926a1932aded6bc892c3e6366a"
+      },
+      {
+        "path": "gds/Design3_3_2026-11-16_wafer_r7_fab.gds",
+        "sha256": "8930364e75e477230c374714078f7c7f75ff47312c5e5889dc4efae2ec43978e"
+      },
+      {
+        "path": "gds/Design3_3_2026-11-16_wafer_r7_sim.gds",
+        "sha256": "20e8b9037d210d260da7d5c1af8ad2fc2e50acfece8fcd13e04b0ae49fa65e92"
+      },
+      {
+        "path": "gds/previous/Design3_3_2026-11-15_fab.gds",
+        "sha256": "a90ec693e630b90f3d2b7ea92614b1e6c934d5d5f019809f06a72121a1788c33"
+      },
+      {
+        "path": "gds/previous/Design3_3_2026-11-15_sim.gds",
+        "sha256": "7843c28c7c193d55179ba596f235c8f4d5bbba0a8b771706da6a5b2020693e8c"
+      },
+      {
+        "path": "gds/previous/Design3_3_2026-11-16_wafer_fab.gds",
+        "sha256": "f61582d512a73fb9b641b594e47f1ba27202b9e08bea95c04d235191175ef791"
+      },
+      {
+        "path": "gds/previous/Design3_3_2026-11-16_wafer_r4_fab.gds",
+        "sha256": "f20b3abd8d2b93fe6d96671aba77bd2ee4b40fa308beebcce83a5c0edac5d321"
+      },
+      {
+        "path": "gds/previous/Design3_3_2026-11-16_wafer_r5_fab.gds",
+        "sha256": "5355eace57258c560e9cc982bd3da806a6436917d7848991d21d8ab115cc366d"
+      },
+      {
+        "path": "gds/previous/Design3_3_2026-11-16_wafer_r5_sim.gds",
+        "sha256": "20e8b9037d210d260da7d5c1af8ad2fc2e50acfece8fcd13e04b0ae49fa65e92"
+      },
+      {
+        "path": "gds/previous/Design3_3_2026-11-16_wafer_r6_fab.gds",
+        "sha256": "574f94195c1272c8569643e8979f39315deffb36d1e2a0f9ebabdd92a424084f"
+      },
+      {
+        "path": "gds/previous/Design3_3_2026-11-16_wafer_r6_sim.gds",
+        "sha256": "20e8b9037d210d260da7d5c1af8ad2fc2e50acfece8fcd13e04b0ae49fa65e92"
+      },
+      {
+        "path": "gds/previous/Design3_3_2026-11-16_wafer_sim.gds",
+        "sha256": "92ea9a3f967996d3756d9e7a0b1f073723dff100df707f3778bd9a3061f27031"
+      },
+      {
+        "path": "gds/previous/Design3_3_2026-11-16_wafer_test_junctions_fab.gds",
+        "sha256": "39344e2d9bae6237585f4e6c2b97fa8bd9c2c6be6295398662a2559ef527e49b"
+      },
+      {
+        "path": "gds/previous/old_Design3/Design3_2026-11-16_wafer_fab.gds",
+        "sha256": "acee40e7a2d495a08b760c4e616d8939985a016e0e00ada5d943be92aabac1d2"
+      },
+      {
+        "path": "gds/previous/old_Design3/Design3_2026-11-16_wafer_r4_fab.gds",
+        "sha256": "726bfbdce0783ad4ae5379624a2cbfee18d4d6ec6014745759b96583298f3546"
+      },
+      {
+        "path": "gds/previous/old_Design3/Design3_2026-11-16_wafer_r5_fab.gds",
+        "sha256": "ba9c321f87983de334fe3ec35034fea50681dfb58113a46a4fd0f3a8b5e015d8"
+      },
+      {
+        "path": "gds/previous/old_Design3/Design3_2026-11-16_wafer_r5_reference.gds",
+        "sha256": "cb9ca94c0a3e5af4019b553b71f7d743b985db8914ac48024c5bc339962f6ce5"
+      },
+      {
+        "path": "gds/previous/old_Design3/Design3_2026-11-16_wafer_r6_fab.gds",
+        "sha256": "c063591616b7ca39ca040f9a0931af975c29281d3bb90b06d26d92bd8c5fea31"
+      },
+      {
+        "path": "gds/previous/old_Design3/Design3_2026-11-16_wafer_r6_reference.gds",
+        "sha256": "afee448c096470311b0f3b88aa14c9c1f80751d7b33cd406805062be2d7b1e61"
+      },
+      {
+        "path": "gds/previous/old_Design3/Design3_2026-11-16_wafer_reference.gds",
+        "sha256": "1336c4076e67fd6d49ea7c96c7cba8835b85ec57631f42586b6601a5a9863193"
+      },
+      {
+        "path": "gds/previous/old_Design3/FTF00_metal_only.gds",
+        "sha256": "07a028bc7eb70321305d442f6929fe70ed898fdf4b3aa5ed83b9c4e0975e0544"
+      },
+      {
+        "path": "gds/previous/old_Design3/FTF00_metal_only_before_SQUID_shift.gds",
+        "sha256": "a2858f97a4f929c87f07f9676149ca202da2fb67d0580b863b20da31e63e85be"
+      },
+      {
+        "path": "gds/previous/old_Design3/FTF00_metal_only_before_contact_notches.gds",
+        "sha256": "0ea00701a906dc873e3d6b9702043170fbd7878ac9033e339c74c08cb4f73592"
+      },
+      {
+        "path": "gds/previous/old_Design3/FTF00_metal_only_before_tc68.gds",
+        "sha256": "82049bf015e7a4c885c3b8cbb39f5e560f4e1b9166826961c4eaab3e56e044ad"
+      },
+      {
+        "path": "gds/previous/old_Design3/FTF00_metal_only_fab.gds",
+        "sha256": "42edad42ade529e3a1198faac6dd9d983f86e6be742c8fb363c90e49f33ef998"
+      },
+      {
+        "path": "gds/previous/old_Design3/FTF00_metal_only_fab_before_SQUID_shift.gds",
+        "sha256": "0b1a0d79ca589685235b5aff4abb2b85fbe1f91dd56f43a720fd18a8d759b0e3"
+      },
+      {
+        "path": "gds/previous/old_Design3/FTF00_metal_only_fab_before_contact_notches.gds",
+        "sha256": "2b6cc911c99119a5a9c55ba28342a94599c04f1a1e0282b6c800ecd900ab1181"
+      },
+      {
+        "path": "gds/previous/old_Design3/FTF00_metal_only_fab_before_tc68.gds",
+        "sha256": "aae2c9a58768674063fa4f24d0b1a8f58098eba22ffb66c633b5af647eaa08e6"
+      },
+      {
+        "path": "gds/previous/old_Design3/FTF00_metal_only_fab_without_TC_landing_pads.gds",
+        "sha256": "7f8e9ba867d1942cc3751d687b012b9b00b29b2405aa3c189777bde021bac5bc"
+      },
+      {
+        "path": "gds/previous/old_Design3/FTF00_metal_only_without_TC_landing_pads.gds",
+        "sha256": "47ef4a3b892991d1843d11f970c12d02ab884eff2a102d6757c763e041eb3e47"
+      },
+      {
+        "path": "gds/previous/old_Design3/ftf_layout.gds",
+        "sha256": "b768ed68949618376604766610a10a1fced3d02bc0dea0bc81a5485b2b91231a"
+      },
+      {
+        "path": "gds/previous/old_Design3/ftf_layout_fab.gds",
+        "sha256": "93ee422f9fcc6920270f342dde84d56e2b7a082d6e0b4861f492d4e110b197cc"
+      },
+      {
+        "path": "gds/previous/old_Design3_2/Design3_2_2026-11-16_wafer_fab.gds",
+        "sha256": "aebc68dbda3b5eef8db179ae457b5e9cf4ced27971e033cd03633d2129965eb5"
+      },
+      {
+        "path": "gds/previous/old_Design3_2/Design3_2_2026-11-16_wafer_r4_fab.gds",
+        "sha256": "76857d19a17955dfaf9ef49912424d509f91f017930167f5d1b27ebd6e7ef9f2"
+      },
+      {
+        "path": "gds/previous/old_Design3_2/Design3_2_2026-11-16_wafer_r5_fab.gds",
+        "sha256": "14aaa517293207ec6c23aed023d3b90e5c401291c92256393c1004c48436c722"
+      },
+      {
+        "path": "gds/previous/old_Design3_2/Design3_2_2026-11-16_wafer_r5_reference.gds",
+        "sha256": "464303f85019c306a37bae8571f63fb52aaf70c5830dc851dbc36926dab2bee7"
+      },
+      {
+        "path": "gds/previous/old_Design3_2/Design3_2_2026-11-16_wafer_r6_fab.gds",
+        "sha256": "cc424c23dfe0ec5f392cb7451e94cd6c071faf1aa1f7eea51312f32786c966e1"
+      },
+      {
+        "path": "gds/previous/old_Design3_2/Design3_2_2026-11-16_wafer_r6_reference.gds",
+        "sha256": "8e1e61527b3542797a0d88adf16676403aa5d42ab91d7aab1a2fe3a17a118b0e"
+      },
+      {
+        "path": "gds/previous/old_Design3_2/Design3_2_2026-11-16_wafer_reference.gds",
+        "sha256": "dc19c2e9a6d6376e681fdb48c513aa4be180d11b48939db7c58770cf83bb8aba"
+      },
+      {
+        "path": "gds/previous/old_Design3_2/FTF00_metal_only.gds",
+        "sha256": "7de38f60da90555b54ef252b1a657f0ae4712d47dfc8fdc1bc066f68c06e3ef6"
+      },
+      {
+        "path": "gds/previous/old_Design3_2/FTF00_metal_only_before_tc68.gds",
+        "sha256": "cd71cb761092b7235ba9860367d2aae55fed0d8d547b8478e1384b6757f78903"
+      },
+      {
+        "path": "gds/previous/old_Design3_2/FTF00_metal_only_fab.gds",
+        "sha256": "6a2e23714e1c3bcc4cac378a9d25f36563436d5a0c69a30f911d73f5d185bc7e"
+      },
+      {
+        "path": "gds/previous/old_Design3_2/FTF00_metal_only_fab_before_tc68.gds",
+        "sha256": "2c3773c1122e5fd1b16fce062056770951d082257649e84705e61f247fe109f9"
+      },
+      {
+        "path": "gds/Design3_2026-11-25_nthu_r13_fab.gds",
+        "sha256": "7d358a370571996826b91c49739e51c7f26771e147440643cf20647fdee0ed2b"
+      },
+      {
+        "path": "gds/Design3_2026-11-30_ncku_r17_fab.gds",
+        "sha256": "67c7bb324e52c3b219be21e58f07e985bb95001f60d2c8a4db9954639be52475"
+      },
+      {
+        "path": "gds/Design3_2026-11-30_r17_sim.gds",
+        "sha256": "010ec7ff8f9263f9d2b41fc3d28e3d25926343fd4aa64badb179cdde33d39dda"
+      }
+    ]
+  },
+  "reverification_2026-12-24": {
+    "run": "results/qubit/20261224_174203_q3d_core_r17_4a4e924f",
+    "eps_r": 11.45,
+    "geometry": "r17 local fixture without resonators",
+    "convergence": "15 passes, 0.10 % vs 0.05 % target; E_C changed < 0.1 % in the last pass",
+    "results": {
+      "order": "left / TC / right; J, g: left-TC, right-TC, left-right",
+      "E_C_GHz": [
+        1.0279,
+        0.2088,
+        1.0198
+      ],
+      "J_MHz": [
+        315.8,
+        -378.7,
+        -73.1
+      ],
+      "idle_ZZ_kHz": -0.801,
+      "EJ_TC_GHz": 23.056
+    },
+    "zz_method": "static diagonalisation with the target junction energies; reproduces the earlier value from the earlier inputs",
+    "status": "new result, adoption pending user confirmation",
+    "not_repeated": [
+      "readout HFSS",
+      "flux mutual inductance",
+      "CZ"
+    ]
+  },
+  "coupling_strip_r18": {
+    "requested_by": "user, chat 2026-12-24: the process needs at least 3 um, preferably 4 um, at the resonator-feedline coupling",
+    "eps_r": 11.45,
+    "kappa_method": "lumped C_c formula (linewidth.py) at the earlier eigenmode frequencies (eps_r 11.9); code/resonator/feed_coupled_line_model.py gives 2 to 6 % lower values",
+    "status": "fab GDS exported and used in the NCKU Batch6 review draft r3 (2026-12-24); release not confirmed",
+    "not_repeated": [
+      "eigenmode frequency at eps_r 11.45 (about +1.8 % expected, kappa about +5 %)",
+      "driven S21"
+    ],
+    "strip_um": [
+      3,
+      4
+    ],
+    "change": "tee coupling_length 0.891 / 0.850 -> 0.998 / 0.952 mm, tees moved 53.5 / 51 um outward, resonator lengths unchanged",
+    "runs": [
+      "results/resonator/20261224_182838_q3d_feed_g3_34c7e3d6",
+      "results/resonator/20261224_181934_q3d_feed_g4_ff6c5e24"
+    ],
+    "Cc_fF": {
+      "old": [
+        15.17,
+        14.37
+      ],
+      "new": [
+        15.28,
+        14.52
+      ]
+    },
+    "kappa_MHz": {
+      "old": [
+        1.89,
+        1.84
+      ],
+      "new": [
+        1.92,
+        1.88
+      ]
+    },
+    "convergence": "11 passes, C_c changed 0.2 / 0.6 % in the last pass (new geometry)",
+    "fab_gds": "gds/Design3_2026-12-24_ncku_r18_fab.gds",
+    "sha256": "9802962a5934f1b985837896a5a9c0d621c4d1feeb0d50a33a9492d0e79c8317",
+    "exporter": "layout/export_ncku.py",
+    "fab_corner_rounding": "5 um round_mask step included; EM geometry has square coupling-leg corners",
+    "simulation_gds": "gds/Design3_2026-12-24_r18_sim.gds"
   }
 }

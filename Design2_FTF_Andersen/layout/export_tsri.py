@@ -215,20 +215,20 @@ def _render_review_png(gds_path, png_path, clearance_report, title):
     plt.close(fig)
 
 
-def _shift_feed_corners_inward(metal):
+def _shift_feed_corners_inward(metal, feed_y=2500.0):
     """Shift the two outer feedline bends from |x|=3000 um inward to |x|=2750 um.
 
     Fills the old bends inside |x| in [2600, 3050], y in [2450, 3320] back to
     solid ground and draws matching 15/10 um CPW bends (bend_radius=75 um) from
     (+-2600, 3270) -> (+-2750, 3270) -> (+-2750, 2500) -> (+-2600, 2500), giving
-    257.5 um clearance to fine_UL / fine_UR (at |x|=3025 um).
+    257.5 um clearance to fine_UL / fine_UR (at |x|=3025 um). feed_y is the centre line of the horizontal run.
     """
     for sx in (-1, 1):
         x0, x1 = sorted((sx * 2600.0, sx * 3050.0))
         patch = box(x0, 2450.0, x1, 3320.0)
         metal = metal.union(patch)
         pts = [(sx * 2595.0, 3270.0), (sx * 2750.0, 3270.0),
-               (sx * 2750.0, 2500.0), (sx * 2595.0, 2500.0)]
+               (sx * 2750.0, feed_y), (sx * 2595.0, feed_y)]
         trace_poly, = gdstk.FlexPath(pts, 15.0, bend_radius=75.0, tolerance=0.005).to_polygons()
         cut_poly, = gdstk.FlexPath(pts, 35.0, bend_radius=75.0, tolerance=0.005).to_polygons()
         metal = metal.difference(Polygon(cut_poly.points).buffer(0)).union(Polygon(trace_poly.points).buffer(0))

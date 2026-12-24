@@ -219,5 +219,53 @@
     "note": "Resonator-only chip (OpenToGround resonator ends): no Josephson junctions to fabricate.",
     "recorded": "2026-11-23",
     "purpose": "Junction energies the fab team must target (shown under the chip image in delivery reports). Inputs, not EM results."
+  },
+  "removed_gds_2026-12-24": {
+    "date": "2026-12-24",
+    "reason": "superseded GDS revisions; list approved by the user (chat 2026-12-24)",
+    "recoverable": "not guaranteed: these GDS files were local only",
+    "note": "references to these paths elsewhere in this file are historical",
+    "files": [
+      {
+        "path": "gds/previous/Design5_2026-11-13.gds",
+        "sha256": "db79bc13c849d187fb2f6e5bd15d4740e7f3dd7dd3cfa1385beebb4454b6d1bd"
+      },
+      {
+        "path": "gds/previous/Design5_2026-11-13_fab.gds",
+        "sha256": "01ee70843095d6feef9e8c9d0158a97b06e513cc869dc56a2581228c0339b48f"
+      },
+      {
+        "path": "gds/previous/Design5_2026-11-13_sim.gds",
+        "sha256": "9a97a3fa2772bc1d35472ca6d47a1a2bbc4b0477e61afd4b223019ac73f928c1"
+      },
+      {
+        "path": "gds/previous/Design5_2026-11-16_wafer_fab.gds",
+        "sha256": "3a91a6f7200353848593b6ec367fb8f7a24f6c4ea4aceb8fc7c1ba4055afb4f1"
+      },
+      {
+        "path": "gds/previous/Design5_2026-11-16_wafer_r3_fab.gds",
+        "sha256": "7926d96979b40d11d385f2d20063f9a8270e0641f901540ff5b8d4efd1557e63"
+      },
+      {
+        "path": "gds/previous/Design5_2026-11-16_wafer_r4_fab.gds",
+        "sha256": "56ea3e19a6cb8ca8994f664cfb5c1066d2c930e317d4556521b4d6be7c47bf16"
+      },
+      {
+        "path": "gds/previous/Design5_2026-11-16_wafer_r5_fab.gds",
+        "sha256": "7e0fb3621a9667f9f95ae28707781229e4dd603e86f8a144f4b83dae8394e4e3"
+      },
+      {
+        "path": "gds/previous/Design5_2026-11-16_wafer_r6_fab.gds",
+        "sha256": "0f4cf0a4130574f419a292e4e6bc246caca5e685c3a96897813c3545be15060e"
+      },
+      {
+        "path": "gds/previous/Design5_2026-11-16_wafer_r6_sim.gds",
+        "sha256": "7a9a61ac4459aa86fffcee2f3ae3a492dd26ff8a61f3ed512af8644a69e3815f"
+      },
+      {
+        "path": "gds/previous/Design5_2026-11-16_wafer_sim.gds",
+        "sha256": "3f82a331f2b8faea0fdcd99400804816701ffb7c3ba1fab9568053be019ffae3"
+      }
+    ]
   }
 }

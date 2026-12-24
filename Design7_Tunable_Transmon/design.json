@@ -72,5 +72,29 @@
     {"date": "2026-11-23", "decision": "Keep Ec ~ 200 MHz (no pad enlargement); EJ/EC > 35 accepted for all qubits", "source": "使用者：不用阿，EJ/EC > 35就很OK", "noted_tradeoff": "Q1 (3.5 GHz, EJ/EC 43.2) f01 charge dispersion 26.6 kHz peak-to-peak (scqubits); parity switching can appear as Ramsey beating"},
     {"date": "2026-11-23", "decision": "Use the r2 SQUID-pocket Q3D (Ec 199.68 MHz, beta 0.07069) for r3 without a Q3D rerun; the single-leg change is judged negligible (expected < 1 % in C_sigma)", "source": "使用者：不需要，這點差異很小", "validation_status": "user_accepted_without_rerun"}
   ],
-  "target_fab": "NCKU e-beam (with Design6_TXT); Stage 3 not started"
+  "target_fab": "NCKU e-beam (with Design6_TXT); Stage 3 not started",
+  "removed_gds_2026-12-24": {
+    "date": "2026-12-24",
+    "reason": "superseded GDS revisions; list approved by the user (chat 2026-12-24)",
+    "recoverable": "not guaranteed: these GDS files were local only",
+    "note": "references to these paths elsewhere in this file are historical",
+    "files": [
+      {
+        "path": "gds/Design7_2026-11-20_r1_ebj_preview.gds",
+        "sha256": "a00d6804e793206195fd3acce03bec68f90fb174367b192b692f5ae45023ee2c"
+      },
+      {
+        "path": "gds/Design7_2026-11-20_r1_sim.gds",
+        "sha256": "c9cbed2e380668c6fc148e9cfc9f80aefa443d2784ee9584087710685777c332"
+      },
+      {
+        "path": "gds/Design7_2026-11-22_r2_ebj_preview.gds",
+        "sha256": "4075be8165f794d88a7f775d113ba74b17a6efdc0c1504a5af09a76ee73cdbc5"
+      },
+      {
+        "path": "gds/Design7_2026-11-22_r2_sim.gds",
+        "sha256": "61c3da6a52a8955b226f47fa09920d746ba34d80e8482adc5984d7fd989e9049"
+      }
+    ]
+  }
 }

@@ -4,10 +4,15 @@
 
 ![Design3_FTF_NTHU whole chip](fig/chip.png)
 
-**r17 resonator route fix (2026-11-30, current layout; no GDS yet, final selection pending).** In `res_FX1` and `res_FX2`, the leg to the qubit moves 10 µm closer to the qubit. Its spacing to the last meander turn is now **303 µm** trench-to-trench (293 µm in r14 – r16), so B7 passes.
+**r18 feedline–resonator coupling (2026-12-24, fab GDS `gds/Design3_2026-12-24_ncku_r18_fab.gds`, release not confirmed).** Exporter: [export_ncku.py](layout/export_ncku.py). Ground strip between the feedline and resonator slots 3 → 4 µm (process request). Tee coupling_length 0.891 / 0.850 -> 0.998 / 0.952 mm, tees moved 53.5 / 51 um outward, resonator lengths unchanged. κ FX1 / FX2 = 1.92 / 1.88 MHz (before: 1.89 / 1.84), from Q3D C_c. Record: `coupling_strip_r18` in [design.json](design.json).
+
+**Q3D re-verification (2026-12-24, εr 11.45, adoption pending).** E_C left / TC / right = 1.0279 / 0.2088 / 1.0198 GHz, idle ZZ = -0.801 kHz (15 passes, 0.10 % vs 0.05 % target; E_C changed < 0.1 % in the last pass). Readout, flux-line and CZ results were not repeated. Record: `reverification_2026-12-24` in [design.json](design.json).
+
+**r17 resonator route fix (2026-11-30, current layout; fab GDS for NCKU exported 2026-12-24, release not confirmed).** In `res_FX1` and `res_FX2`, the leg to the qubit moves 10 µm closer to the qubit. Its spacing to the last meander turn is now **303 µm** trench-to-trench (293 µm in r14 – r16), so B7 passes.
 
 - **Checks (built layout, no GDS check):** B2, B6, B7 and the keep-outs pass (minimum 179 µm). Both resonator lengths are within 0.01 µm of their targets. FX1, TC and FX2 are identical to r16.
-- **Not exported:** `python -X utf8 -B Design3_FTF_NTHU/layout/export_draft.py` would write the r17 simulation GDS. This waits until the user accepts the flux results. The GDS and [figures](fig/README.md) are still r16.
+- **NCKU fab GDS (2026-12-24):** the NCKU Batch6 review draft uses r18 (r17 with the 4 µm coupling strip; the r17 GDS were removed). `python -X utf8 -B Design3_FTF_NTHU/layout/export_ncku.py` writes `gds/Design3_2026-12-24_ncku_r18_fab.gds`: base metal only, no marker openings, four test junctions, die ID `FTF01`, no junction layers. It matches the simulation GDS except for the die ID, the 2 µm junction hooks and the 5 µm corner rounding. All 8 ports are on the standard positions. The [figures](fig/README.md) now show r18.
+- **Flux trade-off accepted for this draft, not solved:** the FX1 / FX2 lines couple to TC at 52.4 / 51.6 % of the TC line (21.0 / 20.6 % for the L line of r13), and TC M is not mesh-converged.
 - **Needs revalidation:** readout frequencies, readout coupling and full-chip crosstalk. The r16 flux results below describe the same FX1, TC and FX2 geometry. Record: `b7_route_candidate` in [design.json](design.json).
 
 **Substrate εr = 11.45 (2026-11-30, user decision; r17 geometry unchanged, no EM rerun).** The chip material is now `silicon_eps11p45`; it was the Ansys `silicon` (11.9). This applies to the r17 layout, the older `placement.json` and `ftf_layout.py` layouts, and the simulations that use them.
