@@ -24,7 +24,7 @@ def export_component_polygons(design, filename, component_names):
     metal. Refuses subtract shapes and non-poly geometry. The source design
     is not mutated. Output units are um with 1 nm precision.
     """
-    import gdspy
+    import gdstk
     from shapely.affinity import scale
 
     ids = {design.components[name].id for name in component_names}
@@ -37,16 +37,15 @@ def export_component_polygons(design, filename, component_names):
     if selected.empty or selected['subtract'].any():
         raise ValueError('Expected nonempty positive polygon geometry only')
     factor = 1 / design.parse_value('1um')
-    lib = gdspy.GdsLibrary(unit=1e-6, precision=1e-9)
-    top = gdspy.Cell('TOP', exclude_from_current=True)
-    lib.add(top)
+    lib = gdstk.Library(unit=1e-6, precision=1e-9)
+    top = lib.new_cell('TOP')
     for _, row in selected.iterrows():
         shape = scale(row.geometry, factor, factor, origin=(0, 0))
         shapes = list(shape.geoms) if shape.geom_type == 'MultiPolygon' else [shape]
         for polygon in shapes:
             if not polygon.is_valid or polygon.area <= 0 or polygon.interiors:
                 raise ValueError('Standalone export requires valid polygons without holes')
-            top.add(gdspy.Polygon(list(polygon.exterior.coords)[:-1],
+            top.add(gdstk.Polygon(list(polygon.exterior.coords)[:-1],
                                   layer=int(row.layer), datatype=0))
     lib.write_gds(str(filename))
 
@@ -177,40 +176,48 @@ def _prune_gds(filename):
     """Convert to um and drop cells not referenced from TOP, and references to cells that
     no longer exist (qiskit's fabricate mode deletes its intermediate Cheese_diff cell but
     leaves the reference to it)."""
-    import gdspy
-    # qiskit writes mm (unit 1e-3); convert to um (unit 1e-6) like the lab's GDS files.
-    # (read_gds' default units='skip' would keep the mm numbers but label them um)
-    lib = gdspy.GdsLibrary(infile=filename, unit=1e-6, units='convert')
-    top = lib.cells['TOP']
+    import gdstk
+    # qiskit writes mm (unit 1e-3); convert coordinates to um (unit 1e-6) like the lab's GDS files.
+    lib = gdstk.read_gds(str(filename), unit=1e-6)
+    top = next(c for c in lib.cells if c.name == 'TOP')
     keep = {top.name: top}
     stack = [top]
     while stack:
         cell = stack.pop()
-        cell.references = [r for r in cell.references if not isinstance(r.ref_cell, str)]
+        valid_refs = []
         for ref in cell.references:
-            c = ref.ref_cell
+            c = ref.cell
+            if isinstance(c, str) or c is None:
+                continue
+            valid_refs.append(ref)
             if c.name not in keep:
                 keep[c.name] = c
                 stack.append(c)
-    out = gdspy.GdsLibrary(name=lib.name, unit=lib.unit, precision=lib.precision)
-    out.add(list(keep.values()))
-    out.write_gds(filename)
+        if len(valid_refs) != len(cell.references):
+            cell.remove(*[r for r in cell.references if r not in valid_refs])
+    out = gdstk.Library(name=lib.name, unit=1e-6, precision=1e-9)
+    for c in keep.values():
+        out.add(c)
+    out.write_gds(str(filename))
 
 
 def plot_gds(filename, png, window=(-5, 5, -5, 5), dpi=120, ports=None, figsize=(10, 10)):
     """Plot layer 1 (metal, grey) and any junction layers (red) of an exported GDS, in mm.
     ports: {name: options with pos_x / pos_y} labels (e.g. pcb_ports), optional."""
-    import gdspy
+    import gdstk
     import matplotlib
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
     from matplotlib.collections import PolyCollection
 
-    lib = gdspy.GdsLibrary(infile=filename, unit=1e-3, units='convert')     # plot in mm
-    top = [c for c in lib.top_level() if c.name == 'TOP'][0]
+    lib = gdstk.read_gds(str(filename), unit=1e-3)     # plot in mm
+    top = next(c for c in lib.top_level() if c.name == 'TOP')
+    by_layer = {}
+    for p in top.get_polygons():
+        by_layer.setdefault(p.layer, []).append(p.points)
     fig, ax = plt.subplots(figsize=figsize)
     ax.set_facecolor('white')
-    for (layer, _), ps in sorted(top.get_polygons(by_spec=True).items()):
+    for layer, ps in sorted(by_layer.items()):
         if layer == 1:
             ax.add_collection(PolyCollection(ps, facecolor='#9aa3ad', edgecolor='none'))
         elif layer >= 50:

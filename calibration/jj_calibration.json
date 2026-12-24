@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "description": "Externalized Josephson junction calibration records for Dolan and Manhattan models. Refit and bump revision after new 4-probe PCM batches.",
+  "dolan": {
+    "status": "estimate_single_jj",
+    "delta_uev": 180.0,
+    "ra_ohm_um2": 625.0,
+    "ra_rel_std": null,
+    "finger_width_nm": 80.0,
+    "finger_growth_nm": 30.0,
+    "cross_growth_nm": 70.0,
+    "source": "Single calibration JJ (0.100 x 0.250 um actual, ~25 kOhm); growth offsets are process assumptions."
+  },
+  "manhattan": {
+    "status": "estimate_non_manhattan_batch",
+    "delta_uev": 180.0,
+    "default_types": ["T"],
+    "growth_nm": 0.0,
+    "finger_x_nm": 120.0,
+    "finger_y_nm": 100.0,
+    "filter": {
+      "max_std_pct": 5.0,
+      "r_min_ohm": 1000.0,
+      "r_max_ohm": 100000.0
+    },
+    "source": "W_TiN_FTF_batch2_summary.xlsx (sheet Comparison, batch rows); NOT Manhattan PCM square junctions.",
+    "rows": [
+      ["D08", "D2_V09_T", "950-300", 13813.7, 0.4303],
+      ["D08", "D2_V09_F", "950-300", 40611.0, 0.4087],
+      ["D08", "D2_V09_F", "950-300", 40484.1, 0.4576],
+      ["D13", "D2_V07_F", "950-220", 48230.9, 0.7037],
+      ["D13", "D2_V07_F", "950-220", 48627.1, 0.3506],
+      ["D13", "D2_V07_T", "950-220", 13858.7, 0.3036],
+      ["D12", "D3-3_V9_T", "950-300", 9029.02, 0.3183],
+      ["D12", "D3-3_V9_F", "950-300", 763723.0, 156.8],
+      ["D12", "D3-3_V9_F", "950-300", 558.981, 39.92],
+      ["D29", "D3-3_V5_T", "950-260", 7878.13, 4.061],
+      ["D29", "D3-3_V5_F", "950-260", 645.588, 3.946],
+      ["D29", "D3-3_V5_T", "950-260", 10028.4, 0.3437],
+      ["D29", "D3-3_V5_F", "950-260", 509.388, 0.8599],
+      ["D21", "D6_V3_T", "850-300", 38632.6, 0.2163],
+      ["D21", "D6_V3_F", "850-300", 12850.5, 0.4832],
+      ["D13", "D3-3_V3_F", "850-300", 142190.0, 1.732],
+      ["D13", "D3-3_V3_F", "850-300", 137881.0, 1.469],
+      ["D13", "D3-3_V3_T", "850-300", 9524.56, 1.087],
+      ["D40", "D2_V6_T", "900-300", 10785.7, 4.203],
+      ["D40", "D2_V6_F", "900-300", 56769.7, 31.44],
+      ["D40", "D2_V6_F", "900-300", 287.386, 0.159]
+    ]
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sql-qeda.local/schemas/placement.schema.json",
+  "title": "Chip Component Placement (layout/placement.json)",
+  "type": "object",
+  "required": ["chip", "components"],
+  "properties": {
+    "revision": { "type": ["string", "integer"] },
+    "chip": {
+      "type": "object",
+      "required": ["material", "cpw_width", "cpw_gap", "size_x", "size_y", "size_z"],
+      "properties": {
+        "material": { "type": "string", "minLength": 1 },
+        "cpw_width": { "type": ["string", "number"] },
+        "cpw_gap": { "type": ["string", "number"] },
+        "size_x": { "type": ["string", "number"] },
+        "size_y": { "type": ["string", "number"] },
+        "size_z": { "type": ["string", "number"] }
+      },
+      "additionalProperties": true
+    },
+    "components": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "class": { "type": "string" },
+          "pcb_anchor": { "type": "object" },
+          "options": { "type": "object" },
+          "sim_options": { "type": "object" },
+          "fab_options": { "type": "object" },
+          "process_options": { "type": "object" },
+          "variant_classes": { "type": "object" },
+          "variants": {
+            "type": "array",
+            "items": { "enum": ["sim", "process", "fab"] }
+          }
+        },
+        "anyOf": [
+          { "required": ["class"] },
+          { "required": ["pcb_anchor"] }
+        ],
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": true
+}

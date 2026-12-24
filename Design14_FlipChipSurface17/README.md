@@ -35,7 +35,7 @@ Scalable **Flip-Chip (Indium micro-bumps) + C-tier Airbridge** architecture for 
 
 | Distance | Qubits + Couplers | Control + Readout | Q-tier / C-tier (Pitch) | Routed | Max `|ΔL_RO|` | `L20` Crossovers (`per line`) | Oblique / Acute | `L22` Ground (`max gap`) | Signal `L31` / Ground `L30` In-Bumps | Status |
 |---|---|---|---|---:|---:|---:|---:|---:|---:|---|
-| **`d = 3`** (Surface-17) | 17Q + 24TC | 41 ctl + 17 RO (5 PF) | `12 / 24 mm` (`2.2 mm`) | **41 / 41 (100%)** | **`0.000 µm`** | `81` (`1.98/line`) | `0 / 0` | `1194` (`444 µm`) | `24` (`g78`) / `456` | **PASS** |
+| **`d = 3`** (Surface-17) | 17Q + 24TC | 41 ctl + 17 RO (5 PF) | `12 / 24 mm` (`2.2 mm`) | **41 / 41 (100%)** | **`0.000 µm`** | `85` (`2.07/line`) | `0 / 0` | `1180` (`444 µm`) | `24` (`g78`) / `459` | **PASS** *(verified from `r4` GDS)* |
 | **`d = 5`** (Surface-49) | 49Q + 80TC | 129 ctl + 49 RO (9 PF) | `26 / 44 mm` (`2.6 mm`) | **129 / 129 (100%)** | **`0.000 µm`** | `819` (`6.35/line`) | `0 / 0` | `6929` (`459 µm`) | `80` (`g78`) / `1822` | **PASS** |
 | **`d = 7`** (Surface-97) | 97Q + 168TC | 265 ctl + 97 RO (13 PF) | `46 / 74 mm` (`3.4 mm`) | `260 / 265` (98.1%) | **`0.000 µm`** | — | `0 / 0` | — | `265 / —` | Stress limit of 1-layer C-tier (motivates multi-layer/TSV C-tier for `d ≥ 7`) |
 
@@ -58,8 +58,8 @@ $env:AEDT_KEEP_OPEN="1"; & "C:\Users\QEL\miniforge-pypy3\envs\qmetal\python.exe"
 ```
 
 GDS outputs (local only, rebuilt by `build.py`):
-- `gds/Design14_2026-11-29_r2_d3_qtier_sim.gds`, `gds/Design14_2026-11-29_r2_d3_ctier_sim.gds`
-- `gds/Design14_2026-11-29_r2_d5_qtier_sim.gds`, `gds/Design14_2026-11-29_r2_d5_ctier_sim.gds`
+- `gds/Design14_2026-11-29_r4_d3_qtier_sim.gds`, `gds/Design14_2026-11-29_r4_d3_ctier_sim.gds` (present on disk)
+- `d = 5` `r4` GDS files are not present in this checkout (rebuild with `build.py --d 5`)
 
 ---
 

@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sql-qeda"
+version = "0.2.0"
+description = "Superconducting quantum chip layout, routing, DRC, EM, and fabrication EDA utilities."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.24",
+    "scipy>=1.10",
+    "pandas>=2.2,<3.0",
+    "shapely>=2.0",
+    "gdstk>=0.9",
+    "jsonschema>=4.18",
+    "matplotlib>=3.7",
+]
+
+[project.optional-dependencies]
+accel = ["numba>=0.59"]
+metal = ["qiskit-metal>=0.1"]
+dev = ["pytest>=8.0", "ruff>=0.4"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+exclude = ["results", "raw", "archive", "outputs", "Fabrication output", "Design*"]
+
+[tool.setuptools]
+py-modules = []

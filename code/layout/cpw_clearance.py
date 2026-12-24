@@ -54,7 +54,11 @@ def crossings(net_a, net_b, min_angle_parallel=15.0, eps=1e-9):
     return ded
 
 
-def _bridge_pairs(nets, geoms, bridges, pin_tol=0.045, under_tol=0.006):
+def _bridge_pairs(nets, geoms, bridges, pin_tol=None, under_tol=None, cpw_width_mm=0.010, cpw_gap_mm=0.006):
+    if pin_tol is None:
+        pin_tol = max(0.045, 2.0 * (cpw_width_mm + 2.0 * cpw_gap_mm))
+    if under_tol is None:
+        under_tol = max(0.006, 0.5 * cpw_width_mm)
     out = []
     for bx, by in bridges:
         c = Point(bx, by)
@@ -67,14 +71,31 @@ def _bridge_pairs(nets, geoms, bridges, pin_tol=0.045, under_tol=0.006):
     return out
 
 
-def clearance_violations(nets, d_min=0.18, min_cross_deg=85.0, skip_pairs=None, connected=None, bridges=None):
-    """Return sorted list of `(dist_um, name_a, name_b, x, y)` violating `d_min` (mm)."""
+def _skip_priority0_pair(nets, na, nb, check_priority0_pairs):
+    """Return True if a priority-0 / priority-0 pair should be exempted."""
+    if nets[na]['priority'] != 0 or nets[nb]['priority'] != 0:
+        return False
+    ch_a = nets[na].get('channel')
+    ch_b = nets[nb].get('channel')
+    if ch_a is not None and ch_b is not None:
+        return ch_a == ch_b
+    return not check_priority0_pairs
+
+
+def clearance_violations(nets, d_min=0.18, min_cross_deg=85.0, skip_pairs=None, connected=None,
+                         bridges=None, check_priority0_pairs=False, cpw_width_mm=0.010, cpw_gap_mm=0.006):
+    """Return sorted list of `(dist_um, name_a, name_b, x, y)` violating `d_min` (mm).
+
+    Priority-0 (readout/Purcell) pairs belonging to *different* channels are always checked when
+    both nets carry a ``channel`` tag. Pass ``check_priority0_pairs=True`` to also check untagged
+    priority-0 pairs (exempt intentional intra-channel pairs via ``skip_pairs``).
+    """
     skip_pairs = skip_pairs or set()
     connected = connected or {}
     names = list(nets)
     geoms = {n: MultiLineString([LineString(p) for p in nets[n]['polys'] if len(p) >= 2]) for n in names}
     bboxes = {n: geoms[n].bounds for n in names}
-    bpairs = _bridge_pairs(nets, geoms, bridges or [])
+    bpairs = _bridge_pairs(nets, geoms, bridges or [], cpw_width_mm=cpw_width_mm, cpw_gap_mm=cpw_gap_mm)
     bad = []
     for i, na in enumerate(names):
         ga = geoms[na]
@@ -82,7 +103,7 @@ def clearance_violations(nets, d_min=0.18, min_cross_deg=85.0, skip_pairs=None, 
             continue
         ax0, ay0, ax1, ay1 = bboxes[na]
         for nb in names[i + 1:]:
-            if nets[na]['priority'] == 0 and nets[nb]['priority'] == 0:
+            if _skip_priority0_pair(nets, na, nb, check_priority0_pairs):
                 continue
             if frozenset((na, nb)) in skip_pairs:
                 continue
@@ -132,12 +153,12 @@ def _arc_position(poly_list, x, y):
     return best[1]
 
 
-def crossing_report(nets, min_cross_deg=85.0):
+def crossing_report(nets, min_cross_deg=85.0, check_priority0_pairs=False):
     names = list(nets)
     allc, obl = [], []
     for i, na in enumerate(names):
         for nb in names[i + 1:]:
-            if nets[na]['priority'] == 0 and nets[nb]['priority'] == 0:
+            if _skip_priority0_pair(nets, na, nb, check_priority0_pairs):
                 continue
             for x, y, ang in crossings(nets[na]['polys'], nets[nb]['polys']):
                 rec = (na, nb, round(x, 3), round(y, 3), round(ang, 1))

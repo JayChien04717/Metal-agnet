@@ -93,8 +93,9 @@ def tapped_lambda4_f(L_mm, tap_mm, c_end_fF=0.0, stub_mm=0.0, c_stub_fF=0.0, cpw
     """Bare fundamental (GHz) of the tapped quarter-wave line: zero of tap_susceptance (Foster: B rises
     through 0) below the unloaded v / 4L. Method: note/purcell_filter_method.md step 2."""
     f_hi = lambda4_f(L_mm, 0, cpw) * 0.9999
-    f_lo = lambda4_f(L_mm, c_end_fF + c_stub_fF, cpw) * 0.6
-    fs = np.linspace(f_lo, f_hi, 600)
+    f_lo = min(lambda4_f(L_mm, c_end_fF + c_stub_fF, cpw) * 0.35, f_hi * 0.5)
+    f_lo = max(f_lo, 1e-3)
+    fs = np.linspace(f_lo, f_hi, 1200)
     b = tap_susceptance(fs, L_mm, tap_mm, c_end_fF, stub_mm, c_stub_fF, cpw)
     roots = np.flatnonzero((b[:-1] < 0) & (b[1:] > 0))
     if len(roots) == 0:
@@ -114,9 +115,9 @@ def length_for_f(f_ghz, tap_mm, c_end_fF=0.0, stub_mm=0.0, c_stub_fF=0.0, cpw='1
 
 
 def trim_slope(L_mm, tap_mm, c_end_fF=0.0, stub_mm=0.0, c_stub_fF=0.0, cpw='10/6', h_mm=0.005):
-    """s = df / dL_short in MHz/um (central difference), method note step 4."""
+    """s = df / dL_short in MHz/um (central difference; numerically equal to GHz/mm), method note step 4."""
     f = lambda L: tapped_lambda4_f(L, tap_mm, c_end_fF, stub_mm, c_stub_fF, cpw)
-    return (f(L_mm + h_mm) - f(L_mm - h_mm)) / (2 * h_mm) * 1e3 / 1e3
+    return (f(L_mm + h_mm) - f(L_mm - h_mm)) / (2 * h_mm)
 
 
 # ---- hammer C_j (Q3D data and fit) ---------------------------------------------------------------------------
@@ -206,8 +207,8 @@ def j_hammer(f_ghz, cj_fF, L_p, tap_p, c_end_p, L_r, tap_r, c_end_r, cpw='10/6')
 
 def kappa_hanger(f_ghz, c_p_fF, cpw='10/6', z_env=None):
     """kappa_p / 2pi (MHz) of a lambda/4 filter whose open end couples through C_p to a matched feed line
-    (environment Z0/2): kappa = 2 w^3 C_p^2 Z_env Zr ... with Z_env = Z0 / 2 -> kappa = 4 w^3 C_p^2 Z_env Zr / pi.
-    First estimate only; HFSS / Q3D values for C_p in skill/purcell_resonator_design.md section 1."""
+    (environment Z_env = Z0 / 2): kappa = 4 w^3 C_p^2 Z_env Zr / pi (with C_eq = pi / (4 w Zr) and
+    G_L = w^2 C_p^2 Z_env). First estimate only; use Q3D/HFSS for final C_p and kappa_p."""
     c = line(cpw)
     w = 2 * np.pi * f_ghz * 1e9
     ze = c['z0'] / 2 if z_env is None else z_env

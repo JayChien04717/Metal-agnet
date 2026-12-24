@@ -54,7 +54,7 @@ up capacitive coupling and resonances.
 
 * Geometry: simulation version of the qubit (`FluxoniumArrayJJDolan`), real array size and wire widths,
   pocket, flux line, readout and charge line. Readout / charge pins open-terminated.
-* Ground plane: bounding box + 0.2 mm buffer, 525 µm Si.
+* Ground plane: bounding box + 0.2 mm buffer, 500 µm Si (project default; record exact wafer thickness such as 525 µm if a Design differs).
 * Adaptive solution at 100 MHz, max ΔS 0.0002, **≥ 12 passes**, 3 converged passes.
 * ΔS alone is a weak criterion at these frequencies: ΔS = 0.002 stopped after 4 passes (7 k
   elements) with M 7 % low. Always compare M between two pass counts (12 vs 15 passes).
@@ -87,6 +87,7 @@ Use [`code/flux/flux_crosstalk_model.py`](../code/flux/flux_crosstalk_model.py);
 * **Flux lines:** `make_t_flux_line`, `make_l_flux_line` or `make_custom_flux_line`. **Loops:** `SquidLoop.from_rect`. Combine each pair in a `FluxSite`.
 * **Results from `MagnetostaticCrosstalkModel`:** `mutual_pH` (M), `crosstalk_matrix`, and `optimize_orientations` (lowest crosstalk among each site's `allowed_orientations`; Manhattan 0/90/180/270°, never 45°).
 * **Calibration:** with `focus_own = focus_far = 1` there is no ground-plane focusing, so use the result only as a cross-check or for relative comparison. To include focusing, calibrate once against a small HFSS model with `calibrate_own_and_far`. After that it is no longer an independent check. It never replaces the HFSS value of M.
+* **Ground-plane screening & FastHenry2:** [`code/flux/flux_peec_london.py`](../code/flux/flux_peec_london.py) adds a 2D London/PEEC superconducting ground-plane screening solver (`LondonGroundPlane`, kinetic sheet inductance + cutouts) and FastHenry2 `.inp` / `Zc.mat` export/parse helpers (`export_fasthenry_inp`, `parse_fasthenry_zc`, `run_fasthenry`).
 
 Agreement within ~10 % (uncalibrated) confirms the geometry and the port setup. HFSS can be up to ~40 % above free space when wide PEC pads sit next to a
 narrow slot (flux focusing); a mismatch in that direction is plausible, the opposite direction or a

@@ -214,6 +214,38 @@ def markdown_sweep(widths=(80, 100, 120, 150, 200, 250, 300, 350, 400, 450, 500,
     return '\n'.join(lines)
 
 
+def load_calibration(path=None) -> dict:
+    """Load Dolan calibration settings from ``calibration/jj_calibration.json`` if present."""
+    import json
+    from pathlib import Path
+
+    cal_path = Path(path) if path else Path(__file__).resolve().parents[2] / 'calibration' / 'jj_calibration.json'
+    if not cal_path.is_file():
+        return dict(delta_uev=DELTA_UEV, ra_ohm_um2=RA_OHM_UM2, finger_width_nm=FINGER_WIDTH_NM,
+                    finger_growth_nm=FINGER_GROWTH_NM, cross_growth_nm=CROSS_GROWTH_NM, status='builtin_fallback')
+    data = json.loads(cal_path.read_text(encoding='utf-8'))
+    return dict(data['dolan'])
+
+
+def ej_uncertainty_band(finger_width_nm: float, cross_electrode_width_nm: float, *,
+                        ra: float = RA_OHM_UM2, ra_rel_std: float = 0.08,
+                        finger_growth_nm: float = FINGER_GROWTH_NM,
+                        cross_growth_nm: float = CROSS_GROWTH_NM,
+                        growth_std_nm: float = 5.0,
+                        delta_uev: float = DELTA_UEV) -> dict:
+    """First-order RSS uncertainty propagation of RA and edge-growth std to EJ/h and Rn."""
+    nom = ej_from_size(finger_width_nm, cross_electrode_width_nm, delta_uev=delta_uev, ra=ra,
+                       finger_growth_nm=finger_growth_nm, cross_growth_nm=cross_growth_nm)
+    w_f = finger_width_nm + finger_growth_nm
+    w_c = cross_electrode_width_nm + cross_growth_nm
+    rel_area = ((growth_std_nm / w_f) ** 2 + (growth_std_nm / w_c) ** 2) ** 0.5
+    rel_rn = (ra_rel_std ** 2 + rel_area ** 2) ** 0.5
+    ej = nom['ej_ghz']
+    rn = nom['rn_kohm']
+    return dict(**nom, rel_std=rel_rn, ej_1sigma_ghz=ej * rel_rn, rn_1sigma_kohm=rn * rel_rn,
+                ej_band_ghz=(ej * (1 - rel_rn), ej * (1 + rel_rn)))
+
+
 def _positive(**values):
     for name, v in values.items():
         if not (isfinite(v) and v > 0):

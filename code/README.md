@@ -4,14 +4,14 @@ Shared, design-agnostic utilities organized by function. `code/general/project_p
 
 | Folder | Contents |
 |---|---|
-| `general/` | Shared bootstrap, tracking & PDF reports: `project_paths.py`, `path_migration.json`, `run_record.py`, `sync_tracked_results.py`, `parameter_pdf.py` |
-| `aedt/` | Ansys AEDT / HFSS session & file helpers: `aedt_session.py`, `aedt_messages.py`, `hfss_dirs.py`, `prune_aedt_designs.py`, `save_aedt.py` |
-| `layout/` | Layout DRC, GDS export, routing & figures: `gds_tools.py`, `octi_pathfinder.py` (the only octilinear router), `round_mask.py`, `cpw_clearance.py`, `check_keepouts.py`, `check_metal_width.py`, `route_length_solver.py`, `plot_design_figs.py` (+ `design_figures.json`) |
-| `fab/` | 4-inch wafer assembly, tone inversion, cheese & alignment markers: `assemble_wafer.py`, `assemble_wafer_mask2_grid.py`, `invert_wafer_tone.py`, `wafer_cheese_grid.py`, `wafer_cheese_keepout.py`, `wafer_region_overlay.py`, `marker_ground_opening.py`, `tiau_marker_overlay.py`, `tsri_marker_overlay.py`, `check_marker_references.py`, `ncku_manhattan_ebeam.py` (Manhattan JJs onto a wafer positive, NCKU e-beam GDS), `plot_manhattan_ebeam_sites.py` (site figures) |
-| `ebeam/` | E-beam junction placement, checks & plots (in development): `ebeam_junction_placement.py`, `check_ebeam_junctions.py`, `plot_ebeam_junction_parameters.py` |
-| `qubit/` | Qubit physics & Q3D analysis: `cap_matrix.py`, `jj_resistance_model.py` (Dolan), `manhattan_jj_model.py` (Manhattan square → EJ), `preview_fluxonium_delft.py` |
+| `general/` | Shared bootstrap, tracking, schemas, optimization & PDF reports: `project_paths.py`, `path_migration.json`, `run_record.py`, `validate_schemas.py` (`schemas/*.schema.json`), `param_optimizer.py` (closed-loop Newton / Bayesian GP-EI / hybrid), `sync_tracked_results.py`, `parameter_pdf.py` |
+| `aedt/` | Ansys AEDT / HFSS session & file helpers: `aedt_session.py`, `aedt_messages.py` (CLI `--project`/`--design`), `hfss_dirs.py`, `prune_aedt_designs.py`, `save_aedt.py` |
+| `layout/` | Layout DRC, GDS export (`gdstk`), routing & figures: `gds_tools.py`, `octi_pathfinder.py` + `octi_accel.py` (Numba A*, congestion history, bundle routing), `round_mask.py`, `cpw_clearance.py`, `chip_drc_engine.py` (B1–B15 + B9 ground islands + HTML/KLayout `.lydrc`), `check_keepouts.py`, `check_metal_width.py`, `route_length_solver.py`, `plot_design_figs.py` (+ `design_figures.json`) |
+| `fab/` | 4-inch wafer assembly, tone inversion, delivery CLI, cheese & alignment markers: `deliver_wafer.py` (6-step NTHU/TSRI/NCKU CLI), `wafer_tone_helpers.py`, `assemble_wafer.py`, `assemble_wafer_mask2_grid.py`, `invert_wafer_tone.py`, `wafer_cheese_grid.py`, `wafer_cheese_keepout.py`, `wafer_region_overlay.py`, `marker_ground_opening.py`, `tiau_marker_overlay.py`, `tsri_marker_overlay.py`, `check_marker_references.py`, `ncku_manhattan_ebeam.py` (Manhattan JJs onto a wafer positive, NCKU e-beam GDS), `plot_manhattan_ebeam_sites.py` (site figures) |
+| `ebeam/` | E-beam junction placement (incl. orthogonal `0/90/180/270°` Manhattan), checks & plots: `ebeam_junction_placement.py`, `check_ebeam_junctions.py`, `plot_ebeam_junction_parameters.py` |
+| `qubit/` | Qubit physics & Q3D analysis (`calibration/jj_calibration.json`): `cap_matrix.py` (incl. `analyse_modes`), `jj_resistance_model.py` (Dolan + RSS uncertainty), `manhattan_jj_model.py` (Manhattan square → EJ), `preview_fluxonium_delft.py` |
 | `resonator/` | Purcell / readout resonator models & sim: `cpw_pair_cap2d.py`, `purcell_readout_model.py`, `purcell_resonator_pair_sim.py`; kinetic-inductance TWPA line model: `ki_twpa_model.py` |
-| `flux/` | General magnetostatic flux-crosstalk predictor & SQUID orientation optimizer: `flux_crosstalk_model.py` |
+| `flux/` | Magnetostatic flux-crosstalk predictor, SQUID orientation optimizer & superconducting screening: `flux_crosstalk_model.py`, `flux_peec_london.py` (2D London/PEEC ground-plane screening + FastHenry2 `.inp`/`Zc.mat` interface) |
 
 Scripts tied to Design-specific constants remain inside each `Design<N>/`. Shared `QComponent`s stay in root `pattern design/`.
 

@@ -118,8 +118,63 @@ def find_node(cmat, *keys):
     raise KeyError(f'no net matching {keys} in {list(cmat.index)}')
 
 
-def readout_g(cmat, fx_nodes, res_node, Z0=45.0, f_r=None, lam=2, transmon_EJ_over_Ec=None, verbose=True):
+def analyse_modes(cmat, modes, verbose=False):
+    """Generic multi-qubit / multi-coupler Maxwell matrix analysis.
+
+    Parameters
+    ----------
+    cmat : pandas.DataFrame
+        Maxwell capacitance matrix in fF.
+    modes : dict[str, str | tuple[str, str]]
+        Mapping from logical mode name to either a single grounded-island net name
+        or a ``(pad_a, pad_b)`` tuple for a floating differential qubit.
+
+    Returns
+    -------
+    dict with keys ``Ec_GHz``, ``C_sigma_fF``, ``J_MHz`` (charge-unit ``g_ij n_i n_j``),
+    and ``C_inv_per_F`` (inverse transformed capacitance matrix in F^-1).
+    """
+    names = list(modes.keys())
+    flat_nodes = []
+    pairs = []
+    mode_idx = {}
+    for m_name, spec in modes.items():
+        if isinstance(spec, (tuple, list)):
+            if len(spec) != 2:
+                raise ValueError(f'mode {m_name!r}: floating mode must specify 2 pad nets, got {spec!r}')
+            a = len(flat_nodes)
+            flat_nodes.extend(spec)
+            pairs.append((a, a + 1))
+            mode_idx[m_name] = a + 1  # difference coordinate
+        else:
+            mode_idx[m_name] = len(flat_nodes)
+            flat_nodes.append(spec)
+    C = reduced_matrix(cmat, flat_nodes)
+    M = transform_matrix(len(flat_nodes), pairs=tuple(pairs))
+    Mi = np.linalg.inv(M)
+    Ci = np.linalg.inv(Mi.T @ C @ Mi)
+
+    ec = {m: float(e**2 / 2 * Ci[idx, idx] / h / 1e9) for m, idx in mode_idx.items()}
+    csig = {m: float(1e15 / Ci[idx, idx]) for m, idx in mode_idx.items()}
+    j_mhz = {}
+    for i, ma in enumerate(names):
+        for mb in names[i + 1:]:
+            ia, ib = mode_idx[ma], mode_idx[mb]
+            j_mhz[f'{ma}-{mb}'] = float(4 * e**2 * Ci[ia, ib] / h / 1e6)
+    res = {'Ec_GHz': ec, 'C_sigma_fF': csig, 'J_MHz': j_mhz, 'C_inv_per_F': Ci, 'mode_idx': mode_idx}
+    if verbose:
+        for m in names:
+            print(f'  Ec_{m} = {ec[m]:.4f} GHz (C_sigma = {csig[m]:.3f} fF)')
+        for pair_key, val in j_mhz.items():
+            print(f'  J_{pair_key} = {val:.4f} MHz')
+    return res
+
+
+def readout_g(cmat, fx_nodes, res_node, Z0=50.9, f_r=None, lam=2, transmon_EJ_over_Ec=None, verbose=True):
     """Readout coupling of one fluxonium to its resonator (resonator rendered in Q3D).
+
+    Default ``Z0=50.9`` Ohm matches the project standard 10/6 um CPW on Si (eps_r = 11.45,
+    ``skill/chip_drc.md`` A.1). Pass ``Z0=45.0`` only to reproduce legacy calculations.
 
     fx_nodes = (pad a, pad b) of a fluxonium, or (island,) of a grounded transmon;
     res_node = net of resonator + readout pad.
@@ -166,10 +221,16 @@ def readout_g(cmat, fx_nodes, res_node, Z0=45.0, f_r=None, lam=2, transmon_EJ_ov
 def charge_line(cmat, qubit_nodes, line_node, f_q, n_q, R=50.0, rabi=10e6):
     """Charge-line drive of a qubit through a 50 Ohm line, from the Maxwell matrix.
 
+    Drive convention: ``V(t) = V_peak * cos(omega_q * t)`` with ``H_d = 2 e beta n V(t)``.
+    In the rotating-wave approximation the off-diagonal coupling is ``e beta |n_q| V_peak``,
+    giving angular Rabi frequency ``Omega_R = 2 e |beta| |n_q| V_peak / hbar`` (i.e.
+    ``f_rabi = Omega_R / (2 pi)``), so ``V_peak = h * f_rabi / (2 e |beta| |n_q|)`` and
+    time-averaged drive power ``P = V_peak^2 / (2 R)``.
+
     beta = C~^-1[q, cl] / C~^-1[cl, cl] (as for readout). With a charge matrix element n_q
     at frequency f_q:
         T1 limit      Gamma = 8 e^2 beta^2 |n_q|^2 w R / hbar     (T = 0 noise of R)
-        drive         V for a Rabi rate `rabi`:  V = h * rabi / (2 e beta |n_q|)
+        drive         V_peak for a Rabi rate `rabi` [Hz]: V_peak = h * rabi / (2 e |beta| |n_q|)
     """
     cmat = eliminate_floating(cmat)
     nodes = list(qubit_nodes) + [line_node]

@@ -107,9 +107,10 @@ The gates are in [skill.md §2.0](skill.md#20-three-stage-gate-rule-do-not-jump-
    - In the figures, check for crossings (B6), ground islands (B9) and sharp corners (C1).
 2. **Stage 2:** check E_C, J, g, β, κ, M and the frequencies with the matching simulation skill.
 3. **Stage 3, on the fab mask:**
+   - Automated DRC: `python -B code/layout/chip_drc_engine.py <mask>.gds --json drc.json --html drc.html` (checks B9 isolated ground islands, B11 edge margin, B14 validity, B15 units/bounds; `--write-lydrc` exports KLayout rules).
    - Metal width: `python -I -X utf8 -B code/layout/check_metal_width.py <mask>.gds`. It merges all metal datatypes by default and fails if it finds no metal. For Design exemptions, use `design_exemptions(design)` + `check()`.
    - Markers: `python -I -X utf8 -B code/layout/check_keepouts.py <mask>.gds`.
-   - Also check B3, B5, B7, B9, B11, B14, B15, C3, C8, C10–C13 and the hooks.
+   - Also check B3, B5, B7, C3, C8, C10–C13 and the hooks.
 
 ---
 

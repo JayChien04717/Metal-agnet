@@ -88,12 +88,13 @@ J_ij = 4 * e**2 * Ci[i, j] / h                             # coupling per n_i n_
 beta = Ci[q, r] / Ci[r, r]                 # = Cc / C_Σ,q
 ```
 
-**Readout coupling** (λ/2 resonator, open ends):
+**Readout coupling** (`lam=2` for λ/2 open-open, `lam=4` for λ/4 open-short; `cap_matrix.readout_g` defaults to `Z0 = 50.9 Ω` for 10/6 µm CPW at εr = 11.45):
 
 ```python
-V_zpf = w_r * np.sqrt(hbar * Z0 / np.pi)
-g     = 2 * e * beta * V_zpf / h           # per charge number n (matrix element excluded for fluxonium)
-g_tr  = g * (32 * Ec / EJ) ** 0.25         # transmon convention
+V_zpf = w_r * np.sqrt(hbar * Z0 / np.pi)         # lam=2: C_eff = pi / (2 w_r Z0)
+# V_zpf = w_r * np.sqrt(2 * hbar * Z0 / np.pi)   # lam=4: C_eff = pi / (4 w_r Z0)
+g     = 2 * e * beta * V_zpf / h                 # per charge number n (matrix element excluded for fluxonium)
+g_tr  = g * (32 * Ec / EJ) ** 0.25               # transmon convention
 ```
 
 * `w_r` comes from the design (or HFSS eigenmode), *not* from `1/(2 Z0 C_line)` of a coarse Q3D
@@ -101,11 +102,11 @@ g_tr  = g * (32 * Ec / EJ) ** 0.25         # transmon convention
 * Multiply g by the qubit charge matrix element `|<0|n|1>|` for the transition you read out.
 * To lower g: increase the pad–pad distance (`readout_line_options.pad_sep`) or shrink the pad.
 
-**Charge line (drive port)**, same β with the line as node:
+**Charge line (drive port)**, same β with the line as node (`V(t) = V_rabi cos(ωt)` peak amplitude, `f_rabi = Ω_R / 2π`, so `H_RWA` off-diagonal element `e β |n01| V_rabi = ħ Ω_R / 2`):
 
 ```python
 gamma1 = 8 * e**2 * beta**2 * n01**2 * w * R / hbar    # T1 limit from the port, R = 50 Ohm, T = 0
-V_rabi = h * f_rabi / (2 * e * abs(beta) * n01)         # amplitude for a given Rabi rate
+V_rabi = h * f_rabi / (2 * e * abs(beta) * n01)         # peak amplitude for Rabi rate f_rabi [Hz]; P = V_rabi^2 / (2 R)
 ```
 
 Check T1 limit ≫ intrinsic T1 target (design for ≥ ms for the drive port) and that the required

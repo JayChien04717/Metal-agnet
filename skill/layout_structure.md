@@ -31,12 +31,13 @@ Put the site marker (`TSRIA12Mark` or `TiAuChipMarker`) directly in `placement.j
    * Stage 3: `python -I -X utf8 -B code/layout/check_keepouts.py <mask.gds> [--min-um 100] [--sites NTHU,TSRI]` exits with an error on any violation.
 2. **Lengths (`code/layout/route_length_solver.py`):** `solve_route_length(...)` adjusts a route until its filleted length matches the target. It also checks segment lengths (B2) and parallel-section spacing, including the coupling leg (B7).
 3. **Routing and clearance:** `code/layout/octi_pathfinder.py` and `code/layout/cpw_clearance.py` ([airbridge.md §4a](airbridge.md)).
-4. **Mask rounding:** `code/layout/round_mask.py`. **Wafer cheese:** `code/fab/wafer_cheese_grid.py` ([gds_export.md](gds_export.md)).
+4. **Corner rounding:** rounded in `QComponent.make()` (`corner_rounding.py`, [qcomponents.md](qcomponents.md) rule 6); `code/layout/round_mask.py` is legacy-only (`corner_radius='0um'`). **Wafer cheese:** `code/fab/wafer_cheese_grid.py` ([gds_export.md](gds_export.md)).
+5. **Unified DRC & schemas:** `code/layout/chip_drc_engine.py` (automated B1–B15 checks incl. B9 ground islands + KLayout `.lydrc` export) and `code/general/validate_schemas.py` (`schemas/*.schema.json`).
 
 ## 4. Shared fab export pipeline
 
 ```text
-build_design(variant='fab') → export_gds → round_mask → write_wafer_gds → die ID → cheese (wafer_cheese_grid.py) → verify
+build_design(variant='fab') → export_gds → [legacy: round_mask] → write_wafer_gds → die ID → cheese (wafer_cheese_grid.py) → verify
 ```
 
 Details are in [gds_export.md §2.1](gds_export.md#21-fab-gds-workflow). Shared scripts must never contain Design names, Design-specific branches or removed paths. Design options stay in the Design's `layout/` and `design.json`.

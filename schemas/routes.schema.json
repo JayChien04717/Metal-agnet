@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sql-qeda.local/schemas/routes.schema.json",
+  "title": "CPW Routes Specification (layout/routes.json)",
+  "type": "object",
+  "required": ["routes"],
+  "properties": {
+    "fillet": { "type": ["string", "number"] },
+    "routes": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["class", "start", "end"],
+        "properties": {
+          "class": {
+            "enum": ["RouteStraight", "RouteAnchors", "RouteMixed", "RouteMeander", "RoutePolyline", "OctiRoute"]
+          },
+          "start": {
+            "type": "array",
+            "items": { "type": "string" },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "end": {
+            "type": "array",
+            "items": { "type": "string" },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "fillet": { "type": ["string", "number"] },
+          "target_length_mm": { "type": "number", "exclusiveMinimum": 0 },
+          "initial_total_length_mm": { "type": "number", "exclusiveMinimum": 0 },
+          "tol_mm": { "type": "number", "exclusiveMinimum": 0 },
+          "check_segments": { "type": "boolean" },
+          "anchors": { "type": "array" },
+          "between_anchors": { "type": "object" },
+          "meander": { "type": "object" },
+          "lead": { "type": "object" }
+        },
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": true
+}

@@ -11,7 +11,7 @@
 | `README.md`, `.gitignore` | Generated: the figure index (revision, GDS SHA256, window) and the list of tracked files |
 
 - Several chip variants: `chip_<variant>.png` and `<variant>_<part>.png`.
-- The Design README shows the whole chip near the top (`![<Design> whole chip](fig/chip.png)`, or a table of the variants).
+- The Design README shows the whole chip near the top (e.g. `![<Design> whole chip](fig/chip.png)`, or a table of the variants).
 - Checks, before/after diffs, fab previews and one-off pictures are not tracked. Old figures go to the ignored `fig/previous/`.
 
 ## 2. Making figures

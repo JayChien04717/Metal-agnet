@@ -1,9 +1,15 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
+  "design_id": "Design14_FlipChipSurface17",
   "design_name": "Design14_FlipChipSurface17",
   "created": "2026-11-29",
-  "revision": "2026-11-29_r2",
+  "geometry_revision": "2026-11-29_r4",
+  "revision": "2026-11-29_r4",
   "status": "stage1_draft_awaiting_user_review",
+  "airbridges": {
+    "enabled": true,
+    "source": "C-tier airbridges required for single-layer routing across Purcell buses (Q-tier has 0 airbridges)"
+  },
   "architecture": {
     "topology": "Scalable Flip-Chip (Indium micro-bumps) + C-tier Airbridge rotated surface code generator (d=3 Surface-17, d=5 Surface-49, d=7 Surface-97 stress test)",
     "qtier": "Clean top quantum chip (ZERO airbridges, ZERO routing): Design13-optimized shared QecQubit (280 um circular island, 46 um pocket, SE Manhattan JJ, make_readout_pad=False) + QecCoupler (C-arcs, 10/6 um necks, fully filleted C2 dual-rail notched hub, centered 150 um T-flux line) + galvanic GSG Indium micro-bumps (L31 signal + L30 flanking ground) + 0.44 mm L30 ground-stitching bump grid",
@@ -15,7 +21,7 @@
     }
   },
   "stage1_drc": {
-    "revision": "2026-11-29_r2",
+    "revision": "2026-11-29_r4",
     "d3": {
       "qubits": 17,
       "couplers": 24,
@@ -23,15 +29,19 @@
       "readout_resonators": 17,
       "max_ro_length_error_um": 0.0,
       "qtier_airbridges": 0,
-      "l20_crossovers": 81,
+      "l20_crossovers": 85,
+      "l21_crossover_piers": 170,
       "oblique_crossovers": 0,
       "acute_bends": 0,
-      "l22_ground_bridges": 1201,
+      "l22_ground_bridges": 1180,
+      "l23_ground_bridge_piers": 2360,
       "max_unstitched_um": 444.4,
-      "signal_indium_bumps_l31": 41,
-      "ground_indium_bumps_l30": 506
+      "signal_indium_bumps_l31": 24,
+      "ground_indium_bumps_l30": 459,
+      "manhattan_jjs_l50": 65,
+      "source": "verified from Design14_2026-11-29_r4_d3_{qtier,ctier}_sim.gds polygon counts"
     },
-    "d5": {
+    "d5_historical_r2_not_on_disk": {
       "qubits": 49,
       "couplers": 80,
       "control_lines_routed": "129/129",
@@ -62,10 +72,10 @@
     "Stage 2 HFSS eigenmode check of parallel-plate / chip-cavity modes with 0.44 mm L30 ground bump grid"
   ],
   "gds": {
-    "d3_qtier_sim": "Design14_FlipChipSurface17/gds/Design14_2026-11-29_r2_d3_qtier_sim.gds",
-    "d3_ctier_sim": "Design14_FlipChipSurface17/gds/Design14_2026-11-29_r2_d3_ctier_sim.gds",
-    "d5_qtier_sim": "Design14_FlipChipSurface17/gds/Design14_2026-11-29_r2_d5_qtier_sim.gds",
-    "d5_ctier_sim": "Design14_FlipChipSurface17/gds/Design14_2026-11-29_r2_d5_ctier_sim.gds",
+    "d3_qtier_sim": "Design14_FlipChipSurface17/gds/Design14_2026-11-29_r4_d3_qtier_sim.gds",
+    "d3_ctier_sim": "Design14_FlipChipSurface17/gds/Design14_2026-11-29_r4_d3_ctier_sim.gds",
+    "d5_qtier_sim": null,
+    "d5_ctier_sim": null,
     "fab": null,
     "figures": [
       "fig/d3_flipchip_overview.png",

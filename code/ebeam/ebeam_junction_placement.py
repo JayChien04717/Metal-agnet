@@ -106,15 +106,20 @@ def add_ebeam_junctions(design, *, fluxonium=None, squid=None, manhattan=None, l
                                                    ground_offset_um=offset)
     for name, spec in (manhattan or {}).items():
         info = design.components[name].manhattan_sites()
-        ori = info['orientation'] % 360.0
-        if min(ori, 360.0 - ori) > 1e-6:
-            raise ValueError(f'{name}: Manhattan sites have orientation {ori} deg; keep orientation=0 '
-                             'so all Manhattan fingers stay along chip x and y')
+        ori = float(info['orientation']) % 360.0
+        nearest = min((0.0, 90.0, 180.0, 270.0, 360.0), key=lambda a: abs(ori - a))
+        if abs(ori - nearest) > 1e-6:
+            raise ValueError(
+                f'{name}: Manhattan sites have orientation {ori:g} deg; only orthogonal '
+                '0/90/180/270 deg are allowed so all Manhattan fingers stay along chip x and y '
+                '(never 45 deg; skill/ebeam_junction.md §6.2)'
+            )
+        ori_int = int(round(nearest)) % 360
         cx, cy = (_um(design, v) for v in info['center'])
         options = dict(
             pos_x=f'{cx:.4f}um',
             pos_y=f'{cy:.4f}um',
-            orientation='0',
+            orientation=str(ori_int),
             squid='True' if info['squid'] else 'False',
             layer_jj=m_layers['layer_jj'],
             layer_jj_undercut=m_layers['layer_jj_undercut'],
@@ -126,6 +131,7 @@ def add_ebeam_junctions(design, *, fluxonium=None, squid=None, manhattan=None, l
         TransmonJunctionManhattan(design, name + suffix, options=options)
         record['placements'][name + suffix] = dict(
             component='TransmonJunctionManhattan',
+            orientation_deg=ori_int,
             options=options,
             sites_um=[[_um(design, s['center'][0]), _um(design, s['center'][1])] for s in info['sites']],
         )

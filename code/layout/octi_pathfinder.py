@@ -41,6 +41,8 @@ import shapely  # noqa: E402
 from shapely.geometry import LineString, Point  # noqa: E402
 from shapely.ops import unary_union  # noqa: E402
 
+import octi_accel  # noqa: E402
+
 DX = (1, 1, 0, -1, -1, -1, 0, 1)
 DY = (0, 1, 1, 1, 0, -1, -1, -1)
 SQRT2 = math.sqrt(2.0)
@@ -119,8 +121,32 @@ class FastOctiGrid:
         self.static_mask = np.zeros(self.ncell, dtype=np.uint8)
         self._owned_counts = np.zeros((6, self.ncell), dtype=np.uint16)
         self._owned_mask = np.zeros(self.ncell, dtype=np.uint8)
+        self.history_cost = np.zeros(self.ncell, dtype=np.float64)
         self._static_owned: dict[str, list[tuple[np.ndarray, int]]] = {}
         self.dyn_owners: dict[str, list[tuple[np.ndarray, int]]] = {}
+
+    def bump_congestion(self, points: list[tuple[float, float]], radius: float = 0.65, weight: float = 1.5):
+        """Increment Pathfinder negotiated-congestion history penalty around contested cells."""
+        rr = int(math.ceil(radius / self.h))
+        for px, py in points:
+            ix0, iy0 = self.cell(px, py)
+            ix_lo, ix_hi = max(0, ix0 - rr), min(self.nx - 1, ix0 + rr)
+            iy_lo, iy_hi = max(0, iy0 - rr), min(self.ny - 1, iy0 + rr)
+            if ix_hi < ix_lo or iy_hi < iy_lo:
+                continue
+            X = self._X[iy_lo:iy_hi + 1, ix_lo:ix_hi + 1]
+            Y = self._Y[iy_lo:iy_hi + 1, ix_lo:ix_hi + 1]
+            d = np.hypot(X - px, Y - py)
+            mask = d <= radius
+            if np.any(mask):
+                falloff = weight * (1.0 - 0.5 * (d[mask] / max(radius, 1e-9)))
+                iy, ix = np.nonzero(mask)
+                self.history_cost[(iy + iy_lo) * self.nx + (ix + ix_lo)] += falloff
+
+    def congestion_map(self) -> np.ndarray:
+        """Return 2D ``(ny, nx)`` array combining occupancy count and history cost for hotspot inspection."""
+        occ = self._owned_counts[:4].sum(axis=0).astype(np.float64)
+        return (occ + self.history_cost).reshape(self.ny, self.nx)
 
     def xy(self, ix: int, iy: int) -> tuple[float, float]:
         return (self.x0 + ix * self.h, self.y0 + iy * self.h)
@@ -222,21 +248,25 @@ class FastOctiGrid:
         if old:
             self._apply_owned(old, -1)
 
-    def mask_bytes(self, ignore_owner: str) -> bytes:
+    def mask_array(self, ignore_owner: str) -> np.ndarray:
+        """Return combined uint8 occupancy mask array without Python bytes copy."""
         ign_s = self._static_owned.get(ignore_owner)
         ign_d = self.dyn_owners.get(ignore_owner)
         if not ign_s and not ign_d:
-            return bytes(self.static_mask | self._owned_mask)
+            return (self.static_mask | self._owned_mask).copy()
         if ign_s:
             self._apply_owned(ign_s, -1)
         if ign_d:
             self._apply_owned(ign_d, -1)
-        out = bytes(self.static_mask | self._owned_mask)
+        out = (self.static_mask | self._owned_mask).copy()
         if ign_d:
             self._apply_owned(ign_d, +1)
         if ign_s:
             self._apply_owned(ign_s, +1)
         return out
+
+    def mask_bytes(self, ignore_owner: str) -> bytes:
+        return self.mask_array(ignore_owner).tobytes()
 
     def blockers_near(self, points: list[tuple[float, float]], ignore_owner: str, radius: float = 0.85) -> list[str]:
         """Return dynamic route owners occupying cells within `radius` mm of `points`."""
@@ -311,9 +341,11 @@ class FastOctiGrid:
         cross_pen: float = 2.0,
         soft_pen: float = 0.6,
         max_expand: int = 350_000,
+        use_accel: bool = True,
     ) -> tuple[list[tuple[float, float]], str]:
-        """Strict `(c, d)` octilinear A* with zero-allocation inline single-goal octile heuristic."""
-        mask = self.mask_bytes(owner)
+        """Strict `(c, d)` octilinear A* with optional Numba flat-array acceleration & congestion history."""
+        mask_arr = self.mask_array(owner)
+        mask = mask_arr
         nx, ny = self.nx, self.ny
 
         if start_is_anchor:
@@ -324,13 +356,14 @@ class FastOctiGrid:
             except RouteFailed:
                 q_s, _ = self._march_free(mask, p_start, d_start, lookahead=1, allow_crossings=allow_crossings)
         sx, sy = self.cell_ahead(q_s[0], q_s[1], d_start)
-        m0 = mask[sy * nx + sx] if (0 <= sx < nx and 0 <= sy < ny) else HARD
+        m0 = int(mask[sy * nx + sx]) if (0 <= sx < nx and 0 <= sy < ny) else HARD
         perp0 = (1 << ((d_start + 2) & 3)) if allow_crossings else 0
         if (m0 & HARD) or ((m0 & ORI_MASK) and (m0 & ORI_MASK) != perp0):
             raise RouteFailed(f'{owner}: start blocked at {self.xy(sx, sy)}')
 
         goal_map = {}
         g_coords = []
+        goal_states_list = []
         for p_end, d_end, gid in goals:
             try:
                 _, (ex, ey) = self._march_free(
@@ -338,11 +371,55 @@ class FastOctiGrid:
                 )
             except RouteFailed:
                 continue
-            goal_map[(ey * nx + ex, d_end)] = (tuple(p_end), d_end, gid)
+            gc = ey * nx + ex
+            goal_map[(gc, d_end)] = (tuple(p_end), d_end, gid)
+            goal_states_list.append((gc << 3) | d_end)
             g_coords.append((ex, ey))
         if not goal_map:
             raise RouteFailed(f'{owner}: all goals blocked')
 
+        if use_accel and octi_accel.HAS_NUMBA:
+            g_states = np.asarray(goal_states_list, dtype=np.int64)
+            g_xs = np.asarray([c[0] for c in g_coords], dtype=np.int32)
+            g_ys = np.asarray([c[1] for c in g_coords], dtype=np.int32)
+            chain_arr, n_exp = octi_accel.astar_octi_fast(
+                mask_arr,
+                self.history_cost,
+                nx,
+                ny,
+                self.h,
+                sy * nx + sx,
+                d_start,
+                g_states,
+                g_xs,
+                g_ys,
+                allow_crossings=allow_crossings,
+                turn45=turn45,
+                turn90=turn90,
+                cross_pen=cross_pen,
+                soft_pen=soft_pen,
+                max_expand=max_expand,
+            )
+            if len(chain_arr) == 0:
+                raise RouteFailed(f'{owner}: no path (expanded {n_exp})')
+            last_k = int(chain_arr[-1])
+            p_end, _, gid = goal_map[(last_k >> 3, last_k & 7)]
+            chain = [(int(k) >> 3, int(k) & 7) for k in chain_arr]
+            runs = []
+            for c, d in chain:
+                if not runs or runs[-1][1] != d:
+                    runs.append((self.xy(c % nx, c // nx), d))
+            runs[0] = (tuple(p_start), runs[0][1])
+            if len(runs) == 1:
+                return [tuple(p_start), tuple(p_end)], gid
+            runs[-1] = (tuple(p_end), runs[-1][1])
+            verts = [tuple(p_start)]
+            for i in range(1, len(runs)):
+                verts.append(_intersect(runs[i - 1][0], runs[i - 1][1], runs[i][0], runs[i][1]))
+            verts.append(tuple(p_end))
+            return verts, gid
+
+        hist_arr = self.history_cost
         h = self.h
         single_goal = len(g_coords) == 1
         if single_goal:
@@ -400,7 +477,7 @@ class FastOctiGrid:
                     continue
                 ob = mm & ORI_MASK
                 step = h * (SQRT2 if (nd & 1) else 1.0)
-                cost = step + tc
+                cost = step + tc + float(hist_arr[nc]) * step
                 if ob:
                     if not allow_crossings or ob != (1 << ((nd + 2) & 3)):
                         continue
@@ -491,8 +568,18 @@ def _prune_collinear(pts: list[tuple[float, float]], tol_deg: float = 178.5) -> 
     return out
 
 
-def enforce_min_segment(poly: list[tuple[float, float]], min_seg_mm: float, obstacle_geom=None) -> list[tuple[float, float]]:
-    """Eliminate interior stair-step segments shorter than `min_seg_mm` when obstacle-free."""
+def enforce_min_segment(
+    poly: list[tuple[float, float]],
+    min_seg_mm: float,
+    obstacle_geom=None,
+    *,
+    clearance_mm: float = 0.0,
+) -> list[tuple[float, float]]:
+    """Eliminate interior stair-step segments shorter than ``min_seg_mm`` when clearance-safe.
+
+    When ``clearance_mm > 0``, checks the candidate polyline buffered by ``clearance_mm`` against
+    ``obstacle_geom`` (preventing silent DRC B7a violations after segment simplification).
+    """
     pts = _prune_collinear([(float(x), float(y)) for x, y in poly])
     changed = True
     while changed and len(pts) >= 4:
@@ -509,11 +596,65 @@ def enforce_min_segment(poly: list[tuple[float, float]], min_seg_mm: float, obst
                 ix, iy = a0[0] + t * ax, a0[1] + t * ay
                 if math.hypot(ix - a1[0], iy - a1[1]) < 3.0 * min_seg_mm:
                     cand = _prune_collinear(pts[:k] + [(ix, iy)] + pts[k + 2:])
-                    if obstacle_geom is None or not LineString(cand).intersects(obstacle_geom):
+                    ls = LineString(cand)
+                    safe = True
+                    if obstacle_geom is not None:
+                        safe = (ls.distance(obstacle_geom) >= clearance_mm) if clearance_mm > 0 else (not ls.intersects(obstacle_geom))
+                    if safe:
                         pts = cand
                         changed = True
                         break
     return _prune_collinear(pts)
+
+
+def offset_bundle_polylines(
+    guide_poly: list[tuple[float, float]],
+    n_lanes: int,
+    pitch_mm: float,
+) -> list[list[tuple[float, float]]]:
+    """Generate ``n_lanes`` strictly parallel octilinear lanes from a shared guide polyline.
+
+    Uses exact miter intersections at every bend so lanes turn together at constant ``pitch_mm``
+    without individual jogs (``skill/airbridge.md`` §1).
+    """
+    if n_lanes < 1:
+        raise ValueError('n_lanes must be >= 1')
+    pts = _prune_collinear([(float(x), float(y)) for x, y in guide_poly])
+    if len(pts) < 2:
+        raise ValueError('guide_poly needs at least 2 points')
+    if n_lanes == 1:
+        return [pts]
+
+    segs = []
+    for k in range(len(pts) - 1):
+        dx = pts[k + 1][0] - pts[k][0]
+        dy = pts[k + 1][1] - pts[k][1]
+        L = math.hypot(dx, dy)
+        if L < 1e-9:
+            continue
+        ux, uy = dx / L, dy / L
+        nx_v, ny_v = -uy, ux  # left-hand unit normal
+        segs.append((pts[k], pts[k + 1], (ux, uy), (nx_v, ny_v)))
+
+    lanes = []
+    for li in range(n_lanes):
+        off = (li - 0.5 * (n_lanes - 1)) * float(pitch_mm)
+        shifted = [((a[0] + off * nv[0], a[1] + off * nv[1]), uv) for a, _, uv, nv in segs]
+        _, last_b, last_u, last_n = segs[-1]
+        end_pt = (last_b[0] + off * last_n[0], last_b[1] + off * last_n[1])
+        lane = [shifted[0][0]]
+        for k in range(1, len(shifted)):
+            pa, ua = shifted[k - 1]
+            pb, ub = shifted[k]
+            den = ua[0] * ub[1] - ua[1] * ub[0]
+            if abs(den) < 1e-9:
+                lane.append(pb)
+            else:
+                t = ((pb[0] - pa[0]) * ub[1] - (pb[1] - pa[1]) * ub[0]) / den
+                lane.append((pa[0] + t * ua[0], pa[1] + t * ua[1]))
+        lane.append(end_pt)
+        lanes.append(lane)
+    return lanes
 
 
 def _poly_min_seg_mm(poly: list[tuple[float, float]]) -> float:
@@ -587,6 +728,7 @@ class OctiPathfinder:
                 f'fillet ({self.fillet_mm * 1e3:.1f} um) must be >= {min_safe_r * 1e3:.1f} um '
                 f'to prevent 90-deg ground-cutout spikes on {trace_width}/{trace_gap} CPW.'
             )
+        self.min_safe_fillet_mm = min_safe_r
         self.r_hard_mm = clearance_um * 1e-3
         self.r_soft_mm = max(soft_clearance_um * 1e-3, self.r_hard_mm + 0.05)
         auto_h_um = max(100.0, 2.0 * self.fillet_mm * 1e3 + 10.0)
@@ -768,12 +910,23 @@ class OctiPathfinder:
                     cross_pen=self.cross_penalty, turn45=self.turn45_penalty,
                     max_expand=250_000,
                 )
+                other_lines = [LineString(p) for nm2, p in routed_poly.items() if nm2 != n['name'] and len(p) >= 2]
+                seg_obs_static = obs_union
+                seg_obs_dyn = (
+                    unary_union(other_lines)
+                    if (not self.allow_90deg_crossings and other_lines)
+                    else None
+                )
+
+                raw_cand = ([n['p0_raw']] + list(poly) + [n['p1_raw']]) if n['use_lead'] else list(poly)
+                cand = enforce_min_segment(raw_cand, 2.0 * self.fillet_mm, obstacle_geom=seg_obs_static, clearance_mm=0.0)
+                if seg_obs_dyn is not None and LineString(cand).distance(seg_obs_dyn) < self.r_hard_mm:
+                    cand = raw_cand
                 if n['use_lead']:
-                    full_poly = enforce_min_segment([n['p0_raw']] + list(poly) + [n['p1_raw']],
-                                                    2.0 * self.fillet_mm, obstacle_geom=obs_union)
-                    dyn_poly = full_poly
+                    full_poly = cand
+                    dyn_poly = cand
                 else:
-                    dyn_poly = enforce_min_segment(list(poly), 2.0 * self.fillet_mm, obstacle_geom=obs_union)
+                    dyn_poly = cand
                     full_poly = n['prefix'] + dyn_poly[1:]
                 grid.set_dynamic_line(n['key'], dyn_poly, radius=self.r_hard_mm, soft_radius=self.r_soft_mm)
                 routed_poly[n['name']] = full_poly
@@ -785,6 +938,8 @@ class OctiPathfinder:
             if rounds[n['name']] > 5 or rip_count >= max_ripups:
                 failed.append((n['name'], err))
                 continue
+            # Pathfinder congestion history update around contested endpoints
+            grid.bump_congestion([n['p0'], n['goal'][0]], radius=0.70, weight=1.5)
             blockers = sorted(b for b in grid.blockers_near([n['p0'], n['goal'][0]], n['key'], radius=0.90) if b != n['key'])
             if not blockers:
                 failed.append((n['name'], err))
@@ -792,6 +947,9 @@ class OctiPathfinder:
             rip_count += 1
             ripped = []
             for bk in blockers:
+                bk_polys = [routed_poly[m['name']] for m in nets if m['key'] == bk and m['name'] in routed_poly]
+                for bp in bk_polys:
+                    grid.bump_congestion(bp[::max(1, len(bp) // 4)], radius=0.45, weight=0.6)
                 grid.remove_dynamic(bk)
                 for nm in [m['name'] for m in nets if m['key'] == bk and m['name'] in routed_poly]:
                     routed_poly.pop(nm)
@@ -832,7 +990,7 @@ class OctiPathfinder:
                     ))
                 else:
                     seg_min = _poly_min_seg_mm(poly)
-                    r_use = max(0.016, 0.48 * seg_min) if seg_min < 2.02 * self.fillet_mm else self.fillet_mm
+                    r_use = max(self.min_safe_fillet_mm, 0.48 * seg_min) if seg_min < 2.02 * self.fillet_mm else self.fillet_mm
                     created[nm] = OctiRoute(self.design, nm, Dict(
                         pin_inputs=pin_in,
                         anchors=OrderedDict((i, np.array(pt, float)) for i, pt in enumerate(anchors)),
@@ -852,6 +1010,57 @@ class OctiPathfinder:
             'crossings': crossings,
             'oblique_crossings': oblique,
             'polylines': routed_poly,
+            'accel_backend': 'numba' if octi_accel.HAS_NUMBA else 'python',
+            'congestion_max': round(float(grid.congestion_map().max()), 3),
+        }
+
+    def route_bundle(
+        self,
+        bundle_name: str,
+        start_center_mm: tuple[float, float],
+        d_start: int,
+        end_center_mm: tuple[float, float],
+        d_end: int,
+        n_lanes: int,
+        *,
+        pitch_um: float | None = None,
+        extra_static_lines=None,
+        extra_static_hards=None,
+    ) -> dict:
+        """Route a parallel bundle / differential pair with constant pitch and synchronized bends."""
+        pitch_mm = (self.r_hard_mm if pitch_um is None else float(pitch_um) * 1e-3)
+        half_bundle_mm = 0.5 * (max(n_lanes, 1) - 1) * pitch_mm
+        saved_hard, saved_soft = self.r_hard_mm, self.r_soft_mm
+        self.r_hard_mm = saved_hard + half_bundle_mm
+        self.r_soft_mm = saved_soft + half_bundle_mm
+        try:
+            grid, obs_union = self._build_grid(
+                [start_center_mm, end_center_mm],
+                extra_static_lines=extra_static_lines,
+                extra_static_hards=extra_static_hards,
+            )
+            guide_poly, _ = grid.route(
+                f'bundle:{bundle_name}',
+                start_center_mm,
+                d_start,
+                [(end_center_mm, d_end, 'end')],
+                start_is_anchor=True,
+                allow_crossings=self.allow_90deg_crossings,
+                cross_pen=self.cross_penalty,
+                turn45=self.turn45_penalty,
+            )
+            guide_poly = enforce_min_segment(guide_poly, 2.0 * self.fillet_mm + half_bundle_mm, obstacle_geom=obs_union)
+        finally:
+            self.r_hard_mm, self.r_soft_mm = saved_hard, saved_soft
+
+        lanes = offset_bundle_polylines(guide_poly, n_lanes, pitch_mm)
+        return {
+            'bundle': bundle_name,
+            'n_lanes': n_lanes,
+            'pitch_um': pitch_mm * 1e3,
+            'guide': guide_poly,
+            'lanes': lanes,
+            'min_segment_um': round(min(_poly_min_seg_mm(ln) for ln in lanes) * 1e3, 1),
         }
 
 

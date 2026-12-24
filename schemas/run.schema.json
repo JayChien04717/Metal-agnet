@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sql-qeda.local/schemas/run.schema.json",
+  "title": "Simulation / Optimization Run Record (run.json)",
+  "type": "object",
+  "required": ["run_id", "design", "category", "status"],
+  "properties": {
+    "run_id": { "type": "string", "minLength": 1 },
+    "design": { "type": "string", "minLength": 1 },
+    "category": { "enum": ["general", "qubit", "resonator", "flux"] },
+    "label": { "type": "string" },
+    "status": { "enum": ["running", "completed", "failed", "prepared", "cancelled"] },
+    "entrypoint": { "type": ["string", "null"] },
+    "parameters": { "type": "object" },
+    "summary": { "type": ["object", "null"] },
+    "upstream": { "type": ["array", "object", "string", "null"] },
+    "validation_status": { "type": ["string", "null"] }
+  },
+  "additionalProperties": true
+}

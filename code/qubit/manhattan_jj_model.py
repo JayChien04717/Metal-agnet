@@ -191,6 +191,19 @@ def component_options(ej1, ej2=None, **kw):
     return opts
 
 
+def load_calibration(path=None) -> dict:
+    """Load Manhattan calibration block from ``calibration/jj_calibration.json`` if present."""
+    import json
+
+    cal_path = Path(path) if path else Path(__file__).resolve().parents[2] / 'calibration' / 'jj_calibration.json'
+    if not cal_path.is_file():
+        return dict(delta_uev=DELTA_UEV, default_types=list(DEFAULT_TYPES), growth_nm=0.0,
+                    filter=dict(FILTER), source=SOURCE, rows=[list(r) for r in CALIBRATION_ROWS],
+                    status='builtin_fallback')
+    data = json.loads(cal_path.read_text(encoding='utf-8'))
+    return dict(data['manhattan'])
+
+
 def _positive(**values):
     bad = [k for k, v in values.items() if not (isfinite(v) and v > 0)]
     if bad:

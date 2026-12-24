@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sql-qeda.local/schemas/design.schema.json",
+  "title": "Design Metadata (design.json)",
+  "description": "Canonical schema for Design*/design.json records. Supports legacy designs while standardizing v2 fields.",
+  "type": "object",
+  "properties": {
+    "schema_version": { "type": ["string", "number"] },
+    "design_id": {
+      "oneOf": [
+        { "type": "string", "minLength": 1 },
+        {
+          "type": "object",
+          "required": ["text"],
+          "properties": {
+            "text": { "type": "string", "minLength": 1 }
+          }
+        }
+      ]
+    },
+    "design_name": { "type": "string", "minLength": 1 },
+    "title": { "type": "string" },
+    "status": { "type": "string" },
+    "stage": { "type": ["string", "integer"] },
+    "geometry_revision": { "type": ["string", "integer"] },
+    "revision": { "type": ["string", "integer"] },
+    "airbridges": {
+      "oneOf": [
+        { "type": "boolean" },
+        { "type": "string" },
+        {
+          "type": "object",
+          "properties": {
+            "enabled": { "type": "boolean" },
+            "used": { "type": "boolean" },
+            "source": { "type": "string" }
+          }
+        }
+      ]
+    },
+    "substrate": {
+      "oneOf": [
+        { "type": "string" },
+        {
+          "type": "object",
+          "properties": {
+            "material": { "type": "string" },
+            "eps_r": { "type": "number", "exclusiveMinimum": 0 },
+            "thickness_um": { "type": "number", "exclusiveMinimum": 0 }
+          }
+        }
+      ]
+    },
+    "adopted_results": { "type": ["object", "array", "null"] },
+    "adopted_runs": { "type": ["object", "array", "null"] },
+    "fab_junction_targets": { "type": ["object", "null"] },
+    "final_selection": { "type": ["object", "string", "null"] },
+    "release_confirmation": { "type": ["object", "boolean", "string", "null"] },
+    "paths": { "type": "object" },
+    "validation_pending": { "type": ["array", "object", "boolean", "null"] }
+  },
+  "anyOf": [
+    { "required": ["design_id"] },
+    { "required": ["design_name"] }
+  ],
+  "additionalProperties": true
+}

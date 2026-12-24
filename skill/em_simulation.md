@@ -11,13 +11,12 @@ Shared execution rules for Q3D and HFSS runs across all Designs. Design-specific
 
 ## 1. Python and AEDT environment (do NOT search for Python every time)
 
-* **Layout, GDS, and Q3D/HFSS drivers:** conda env `qmetal` (`qiskit_metal`, `gdspy`, `geopandas`, `shapely`, `pyEPR`).
-  - Lab PC: `C:\Users\QEL\miniforge-pypy3\envs\qmetal\python.exe`
-  - Laptop (user `zx123`): `C:\Users\zx123\miniforge3\envs\qmetal\python.exe`
-  - AEDT 2021 R2 on both. Do not use `.venv` or system Python (they lack `geopandas` / `gdspy`).
+* **Layout, GDS, and Q3D/HFSS drivers:** conda env `qmetal` (`qiskit_metal`, `gdstk`, `geopandas`, `shapely`, `pyEPR`).
+  - Resolve `python.exe` from the active `qmetal` conda environment (`conda run -n qmetal python ...` or the `QMETAL_PYTHON` environment variable) instead of hardcoding a user-specific path.
+  - AEDT 2021 R2 on supported Windows workstations. Do not use `.venv` or system Python (they lack `geopandas` / `gdstk`).
 * **Quantum analysis scripts:** use the environment documented by the target Design (e.g. `scqenv`).
 * Run scripts from the repository root or the Design's `layout/` / `simulation/` folder per the script's entry point:
-  `& "C:\Users\QEL\miniforge-pypy3\envs\qmetal\python.exe" -I <script>.py`.
+  `conda run -n qmetal python -I <script>.py` (or `& $env:QMETAL_PYTHON -I <script>.py`).
 * `qiskit_metal` prints a harmless `Fake_Junctions.GDS` warning on stderr (PowerShell may show a `NativeCommandError` header); ignore it and read the output below it.
 
 ---

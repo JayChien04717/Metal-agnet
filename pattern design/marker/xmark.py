@@ -16,7 +16,7 @@ Origin = cross centre.
     from xmark import XMark
     XMark(design, 'xm_UL', options=dict(pos_x='-4.65mm', pos_y='4.65mm', label='FTF07'))
 """
-import gdspy
+import gdstk
 import shapely
 from shapely.affinity import translate
 from shapely.geometry import Polygon
@@ -26,17 +26,21 @@ from qiskit_metal.qlibrary.core import QComponent
 
 
 def text_geometry(text, size, spacing=None):
-    """Text as a shapely (Multi)Polygon, gdspy's built-in font, character height `size`
+    """Text as a shapely (Multi)Polygon, gdstk's built-in font, character height `size`
     (any unit, the result has the same unit). Bounding box starts at (0, 0).
     The characters are packed tightly: `spacing` between neighbouring glyphs (default one
-    font pixel, size / 9) instead of gdspy's wide fixed advance."""
+    font pixel, size / 9) instead of fixed advance."""
     spacing = size / 9 if spacing is None else spacing
     glyphs, x = [], 0.0
     for ch in text:
         if ch == ' ':
             x += size / 3
             continue
-        g = shapely.union_all([Polygon(p) for p in gdspy.Text(ch, size, (0, 0)).polygons])
+        polys = [Polygon(p.points) for p in gdstk.text(ch, size, (0, 0))]
+        if not polys:
+            x += size / 3
+            continue
+        g = shapely.union_all(polys)
         gx0, _, gx1, _ = g.bounds
         glyphs.append(translate(g, x - gx0, 0))       # same baseline for all characters
         x += gx1 - gx0 + spacing
@@ -91,7 +95,7 @@ class XMark(QComponent):
         * arm_width: width of each bar (10 um)
         * window_size: side of the etched square around the cross (400 um)
         * label: text right of the window, below the cross line ('' = no label)
-        * label_size: character height passed to gdspy.Text (capitals / digits are ~0.78 of it);
+        * label_size: character height passed to gdstk.text (capitals / digits are ~0.78 of it);
           default LABEL_SIZE_UM (150 um)
         * label_gap: distance from the label to the window edge and to the cross line
         * label_left: place the label on the left side of the window, keeping it upright

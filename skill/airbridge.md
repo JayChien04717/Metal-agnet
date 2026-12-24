@@ -76,7 +76,7 @@ Ground bridges tie both ground planes across every 50 Ω control CPW (XY, flux, 
 
 ## 4a. Control-line routing (`OctiPathfinder`)
 
-[`code/layout/octi_pathfinder.py`](../code/layout/octi_pathfinder.py) is the **only** octilinear router. It contains the grid A\* (`FastOctiGrid`), rip-up and reroute, and the Qiskit Metal routes (`OctiPathfinder`, `OctiRoute`). Check its result with [`code/layout/cpw_clearance.py`](../code/layout/cpw_clearance.py). Do not write another grid router, and do not fix crossings by hand with offsets or jogs.
+[`code/layout/octi_pathfinder.py`](../code/layout/octi_pathfinder.py) is the **only** octilinear router. It contains the grid A\* (`FastOctiGrid`, Numba-accelerated via `octi_accel.py`), congestion-history rip-up and reroute, parallel bundle routing (`route_bundle()`), and the Qiskit Metal routes (`OctiPathfinder`, `OctiRoute`). Check its result with [`code/layout/cpw_clearance.py`](../code/layout/cpw_clearance.py) (pass `channel` tags on priority-0 nets to check inter-channel readout/Purcell clearance). Do not write another grid router, and do not fix crossings by hand with offsets or jogs.
 
 `allow_90deg_crossings` has no default: pass the user's answer. `False` treats existing lines as hard obstacles and raises an error if any new routes cross.
 
