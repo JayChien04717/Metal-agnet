@@ -196,8 +196,8 @@
   "Design6_TXT": {
     "chips": {
       "main": {
-        "gds": "gds/Design6_2026-11-19_wafer_purcell_resonator_pair_r1_sim.gds",
-        "revision": "2026-11-19_wafer_purcell_resonator_pair_r1",
+        "gds": "gds/Design6_2026-12-26_ncku_r4_sim.gds",
+        "revision": "2026-12-26_ncku_r4",
         "parts": {
           "q1": {
             "label": "Transmon Q1",
@@ -246,12 +246,7 @@
           },
           "cin": {
             "label": "Input capacitor C_in",
-            "window": [
-              -1300,
-              -900,
-              3850,
-              4150
-            ]
+            "window": [-2250, -1750, 3800, 4200]
           }
         }
       }

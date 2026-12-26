@@ -308,6 +308,30 @@ def purcell_resonator_pair_config():
     return json.load(open(PURCELL_RESONATOR_PAIR_FILE, encoding='utf-8'))
 
 
+def cp_enclosing(cfg):
+    """EnclosingCap sizes (um) of C_p; cp_cap.plate_width_um changes C_p without touching C_in."""
+    w = cfg['cp_cap'].get('plate_width_um')
+    out = dict(d5.ENC, **P.ENC_CAI)
+    return out if w is None else dict(out, plate_width=w)
+
+
+def feed_kappa_p(cfg, L):
+    """kappa_p (MHz) per channel including the C_in standing wave (Q1 is the tee nearest to C_in)."""
+    import purcell_readout_model as PRM
+    m, cin, cpw = cfg['module'], cfg['cin'], cfg['cpw']['model_preset']
+    f = {k: v['f_target_GHz'] for k, v in cfg['channels'].items()}
+    on = cin['enabled']
+    a = cin['to_q1_tee_mm'] if on else 1.0          # without C_in the source is matched: any distance gives the same result
+    nodes = [a, a + 2 * (m['jr_x_mm'] + m['line_spacing_um'] / 1000)]
+    out = {}
+    for i, k in enumerate(('Q1', 'Q2')):
+        z = PRM.feed_node_z(f[k], nodes, cin['c_mutual_fF'] if on else None,
+                            (cin['c_frame_ground_fF'], cin['c_plate_ground_fF']) if on else (0, 0),
+                            L['cp_frame_ground'], L['cp_mutual'], cpw)[i]
+        out[k] = PRM.kappa_hanger(f[k], L['cp_mutual'], cpw, z_env=z.real)
+    return out
+
+
 def purcell_resonator_pair_loads(cfg=None, loads=None):
     """End and hammer loads (fF) for the frequency model: cfg['loads'] (estimates) overridden by `loads` (Q3D)."""
     import purcell_readout_model as PRM
@@ -315,6 +339,8 @@ def purcell_resonator_pair_loads(cfg=None, loads=None):
     h = cfg['hammer']
     out = dict(cfg['loads'])
     out.update(loads or {})
+    if h.get('head_ground_strip_um', 0) > 0 and (out.get('cj') is None or out.get('head_excess') is None):
+        raise ValueError('hammer with a ground strip: give cj and head_excess (the no-strip fits do not apply)')
     if out.get('cj') is None:
         out['cj'] = PRM.hammer_cj(h['head_gap_um'], h['head_height_um'], h['head_width_um'])
     if out.get('head_excess') is None:
@@ -332,15 +358,18 @@ def purcell_resonator_pair_lengths(cfg=None, loads=None):
     stub = m['line_spacing_um'] / 2000
     c_stub = L['cj'] + L['head_excess']
     c_end_f = L['cp_mutual'] + L['cp_plate_ground']
+    kp = feed_kappa_p(cfg, L)
     cpw = cfg['cpw']['model_preset']
     out = {}
     for name, ch in cfg['channels'].items():
         f = ch['f_target_GHz']
         lf = PRM.length_for_f(f, m['filter_tap_mm'], c_end_f, stub, c_stub, cpw)
         lr = PRM.length_for_f(f, m['resonator_tap_total_mm'], L['claw_end'], stub, c_stub, cpw)
+        trim = ch.get('length_trim_um', {})             # eigenmode calibration on top of the load model
+        lf, lr = lf + trim.get('filter', 0) / 1000, lr + trim.get('resonator', 0) / 1000
         j = PRM.j_hammer(f, L['cj'], lf, m['filter_tap_mm'], c_end_f, lr, m['resonator_tap_total_mm'], L['claw_end'], cpw)
         out[name] = dict(L_filter=lf, L_res=lr, f_target_GHz=f, J_model_MHz=j,
-                         kappa_p_model_MHz=PRM.kappa_hanger(f, L['cp_mutual'], cpw),
+                         kappa_p_model_MHz=kp[name],
                          loads=L, c_end_filter_fF=c_end_f, c_stub_fF=c_stub)
     return out
 
@@ -358,7 +387,8 @@ def _purcell_resonator_pair_options(cfg, Lf, Lr, ext_mm):
                 filter_meander_height=f"{m.get('filter_meander_height_mm', 5.0)}mm",
                 resonator_meander_height=f"{m.get('resonator_meander_height_mm', 5.0)}mm",
                 head_width=um(h['head_width_um']), head_height=um(h['head_height_um']), head_gap=um(h['head_gap_um']),
-                hammer_ground_gap=um(h['ground_gap_um']), corner_radius=um(h['corner_radius_um']), **CPW_RO)
+                hammer_ground_gap=um(h['ground_gap_um']), corner_radius=um(h['corner_radius_um']),
+                head_ground_strip=um(h.get('head_ground_strip_um', 0)), **CPW_RO)
 
 
 def purcell_resonator_pair_geometry(claw, cfg):
@@ -391,7 +421,7 @@ def add_channel_purcell_resonator_pair(design, name, side, Lf, Lr, feed_y, claw_
     xf = xr + side * m['line_spacing_um'] / 1000
     d5.TapJunction(design, 'n0' + s, options=dict(**CPW_RO, **pos(xf, feed_y), orientation='0',
                                                      stub_length='100um', stub_up='False'))
-    opts = {k: f'{v}um' for k, v in dict(d5.ENC, **P.ENC_CAI).items()}
+    opts = {k: f'{v}um' for k, v in cp_enclosing(cfg).items()}
     d5.EnclosingCap(design, 'cp' + s, options=dict(opts, **CPW_RO, **pos(xf, feed_y - 0.150 - geo['enc_half']),
                                                     orientation='-90'))
     P.straight(design, 'stub_p' + s, ('n0' + s, 'second_end'), ('cp' + s, 'a'))
@@ -520,8 +550,22 @@ def build_design(jj_metal=True, lengths=None, xmon=None, readout_claw=None, coup
             start = add_cin(design, 'LPP8', cfg)
         sx, sy = design.components[start[0]].pins[start[1]].middle
         yt = min(yt, sy - 0.25)
-        route(design, 'feed_in', start, (info['Q1']['n0'], 'prime_start'),
-              [(sx, yt), (-xs, yt), (-xs, fy)], CPW_RO)
+        target = cfg['cin'].get('to_q1_tee_mm') if cfg['cin']['enabled'] else None
+        if target:      # detour towards the chip centre sets the C_in - Q1 tee distance (standing wave, feed_kappa_p)
+            y1, y2 = cfg['cin']['detour_y_mm']
+            half = abs(float(np.diff([design.components[info['Q1']['n0']].pins[k].middle[0] for k in ('prime_start', 'prime_end')])[0])) / 2
+            r = design.parse_value(FILLET)
+            x_end = design.components[info['Q1']['n0']].pins['prime_start'].middle[0]
+            fixed = (sy - fy) + (xs + sx) + (x_end + xs) - 5 * r * (2 - np.pi / 2) + half
+            reach = sx + (target - fixed) / 2
+            anchors = [(sx, y1), (reach, y1), (reach, y2), (-xs, y2), (-xs, fy)]
+        else:
+            anchors = [(sx, yt), (-xs, yt), (-xs, fy)]
+        route(design, 'feed_in', start, (info['Q1']['n0'], 'prime_start'), anchors, CPW_RO)
+        if target:
+            got = d5.f3.path_length(design, 'feed_in') + half
+            if abs(got - target) > 0.005:
+                raise ValueError(f'C_in - Q1 tee {got:.4f} mm vs {target} mm')
         P.straight(design, 'feed_mid', (info['Q1']['n0'], 'prime_end'), (info['Q2']['n0'], 'prime_start'))
         route(design, 'feed_out', ('LPP7', 'tie'), (info['Q2']['n0'], 'prime_end'),
               [(-sx, yt), (xs, yt), (xs, fy)], CPW_RO)

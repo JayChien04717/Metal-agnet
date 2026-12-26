@@ -1023,7 +1023,7 @@
     }
   },
   "fab_junction_targets": {
-    "revision": "2026-11-25_nthu_r3",
+    "revision": "2026-12-26_ncku_r4",
     "junctions": [
       {
         "name": "Q1",
@@ -1178,5 +1178,210 @@
       "flux mutual inductance",
       "CZ"
     ]
+  },
+  "readout_r4_candidate": {
+    "status": "adopted_by_user_2026-12-26",
+    "date": "2026-12-25",
+    "geometry_revision": "2026-12-26_r4c",
+    "supersedes": "r3 readout (needs_revalidation; not for fabrication)",
+    "parameters": "parameters/readout_purcell_resonator_pair.json",
+    "fab_gds": {
+      "path": "gds/Design6_2026-12-26_ncku_r4_txt02_fab.gds",
+      "sha256": "fa72ac1d4a1120d6a8c3a88a0478ac2de07e4b33a0070197e1b8ed9486325748",
+      "sim_gds": "gds/Design6_2026-12-26_ncku_r4_sim.gds",
+      "sim_sha256": "a3b9ad6c6647be61ffb49f06ea963feb63ad4d6856aa0e0c235f22bc52873ad8",
+      "script": "layout/export_ncku.py",
+      "checks": "pads centred on the 8 ports; no floating ground; metal and gap < 4 um only at the Dolan hooks (2-3 um); etch differs from r3 only in the readout, the C_in detour and the T / die-ID labels",
+      "used_by": "Fabrication output/20261224 (NCKU Batch6 review draft r5)",
+      "release": "not confirmed"
+    },
+    "derived": {
+      "kappa_p_MHz": {
+        "Q1": 31.2,
+        "Q2": 28.4
+      },
+      "J_MHz": {
+        "Q1": 14.85,
+        "Q2": 14.29
+      },
+      "L_filter_mm": {
+        "Q1": 3.893,
+        "Q2": 4.018
+      },
+      "L_res_mm": {
+        "Q1": 4.046,
+        "Q2": 4.17
+      },
+      "method": "purcell_readout_model with Q3D loads and feed_node_z; not a direct EM result",
+      "kappa_p_without_c_in_MHz": {
+        "Q1": 28.2,
+        "Q2": 25.6
+      }
+    },
+    "q3d_runs": [
+      "results/resonator/20261224_234033_purcell_channel_q3d_bcdff674",
+      "results/resonator/20261225_082023_purcell_channel_q3d_f1711f41"
+    ],
+    "superseded_runs": [
+      {
+        "run": "results/resonator/20261224_234655_hfss_channel_eigen_Q1_b72ce03c",
+        "note": "earlier r4 feed (C_in 3.68 mm before the Q1 tee), stopped in pass 8, not converged; pass 7: f_p 6.942, f_r 6.992 GHz, J 23.2, kappa_p 3.7 MHz; exposed the C_in node"
+      },
+      {
+        "run": "results/resonator/20261225_082306_hfss_channel_eigen_Q1_da54499f",
+        "note": "fixture with C_in 6.30 mm before the Q1 tee; stopped after pass 2, rerun without C_in in the fixture"
+      }
+    ],
+    "layout_checks": "0 crossings, 0 clearance violations, metal and gap >= 4 um on the simulation GDS, no floating ground",
+    "c_in": "in the layout, 6.30 mm before the Q1 tee; not in the eigenmode fixture (user, 2026-12-25)",
+    "eigenmode": {
+      "fixture": "one channel: feed section with 50 ohm ports, C_p, filter, hammer, resonator, Xmon with lumped Lj; no C_in, no bonds",
+      "passes": 7,
+      "Q1": {
+        "f_p_GHz": 6.9768,
+        "f_r_GHz": 6.984,
+        "J_MHz": 34.95,
+        "kappa_p_MHz": 35.4,
+        "last_pass_move_MHz": 5.66
+      },
+      "Q2": {
+        "f_p_GHz": 6.7827,
+        "f_r_GHz": 6.7791,
+        "J_MHz": 32.35,
+        "kappa_p_MHz": 33.3,
+        "last_pass_move_MHz": 3.06
+      },
+      "convergence": "Q2 met the 5 MHz per pass stop, Q1 did not; mode splitting constant within 2 MHz since pass 3; kappa_p not settled",
+      "runs": [
+        "results/resonator/20261225_083348_hfss_channel_eigen_Q1_e4d542c9",
+        "results/resonator/20261225_122912_hfss_channel_eigen_Q1_229b6e45",
+        "results/resonator/20261225_091101_hfss_channel_eigen_Q2_a1f824cb",
+        "results/resonator/20261225_101543_hfss_channel_eigen_Q2_3e885ff8"
+      ],
+      "note": "the _a1f824cb run is marked failed because its pass 5 was stopped on purpose; passes 1-4 are valid and continued in _3e885ff8",
+      "diagnostics": [
+        {
+          "run": "results/resonator/20261225_140304_hfss_channel_eigen_Q1_1856ba34",
+          "change": "ideal ground: 6 PEC straps and 15 bonds, simulation only",
+          "passes": 4,
+          "J_MHz": 16.43,
+          "splitting_MHz": 32.5,
+          "conclusion": "J returns to hammer + parallel-run estimate; excess J is the ground path"
+        },
+        {
+          "run": "results/resonator/20261225_141445_hfss_channel_eigen_Q1_18fb92c1",
+          "parent": "results/resonator/20261225_133832_hfss_channel_eigen_Q1_1b283649",
+          "change": "head height 20 um, line lengths unchanged",
+          "passes": 5,
+          "J_MHz": 17.32,
+          "splitting_MHz": 41.1,
+          "conclusion": "not settled; most of J remains without the hammer"
+        },
+        {
+          "run": "results/resonator/20261225_142756_hfss_channel_eigen_Q1_4c45cd69",
+          "change": "6 PEC straps at the hammer stubs and tees, simulation only",
+          "passes": 4,
+          "J_MHz": 16.85,
+          "splitting_MHz": 33.5,
+          "conclusion": "the ground path at the hammer causes the excess J"
+        },
+        {
+          "run": "results/resonator/20261225_144039_hfss_channel_eigen_Q1_d59cc8d3",
+          "change": "15 bonds along the lines, none at the hammer, simulation only",
+          "passes": 4,
+          "J_MHz": 26.9,
+          "splitting_MHz": 53.2,
+          "conclusion": "line bonds alone do not remove it"
+        }
+      ]
+    },
+    "r4c": {
+      "date": "2026-12-26",
+      "parameter_revision": "2026-12-26_r4c",
+      "head_height_um": 20,
+      "lengths_mm": {
+        "Q1": {
+          "filter": 3.92,
+          "resonator": 4.061
+        },
+        "Q2": {
+          "filter": 4.044,
+          "resonator": 4.194
+        }
+      },
+      "layout_checks": "0 crossings, 0 clearance violations, metal and gap >= 4 um",
+      "eigenmode": {
+        "passes": 7,
+        "cin": "left out",
+        "Q1": {
+          "run": "results/resonator/20261225_230546_hfss_channel_eigen_Q1_652b47a7",
+          "f_p_GHz": 6.9986,
+          "f_r_GHz": 6.9989,
+          "J_MHz": 16.84,
+          "kappa_p_MHz": 35.2,
+          "last_move_MHz": 4.3,
+          "geometry": "same as r4c"
+        },
+        "Q2_before_trim": {
+          "run": "results/resonator/20261226_004614_hfss_channel_eigen_Q2_87fda862",
+          "lengths_mm": {
+            "filter": 4.048,
+            "resonator": 4.182
+          },
+          "f_p_GHz": 6.7931,
+          "f_r_GHz": 6.8175,
+          "J_MHz": 15.5,
+          "kappa_p_MHz": 33.5,
+          "last_move_MHz": 7.0
+        },
+        "Q2": {
+          "run": "results/resonator/20261226_040357_hfss_channel_eigen_Q2_120ded48",
+          "f_p_GHz": 6.8034,
+          "f_r_GHz": 6.8019,
+          "J_MHz": 15.14,
+          "kappa_p_MHz": 32.3,
+          "last_move_MHz": 6.5,
+          "geometry": "same as r4c"
+        },
+        "limits": "Q2 last pass moved 6.5 MHz (criterion 5); kappa_p still rising 2-3 MHz per pass; C_in effect on kappa_p from the feed model only"
+      },
+      "figure": "notes/fig/Design6_2026-12-25_r4_hammer_72_vs_20.png",
+      "convergence_figure": "notes/fig/Design6_2026-12-26_r4_head20_eigenmode.png",
+      "driven_s21": {
+        "date": "2026-12-26",
+        "cin": "left out",
+        "passes": [
+          4,
+          6
+        ],
+        "script": "simulation/resonator/hfss_channel_driven.py",
+        "figure": "notes/fig/Design6_2026-12-26_r4_s21_fit.png",
+        "Q1": {
+          "run": "results/resonator/20261226_095912_hfss_channel_driven_Q1_ea4278af",
+          "J_MHz": 17.0,
+          "kappa_p_MHz": 19.4,
+          "f_p_GHz": 6.9903,
+          "f_r_GHz": 7.0025,
+          "last_delta_S": 0.183,
+          "pass4": {
+            "J_MHz": 16.2,
+            "kappa_p_MHz": 12.4
+          }
+        },
+        "Q2": {
+          "run": "results/resonator/20261226_102547_hfss_channel_driven_Q2_57f30bef",
+          "J_MHz": 15.7,
+          "kappa_p_MHz": 22.2,
+          "f_p_GHz": 6.7934,
+          "f_r_GHz": 6.7803,
+          "last_delta_S": 1.087,
+          "pass4": {
+            "J_MHz": 25.8,
+            "kappa_p_MHz": 16.8
+          }
+        },
+        "status": "not converged (max delta S above 0.05-0.10); J agrees with the eigenmode within 0.6 MHz, kappa_p is about 0.55-0.7 of it and still rising"
+      }
+    }
   }
 }

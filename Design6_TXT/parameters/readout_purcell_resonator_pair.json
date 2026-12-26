@@ -1,24 +1,34 @@
 {
- "schema": "Design6_TXT PurcellReadout readout inputs (2026-11-19). role: input unless noted; loads are estimates until the Design6_TXT q3d_readout run replaces them.",
- "revision": "2026-11-19_purcell_resonator_pair_r1",
+ "schema": "Design6_TXT PurcellReadout readout inputs. role: input unless noted; loads: see loads.status.",
+ "revision": "2026-12-26_r4c",
  "cpw": {
   "width_um": 16,
   "gap_um": 9,
-  "model_preset": "16/9",
-  "substrate_eps_r": 11.5
+  "model_preset": "16/9_eps11.45",
+  "substrate_eps_r": 11.45
  },
  "channels": {
   "Q1": {
    "f_target_GHz": 7.0,
-   "side": -1
+   "side": -1,
+   "length_trim_um": {
+    "filter": -15.1,
+    "resonator": -28.1,
+    "source": "first guess: Q1 20 um head eigenmode at pass 5 (run 20261225_141445), carried to pass 7 with the 72 um head trend; confirmed by the 7-pass eigenmode 20261225_230546 (f_p 6.9986, f_r 6.9989 GHz)"
+   }
   },
   "Q2": {
    "f_target_GHz": 6.8,
-   "side": 1
+   "side": 1,
+   "length_trim_um": {
+    "filter": -16.5,
+    "resonator": -20.6,
+    "source": "7-pass eigenmode 20261226_004614 with trims -12.0 / -32.0 gave f_p 6.7931, f_r 6.8175 GHz; corrected to 6.8 GHz with 1.54 MHz/um; confirmed by the 7-pass eigenmode 20261226_040357 (f_p 6.8034, f_r 6.8019 GHz)"
+   }
   }
  },
  "module": {
-  "line_spacing_um": 400,
+  "line_spacing_um": 200,
   "tee_half_um": 50,
   "lead_um": 100,
   "jog_um": 400,
@@ -34,26 +44,41 @@
  },
  "hammer": {
   "head_width_um": 25,
-  "head_height_um": 65,
-  "head_gap_um": 27,
+  "head_height_um": 20,
+  "head_gap_um": 22,
   "ground_gap_um": 16,
   "corner_radius_um": 2,
-  "target": "J ~ 15 MHz at 7.0 GHz (closed form, hammer_cj fit 16/9 Q3D data)"
+  "target": "J ~ 15 MHz without wire bonds: 4 um ground strip between the heads; most of J is the ground path at the hammer, so J comes from the eigenmode, not from C_j (user approved the 20 um head, 2026-12-25)",
+  "head_ground_strip_um": 4
  },
  "cp_cap": {
-  "source": "Design4_Single_purcell-res/layout/purcell_6500.py ENC_CAI (Cai T-type, gap 12 um, plate 182 um)"
+  "source": "Design4_Single_purcell-res/layout/purcell_6500.py ENC_CAI (Cai T-type, gap 12 um, plate 182 um)",
+  "plate_width_um": 160,
+  "target": "kappa_p ~ 30 MHz on both channels"
  },
  "cin": {
   "enabled": true,
   "distance_from_launch_mm": 0.1,
-  "source": "same T-type enclosing cap as C_p (Cai C_in = C_p = 40 fF)"
+  "source": "same T-type enclosing cap as C_p (Cai C_in = C_p = 40 fF)",
+  "to_q1_tee_mm": 6.3,
+  "detour_y_mm": [
+   3.55,
+   2.95
+  ],
+  "c_mutual_fF": 40.658,
+  "placement": "6.30 mm to the Q1 tee keeps both tees off the C_in standing-wave node and balances kappa_p (user approved 6.55 on 2026-12-25; retuned to 6.30 after adding the 115 fF C_p frame shunt to the feed model); at 3.68 mm (filleted) Q1 kappa_p was ~1 MHz",
+  "c_frame_ground_fF": 120.168,
+  "c_plate_ground_fF": 17.217,
+  "status": "in the layout (user, 2026-12-25); left out of the eigenmode fixture, so its effect on kappa_p comes from the feed model"
  },
  "loads": {
-  "cp_mutual": 39.5307,
-  "cp_plate_ground": 17.10815,
-  "cj": null,
-  "head_excess": null,
-  "claw_end": 16.7,
-  "status": "estimates: C_p Design4_Single_purcell-res cp coupon (16/9, eps 11.5); claw_end = CLAW_DL 0.100 mm x 167 fF/mm; cj / head_excess None = purcell_readout_model fits; replaced by Design6_TXT Q3D"
+  "cp_mutual": 37.224,
+  "cp_plate_ground": 16.326,
+  "cj": 0.573,
+  "head_excess": -8.83,
+  "claw_end": 27.6,
+  "status": "C_p: Q3D of the 160 um plate (last pass change 0.19 %). Hammer and claw: derived from Q3D at head_height 79 um: C_j 2.265 fF; head excess 0.8 fF from the pass-8 difference (final-pass difference gives -0.1; about +-1 fF, i.e. +-7 MHz). Extrapolated to head_height 20 um: C_j linear in height, excess minus 163 fF/mm x 59 um (2-D); the remaining error is taken up by channels.*.length_trim_um. claw_end = 28.41 fF static, 27.5 / 27.7 fF (Q1 / Q2) with the cross grounded through its SQUID inductance at the readout frequency. Q3D not repeated at 20 um.",
+  "source": "results/resonator/20261224_234033_purcell_channel_q3d_bcdff674 (reuses cp, claw, line1, line2 of ..._46de8677); eps_r 11.45, 10 um mesh; C_p 160 um: results/resonator/20261225_082023_purcell_channel_q3d_f1711f41",
+  "cp_frame_ground": 114.772
  }
 }

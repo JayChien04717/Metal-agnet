@@ -51,6 +51,9 @@ Options (lengths as qiskit strings):
         resonator_tap + extension from the open end (use that tap in purcell_readout_model)
     fillet: bend radius (>= 3 W, B1);  trace_width / trace_gap: CPW 10/6 um (or 16/9 um)
     head_width, head_height, head_gap, hammer_ground_gap, corner_radius: hammer (HammerCap options)
+    head_ground_strip: width of a ground strip left in the middle of head_gap, across the whole pocket (0 = none, the
+        old hammer). It joins the ground above and below the hammer, so a chip without air bridges needs no ground
+        tie there; it also shields the heads, so C_j per head_height drops and hammer_cj() does not apply
     draw_mode: 'full' (default) or 'coupon' (Q3D coupon: only the two T regions, stubs and hammer, with
         straight main lines of coupon_lead each way from the taps and etched open ends)
     short_ends: 'short' (default, mask and HFSS) or 'open' (Q3D only: an etched trace_gap at each meander end, so
@@ -118,6 +121,7 @@ class PurcellReadout(QComponent):
         meander_pitch='400um', filter_meander_height='700um', resonator_meander_height='700um',
         fillet='99um', trace_width='10um', trace_gap='6um',
         head_width='25um', head_height='65um', head_gap='30um', hammer_ground_gap='16um', corner_radius='2um',
+        head_ground_strip='0um',
         filter_first_run='along', resonator_first_run='along', mirror='False', resonator_open_extension='0um',
         draw_mode='full', coupon_lead='400um', short_ends='short', layer='1')
     TOOLTIP = 'Purcell filter + readout resonator joined by a hammer C_j'
@@ -148,6 +152,12 @@ class PurcellReadout(QComponent):
         head_a, head_b, pocket, x_head = hammer_shapes(p.head_width, p.head_height, p.head_gap,
                                                        p.hammer_ground_gap, p.corner_radius)
         unit = self.design.parse_value('1um')
+        strip = p.head_ground_strip
+        if strip > 0:                                    # ground strip between the heads: keeps the ground in one piece
+            require_strip(self.name, 'ground strip between the hammer heads', strip, min_metal_width(unit))
+            require_strip(self.name, 'etch gap between head and ground strip', (p.head_gap - strip) / 2,
+                          min_metal_width(unit))
+            pocket = pocket.difference(draw.rectangle(strip, 2 * (p.head_height + 2 * p.hammer_ground_gap), 0, 0))
         # ground between the T cut and the hammer pocket, and the T must hold the stub cut
         require_strip(self.name, 'ground between tee cut and hammer pocket',
                       (s / 2 - tw / 2 - tg) - (x_head + p.hammer_ground_gap), min_metal_width(unit))

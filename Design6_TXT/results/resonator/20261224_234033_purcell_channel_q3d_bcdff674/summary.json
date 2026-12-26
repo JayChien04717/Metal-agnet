@@ -1,0 +1,219 @@
+{
+  "results": {
+    "claw": {
+      "case": "claw",
+      "signals": {
+        "readout": "readout_connector_arm_Q1",
+        "cross": "cross_Q1"
+      },
+      "other_nets": [],
+      "maxwell_fF": [
+        [
+          29.13953,
+          -8.47781
+        ],
+        [
+          -8.47781,
+          97.87929
+        ]
+      ],
+      "maxwell_order": [
+        "readout_connector_arm_Q1",
+        "cross_Q1"
+      ],
+      "mutual_fF": 8.47781,
+      "ground_fF": {
+        "readout": 20.661720000000003,
+        "cross": 89.40147999999999
+      },
+      "max_passes": 10,
+      "percent_error": 0.3,
+      "passes_saved": 10,
+      "last_pass_max_relative_change": 0.0029748248663273255,
+      "solver_converged": false,
+      "minutes": 2.529147279262543,
+      "mesh_um": 10,
+      "aedt_design": "Q_claw_46de8677_q3d"
+    },
+    "cp": {
+      "case": "cp",
+      "signals": {
+        "frame": "frame_cp",
+        "plate": "lead_b_cp"
+      },
+      "other_nets": [],
+      "maxwell_fF": [
+        [
+          160.82625,
+          -40.65804
+        ],
+        [
+          -40.65804,
+          57.87499
+        ]
+      ],
+      "maxwell_order": [
+        "frame_cp",
+        "lead_b_cp"
+      ],
+      "mutual_fF": 40.65804,
+      "ground_fF": {
+        "frame": 120.16820999999999,
+        "plate": 17.216949999999997
+      },
+      "max_passes": 10,
+      "percent_error": 0.3,
+      "passes_saved": 6,
+      "last_pass_max_relative_change": 0.0022807297154510417,
+      "solver_converged": true,
+      "minutes": 0.7087619582811991,
+      "mesh_um": 10,
+      "aedt_design": "Q_cp_46de8677_q3d"
+    },
+    "line1": {
+      "case": "line1",
+      "signals": {
+        "line": "line_one"
+      },
+      "other_nets": [],
+      "maxwell_fF": [
+        [
+          164.80659
+        ]
+      ],
+      "maxwell_order": [
+        "line_one"
+      ],
+      "mutual_fF": null,
+      "ground_fF": {
+        "line": 164.80659
+      },
+      "max_passes": 10,
+      "percent_error": 0.3,
+      "passes_saved": 6,
+      "last_pass_max_relative_change": 0.00360264719996927,
+      "solver_converged": true,
+      "minutes": 0.5158673246701558,
+      "mesh_um": 10,
+      "aedt_design": "Q_line1_46de8677_q3d"
+    },
+    "line2": {
+      "case": "line2",
+      "signals": {
+        "line": "line_one"
+      },
+      "other_nets": [],
+      "maxwell_fF": [
+        [
+          332.44024
+        ]
+      ],
+      "maxwell_order": [
+        "line_one"
+      ],
+      "mutual_fF": null,
+      "ground_fF": {
+        "line": 332.44024
+      },
+      "max_passes": 10,
+      "percent_error": 0.3,
+      "passes_saved": 10,
+      "last_pass_max_relative_change": 0.005766780820516896,
+      "solver_converged": false,
+      "minutes": 1.4722684462865194,
+      "mesh_um": 10,
+      "aedt_design": "Q_line2_46de8677_q3d"
+    },
+    "channel": {
+      "case": "channel",
+      "signals": {
+        "filter_open": "filter_open_purcell_resonator_pair_Q1",
+        "resonator_open": "resonator_open_purcell_resonator_pair_Q1"
+      },
+      "other_nets": [],
+      "maxwell_fF": [
+        [
+          646.99537,
+          -2.60419
+        ],
+        [
+          -2.60419,
+          520.76643
+        ]
+      ],
+      "maxwell_order": [
+        "filter_open_purcell_resonator_pair_Q1",
+        "resonator_open_purcell_resonator_pair_Q1"
+      ],
+      "mutual_fF": 2.60419,
+      "ground_fF": {
+        "filter_open": 644.39118,
+        "resonator_open": 518.16224
+      },
+      "max_passes": 10,
+      "percent_error": 0.3,
+      "passes_saved": 7,
+      "last_pass_max_relative_change": 0.003158708848256546,
+      "solver_converged": true,
+      "minutes": 1.9010373075803122,
+      "mesh_um": 10,
+      "aedt_design": "Q_channel_bcdff674_q3d"
+    },
+    "no_hammer": {
+      "case": "no_hammer",
+      "signals": {
+        "filter_open": "filter_open_purcell_resonator_pair_Q1",
+        "resonator_open": "resonator_open_purcell_resonator_pair_Q1"
+      },
+      "other_nets": [],
+      "maxwell_fF": [
+        [
+          628.14695,
+          -0.3388
+        ],
+        [
+          -0.3388,
+          501.75304
+        ]
+      ],
+      "maxwell_order": [
+        "filter_open_purcell_resonator_pair_Q1",
+        "resonator_open_purcell_resonator_pair_Q1"
+      ],
+      "mutual_fF": 0.3388,
+      "ground_fF": {
+        "filter_open": 627.80815,
+        "resonator_open": 501.41424
+      },
+      "max_passes": 10,
+      "percent_error": 0.3,
+      "passes_saved": 8,
+      "last_pass_max_relative_change": 0.007319952774498208,
+      "solver_converged": true,
+      "minutes": 2.374716897805532,
+      "mesh_um": 10,
+      "aedt_design": "Q_no_hammer_bcdff674_q3d"
+    }
+  },
+  "derived": {
+    "cp_mutual": 40.65804,
+    "cp_plate_ground": 17.216949999999997,
+    "cp_frame_ground": 120.16820999999999,
+    "claw_end": 28.405224894230436,
+    "claw_self_maxwell": 29.13953,
+    "claw_to_cross": 8.47781,
+    "c_line_q3d_fF_per_mm": 167.63365000000002,
+    "cj": 2.26539,
+    "parallel_mutual": 0.3388,
+    "head_excess": -0.0978500000000011,
+    "head_excess_sides": {
+      "filter_open": -0.18033499999999236,
+      "resonator_open": -0.015365000000009843
+    },
+    "hammer_ground_total": {
+      "filter_open": 16.583030000000008,
+      "resonator_open": 16.74799999999999
+    }
+  },
+  "validation": "fixed pass budget; last-pass change per case"
+}

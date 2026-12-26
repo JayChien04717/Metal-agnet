@@ -50,7 +50,7 @@ def q3d_cases(cfg):
     S.TwoLines(d, 'ref', options=dict(spacing=opts['line_spacing'], half_length='400um', **L.CPW_RO))
     cases['ref'] = (d, ['ref'], [], ('line_f', 'line_r'))
     d = small_design(1.5, 1.0)
-    o = {k: f'{v}um' for k, v in dict(L.d5.ENC, **L.P.ENC_CAI).items()}
+    o = {k: f'{v}um' for k, v in L.cp_enclosing(cfg).items()}
     L.d5.EnclosingCap(d, 'cp', options=dict(o, **L.CPW_RO))
     cases['cp'] = (d, ['cp'], [('cp', 'a'), ('cp', 'b')], ('frame|lead_a', 'plate|lead_b'))
     d = L.build_design(jj_metal=False, landing_pads=False, channels=False, control_lines=False, marks=False,
@@ -60,7 +60,7 @@ def q3d_cases(cfg):
                        coupler=dict(flux_as_ground='True'))
     d.components['purcell_resonator_pair_Q1'].options.short_ends = 'open'
     d.components['purcell_resonator_pair_Q1'].rebuild()
-    cases['module'] = (d, ['purcell_resonator_pair_Q1'], [('purcell_resonator_pair_Q1', 'cp'), ('purcell_resonator_pair_Q1', 'qubit')], ('filter', 'resonator'))
+    cases['module'] = (d, ['purcell_resonator_pair_Q1'], [('purcell_resonator_pair_Q1', 'cp'), ('purcell_resonator_pair_Q1', 'qubit')], ('filter_open', 'resonator_open'))
     return cases
 
 

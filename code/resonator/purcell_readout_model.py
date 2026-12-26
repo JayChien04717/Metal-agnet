@@ -38,6 +38,8 @@ CPW['10/6_eps11.9'] = dict(CPW['10/6'], z0=50.9 * np.sqrt(6.225 / 6.45), v=C0 / 
                            source='10/6 scaled to eps_eff 6.45 (eps_r 11.9)')
 CPW['16/9_eps11.9'] = dict(CPW['16/9'], z0=49.89486 * np.sqrt(6.25 / 6.45), v=C0 / np.sqrt(6.45),
                            source='16/9 scaled to eps_eff 6.45 (eps_r 11.9)')
+CPW['16/9_eps11.45'] = dict(CPW['16/9'], z0=49.89486 * np.sqrt(6.25 / 6.225), v=C0 / np.sqrt(6.225),
+                            source='16/9 scaled to eps_eff 6.225 (eps_r 11.45)')
 for _c in CPW.values():
     _c['c_line'] = 1e15 / (_c['z0'] * _c['v']) / 1e3          # fF/mm
 
@@ -213,6 +215,32 @@ def kappa_hanger(f_ghz, c_p_fF, cpw='10/6', z_env=None):
     w = 2 * np.pi * f_ghz * 1e9
     ze = c['z0'] / 2 if z_env is None else z_env
     return float(4 * w ** 3 * (c_p_fF * 1e-15) ** 2 * ze * c['z0'] / np.pi / (2 * np.pi) / 1e6)
+
+
+def feed_node_z(f_ghz, nodes_mm, c_in_fF, c_in_ground_fF=(0.0, 0.0), c_frame_fF=0.0, c_plate_fF=0.0, cpw='10/6',
+                rs=50.0, rl=50.0):
+    """Feed impedance (ohm, complex) seen at each tee of a feed with a series input capacitor:
+    Rs - C_in (pi: series c_in, c_in_ground = (source side, feed side)) - line - tee 1 - line - tee 2 ... - matched Rl.
+    nodes_mm: tee distances from C_in. c_frame_fF: C_p frame to ground, at every tee; c_plate_fF: C_p mutual,
+    added at the OTHER tees (their filters are off resonance; first estimate).
+    C_in reflects, so Re Z has nodes: use kappa_hanger(..., z_env=Z.real), never the matched Z0 / 2, when C_in exists.
+    c_in_fF None: no C_in, the source side is matched (the C_p frames still load the feed)."""
+    c = line(cpw)
+    w, z0 = 2 * np.pi * f_ghz * 1e9, c['z0']
+    s = 1j * w * 1e-15
+
+    def along(y, mm):
+        t = 1j * np.tan(w / c['v'] * mm * 1e-3)
+        return (y * z0 + t) / (1 + y * z0 * t) / z0
+    x = [0.0] + list(nodes_mm)
+    left = [1 / rs if c_in_fF is None else 1 / (1 / (1 / rs + s * c_in_ground_fF[0]) + 1 / (s * c_in_fF)) + s * c_in_ground_fF[1]]
+    other = s * (c_frame_fF + c_plate_fF)
+    for i in range(1, len(x)):
+        left.append(along(left[-1] + (other if i > 1 else 0), x[i] - x[i - 1]))
+    right = [1 / rl]
+    for i in range(len(x) - 1, 1, -1):
+        right.append(along(right[-1] + other, x[i] - x[i - 1]))
+    return [complex(1 / (a + b + s * c_frame_fF)) for a, b in zip(left[1:], right[::-1])]
 
 
 def kappa_readout(j_mhz, kappa_p_mhz, delta_mhz=0.0):

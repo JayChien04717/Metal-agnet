@@ -1,0 +1,428 @@
+{
+  "run_id": "20261224_234655_hfss_channel_eigen_Q1_b72ce03c",
+  "design": "Design6_TXT",
+  "category": "resonator",
+  "started_at": "2026-12-24T23:46:55.642988+08:00",
+  "status": "stopped",
+  "validation_status": "unknown",
+  "geometry_revision": "2026-12-24_r4",
+  "entrypoint": "Design6_TXT/simulation/resonator/hfss_channel_eigen.py",
+  "command": [
+    "Design6_TXT/simulation/resonator/hfss_channel_eigen.py",
+    "--channel",
+    "Q1",
+    "--q3d",
+    "Design6_TXT/results/resonator/20261224_234033_purcell_channel_q3d_bcdff674"
+  ],
+  "working_directory": "D:\\Jay PhD\\Code\\Christian Andersen lab metal\\andersen-lab-qiskit-metal-7ffcf333120ae557fdd8582a17358975285c58c2\\SQL HFSS",
+  "parameters": {
+    "channel": "Q1",
+    "components": [
+      "feed_launch",
+      "cin",
+      "feed_in",
+      "feed_mid",
+      "Q1",
+      "n0_Q1",
+      "stub_p_Q1",
+      "cp_Q1",
+      "purcell_resonator_pair_Q1",
+      "res_open_Q1"
+    ],
+    "ports": [
+      [
+        "feed_launch",
+        "start",
+        50
+      ],
+      [
+        "feed_mid",
+        "end",
+        50
+      ]
+    ],
+    "passes": 8,
+    "stop_MHz": 3.0,
+    "estimate": {
+      "L_filter": 3.86831902011936,
+      "L_res": 4.04565471607582,
+      "f_target_GHz": 7.0,
+      "J_model_MHz": 14.757354070342043,
+      "kappa_p_model_MHz": 35.618717751610696,
+      "loads": {
+        "cp_mutual": 40.658,
+        "cp_plate_ground": 17.217,
+        "cj": 2.065,
+        "head_excess": -0.35,
+        "claw_end": 27.6,
+        "status": "derived from Q3D at head_height 79 um: C_j 2.265 fF; head excess 0.8 fF from the pass-8 difference (final-pass difference gives -0.1; about +-1 fF, i.e. +-7 MHz). Scaled to head_height 72 um: C_j linear in height, excess minus 163 fF/mm x 7 um (2-D). claw_end = 28.41 fF static, 27.5 / 27.7 fF (Q1 / Q2) with the cross grounded through its SQUID inductance at the readout frequency. Q3D not repeated at 72 um.",
+        "source": "results/resonator/20261224_234033_purcell_channel_q3d_bcdff674 (reuses cp, claw, line1, line2 of ..._46de8677); eps_r 11.45, 10 um mesh"
+      },
+      "c_end_filter_fF": 57.875,
+      "c_stub_fF": 1.7149999999999999
+    },
+    "straps": 0,
+    "wire_bonds": false,
+    "config": {
+      "schema": "Design6_TXT PurcellReadout readout inputs. role: input unless noted; loads: see loads.status.",
+      "revision": "2026-12-24_r4",
+      "cpw": {
+        "width_um": 16,
+        "gap_um": 9,
+        "model_preset": "16/9_eps11.45",
+        "substrate_eps_r": 11.45
+      },
+      "channels": {
+        "Q1": {
+          "f_target_GHz": 7.0,
+          "side": -1
+        },
+        "Q2": {
+          "f_target_GHz": 6.8,
+          "side": 1
+        }
+      },
+      "module": {
+        "line_spacing_um": 200,
+        "tee_half_um": 50,
+        "lead_um": 100,
+        "jog_um": 400,
+        "meander_pitch_um": 400,
+        "fillet_um": 99,
+        "filter_tap_mm": 1.2,
+        "resonator_tap_total_mm": 1.3,
+        "resonator_tap_internal_mm": 0.3,
+        "jr_x_mm": 1.5,
+        "filter_first_run": "back",
+        "resonator_first_run": "along",
+        "feed_clearance_mm": 0.65
+      },
+      "hammer": {
+        "head_width_um": 25,
+        "head_height_um": 72,
+        "head_gap_um": 22,
+        "ground_gap_um": 16,
+        "corner_radius_um": 2,
+        "target": "J ~ 15 MHz at 7.0 GHz; no wire bonds: 4 um ground strip between the heads (user, 2026-12-24)",
+        "head_ground_strip_um": 4
+      },
+      "cp_cap": {
+        "source": "Design4_Single_purcell-res/layout/purcell_6500.py ENC_CAI (Cai T-type, gap 12 um, plate 182 um)"
+      },
+      "cin": {
+        "enabled": true,
+        "distance_from_launch_mm": 0.1,
+        "source": "same T-type enclosing cap as C_p (Cai C_in = C_p = 40 fF)"
+      },
+      "loads": {
+        "cp_mutual": 40.658,
+        "cp_plate_ground": 17.217,
+        "cj": 2.065,
+        "head_excess": -0.35,
+        "claw_end": 27.6,
+        "status": "derived from Q3D at head_height 79 um: C_j 2.265 fF; head excess 0.8 fF from the pass-8 difference (final-pass difference gives -0.1; about +-1 fF, i.e. +-7 MHz). Scaled to head_height 72 um: C_j linear in height, excess minus 163 fF/mm x 7 um (2-D). claw_end = 28.41 fF static, 27.5 / 27.7 fF (Q1 / Q2) with the cross grounded through its SQUID inductance at the readout frequency. Q3D not repeated at 72 um.",
+        "source": "results/resonator/20261224_234033_purcell_channel_q3d_bcdff674 (reuses cp, claw, line1, line2 of ..._46de8677); eps_r 11.45, 10 um mesh"
+      }
+    }
+  },
+  "upstream": [
+    "D:\\Jay PhD\\Code\\Christian Andersen lab metal\\andersen-lab-qiskit-metal-7ffcf333120ae557fdd8582a17358975285c58c2\\SQL HFSS\\Design6_TXT\\results\\resonator\\20261224_234033_purcell_channel_q3d_bcdff674"
+  ],
+  "git_commit": "d6c898273f178f2c494626016443c1bbd46d8544",
+  "git_dirty": true,
+  "inputs": [
+    {
+      "source": "D:\\Jay PhD\\Code\\Christian Andersen lab metal\\andersen-lab-qiskit-metal-7ffcf333120ae557fdd8582a17358975285c58c2\\SQL HFSS\\Design6_TXT\\parameters\\readout_purcell_resonator_pair.json",
+      "snapshot": "inputs/0/readout_purcell_resonator_pair.json",
+      "sha256": "2d6e5feff52a65827a9405d3ce55f1f70926b64841d62a4f9a4d8617b99d0ca9"
+    }
+  ],
+  "code": [
+    {
+      "path": "Design5_6_purcell-res/layout/components/hammer_cap.py",
+      "snapshot": "code/components__hammer_cap.py",
+      "sha256": "5919806b0bd19dec9abe85457a820dcd506e88cb61c793f52cd87a08feda51df"
+    },
+    {
+      "path": "Design6_TXT/layout/design6_layout.py",
+      "snapshot": "code/design6_layout.py",
+      "sha256": "37126f82fdd19a6ae47c164dfe0ccf53e5435df71af60aeecd829d9021197bb5"
+    },
+    {
+      "path": "Design6_TXT/layout/verify_masks.py",
+      "snapshot": "code/verify_masks.py",
+      "sha256": "e16d9723db67c5c7bb43dba51e3f448cb140c90471bedf41b1b2c1d12f10b7f8"
+    },
+    {
+      "path": "Design6_TXT/simulation/resonator/hfss_channel_eigen.py",
+      "snapshot": "code/hfss_channel_eigen.py",
+      "sha256": "8d4109cf65eafca62dbeb55a1eb35a720293ab3aefd69e1bb1e0aff790c1fe1a"
+    },
+    {
+      "path": "code/aedt/aedt_session.py",
+      "snapshot": "code/aedt_session.py",
+      "sha256": "14ac0cc27265ef51f42752a49d3f65b0c52f595a67e579abf0c76187e327ec53"
+    },
+    {
+      "path": "code/aedt/hfss_dirs.py",
+      "snapshot": "code/hfss_dirs.py",
+      "sha256": "aaef0e4e63185f86eba7e1c38e105d5168e30998f050518c20a2e06a0a3fae12"
+    },
+    {
+      "path": "code/aedt/save_aedt.py",
+      "snapshot": "code/save_aedt.py",
+      "sha256": "d2cfee32dd7fadcfd592987361dfa3595f62332a4785ac66f48fab7cf2913a04"
+    },
+    {
+      "path": "code/general/project_paths.py",
+      "snapshot": "code/project_paths.py",
+      "sha256": "c006469c49fcb410ae1ab46cd0c82373323013a10d626af5c8ddfddc67c051a6"
+    },
+    {
+      "path": "code/general/run_record.py",
+      "snapshot": "code/run_record.py",
+      "sha256": "0e57c39d590ea88ac9f37e5ee2b256cbf68ffde1c562d28173df7bb61d35b102"
+    },
+    {
+      "path": "code/layout/gds_tools.py",
+      "snapshot": "code/gds_tools.py",
+      "sha256": "65d9034ec45d734c4589a1529506b4b8b5a859774350918c2deedd6bff571284"
+    },
+    {
+      "path": "code/layout/round_mask.py",
+      "snapshot": "code/round_mask.py",
+      "sha256": "dda52b288192b2c0d0be5e533ee2dfd2bb077f7454864a1172894f6b1fd2ed10"
+    },
+    {
+      "path": "code/layout/route_length_solver.py",
+      "snapshot": "code/route_length_solver.py",
+      "sha256": "babfcf97b1b749d2d05e1c4ff39fadcb3f0fd9faeb249cf041aa25ea80cdd77e"
+    },
+    {
+      "path": "code/resonator/purcell_readout_model.py",
+      "snapshot": "code/purcell_readout_model.py",
+      "sha256": "db133cab72ae185cd4b082b039d3f91678d660d0793c71f5501986076c801c82"
+    },
+    {
+      "path": "code/resonator/purcell_resonator_pair_sim.py",
+      "snapshot": "code/purcell_resonator_pair_sim.py",
+      "sha256": "57c54088e2b4573c4bbb99bd3db6fd85e94ea0dea874d4df24cc2a2037114e3b"
+    },
+    {
+      "path": "pattern design/bondpad.py",
+      "snapshot": "code/bondpad.py",
+      "sha256": "313aa8dd184e6a895003ca56b66e653ccf7bfc0e85529b5ee55e6248a03b7a92"
+    },
+    {
+      "path": "pattern design/corner_rounding.py",
+      "snapshot": "code/corner_rounding.py",
+      "sha256": "188744a9d1f4f63483becca47893c13dfe219ec4c4596f7d8a371e04fe178da7"
+    },
+    {
+      "path": "pattern design/hammer_cap.py",
+      "snapshot": "code/pattern_design__hammer_cap.py",
+      "sha256": "ba53f071d3581684cd49a3cf896d5f75f80392a8b85c32e415791f3e7fee669b"
+    },
+    {
+      "path": "pattern design/marker/xmark.py",
+      "snapshot": "code/xmark.py",
+      "sha256": "429879926cc9a21922f58d8ab18fc3d247a521810e1867915082503ebac634a0"
+    },
+    {
+      "path": "pattern design/metal_width.py",
+      "snapshot": "code/metal_width.py",
+      "sha256": "516f6272a580121c160aa08d5999369e5cbcaafa347e233e078601d51cea1efa"
+    },
+    {
+      "path": "pattern design/pcbport.py",
+      "snapshot": "code/pcbport.py",
+      "sha256": "13a32f299e75d674ee34f743c2b2646dd90a9ec35f50ac44cceba4924f74ba44"
+    },
+    {
+      "path": "pattern design/resonator/enclosing_cap.py",
+      "snapshot": "code/enclosing_cap.py",
+      "sha256": "b60326733c7043ed1e88a7131cf49aeba9a2a54b8c2f69c66606e6605c63973b"
+    },
+    {
+      "path": "pattern design/resonator/hammer_geometry.py",
+      "snapshot": "code/hammer_geometry.py",
+      "sha256": "7c397b972d5a114943e278c75e6d3a08fce43ac1494a93036838a32fee8923ff"
+    },
+    {
+      "path": "pattern design/resonator/purcell_readout.py",
+      "snapshot": "code/purcell_readout.py",
+      "sha256": "6cc46f8793cf2526ec581e684fe40690450731df69084ec1fce07ce21c00b33e"
+    },
+    {
+      "path": "pattern design/resonator/res_end.py",
+      "snapshot": "code/res_end.py",
+      "sha256": "1368814e55471b519715060c4dda27d854c7f90905c8fd1d4e37ff738199be2f"
+    },
+    {
+      "path": "pattern design/resonator/tap_junction.py",
+      "snapshot": "code/tap_junction.py",
+      "sha256": "70f4e38635d778e08652bbd3f93aaef834e02110d412e59cd760f1d425359790"
+    },
+    {
+      "path": "pattern design/transmon/claw_coupler_dolan.py",
+      "snapshot": "code/claw_coupler_dolan.py",
+      "sha256": "0df70ca709d93c99a7b7805616c05fae5fc0764bee0706e731b4fafe3ef2a38a"
+    },
+    {
+      "path": "pattern design/transmon/claw_coupler_dolan_fab.py",
+      "snapshot": "code/claw_coupler_dolan_fab.py",
+      "sha256": "532f099a9c57c407badab49db26257795d3fea96ec6360f9262ef3a05f1ee55f"
+    },
+    {
+      "path": "pattern design/transmon/fluxline.py",
+      "snapshot": "code/fluxline.py",
+      "sha256": "9acb665024c93b1b9e2a101aced465207b3d8c33014396e4b0775355b2a15435"
+    },
+    {
+      "path": "pattern design/transmon/tmon_coupler_dolan_nthu.py",
+      "snapshot": "code/tmon_coupler_dolan_nthu.py",
+      "sha256": "a8fc4b7efe8ac4324ff4fc2c6fdb1c5ac16383b3b8a02e33381e2ca1be4da0d1"
+    },
+    {
+      "path": "pattern design/transmon/tmon_coupler_dolan_nthu_fab.py",
+      "snapshot": "code/tmon_coupler_dolan_nthu_fab.py",
+      "sha256": "2434857f94cdcaf60d7b38a47004825fcfe99e2998dca2fdf29a3354118a5755"
+    },
+    {
+      "path": "pattern design/transmon/xmon_dolan.py",
+      "snapshot": "code/xmon_dolan.py",
+      "sha256": "5e9bc9787f7b9dd3c694e3e68f5d4f64112b1a63bacf8a84d0487b171c65699f"
+    },
+    {
+      "path": "pattern design/wafer_pcbport.py",
+      "snapshot": "code/wafer_pcbport.py",
+      "sha256": "cbf34b5e647fbd08119f364f256c85a8e72d61f18281de0b872d21e8c11ca7e1"
+    }
+  ],
+  "environment": {
+    "python": "3.12.13 | packaged by conda-forge | (main, Mar  5 2026, 16:36:12) [MSC v.1944 64 bit (AMD64)]",
+    "executable": "C:\\Users\\QEL\\miniforge-pypy3\\envs\\qmetal\\python.exe",
+    "packages": {
+      "addict": "2.4.0",
+      "annotated-types": "0.7.0",
+      "ansys-api-edb": "0.3.0",
+      "ansys-edb-core": "0.3.1",
+      "ansys-tools-common": "0.5.0",
+      "asttokens": "3.0.1",
+      "attrs": "26.1.0",
+      "certifi": "2026.5.20",
+      "charset-normalizer": "3.4.7",
+      "click": "8.4.1",
+      "colorama": "0.4.6",
+      "comm": "0.2.3",
+      "contourpy": "1.3.3",
+      "cycler": "0.12.1",
+      "debugpy": "1.8.20",
+      "decorator": "5.3.1",
+      "defusedxml": "0.7.1",
+      "descartes": "1.1.0",
+      "dill": "0.4.1",
+      "executing": "2.2.1",
+      "flexcache": "0.3",
+      "flexparser": "0.4",
+      "fonttools": "4.63.0",
+      "gdspy": "1.6.13",
+      "gdstk": "1.0.0",
+      "geopandas": "1.1.3",
+      "gmsh": "4.15.2",
+      "grpcio": "1.76.0",
+      "idna": "3.17",
+      "ipykernel": "7.2.0",
+      "ipython": "9.14.0",
+      "ipython_pygments_lexers": "1.1.1",
+      "ipywidgets": "8.1.8",
+      "jedi": "0.20.0",
+      "jsonschema": "4.26.0",
+      "jsonschema-specifications": "2025.9.1",
+      "jupyterlab_widgets": "3.0.16",
+      "jupyter_client": "8.8.0",
+      "jupyter_core": "5.9.1",
+      "kiwisolver": "1.5.0",
+      "matplotlib": "3.10.9",
+      "matplotlib-inline": "0.2.2",
+      "mpmath": "1.3.0",
+      "multiprocess": "0.70.19",
+      "nest-asyncio": "1.6.0",
+      "numpy": "1.26.4",
+      "packaging": "26.0",
+      "pandas": "2.2.3",
+      "parso": "0.8.7",
+      "pathos": "0.3.5",
+      "pillow": "12.2.0",
+      "Pint": "0.25.3",
+      "pip": "26.1.2",
+      "platformdirs": "4.4.0",
+      "pox": "0.3.7",
+      "ppft": "1.7.8",
+      "prompt_toolkit": "3.0.52",
+      "protobuf": "6.33.6",
+      "psutil": "7.2.2",
+      "pure_eval": "0.2.3",
+      "pyaedt": "0.23.0",
+      "pydantic": "2.12.5",
+      "pydantic_core": "2.41.5",
+      "pyedb": "0.76.0",
+      "pyEPR-quantum": "0.9.6",
+      "Pygments": "2.20.0",
+      "pyogrio": "0.12.1",
+      "pyparsing": "3.3.2",
+      "pyproj": "3.7.2",
+      "PySide6": "6.11.1",
+      "PySide6_Addons": "6.11.1",
+      "PySide6_Essentials": "6.11.1",
+      "python-dateutil": "2.9.0.post0",
+      "pytz": "2026.2",
+      "pywin32": "311",
+      "PyYAML": "6.0.3",
+      "pyzmq": "27.1.0",
+      "QDarkStyle": "3.2.3",
+      "QtPy": "2.4.3",
+      "quantum-metal": "0.7.4",
+      "qutip": "5.3.0",
+      "referencing": "0.37.0",
+      "requests": "2.34.2",
+      "rpds-py": "2026.5.1",
+      "scipy": "1.17.1",
+      "scooby": "0.11.2",
+      "scqubits": "4.3.1",
+      "seaborn": "0.13.2",
+      "setuptools": "82.0.1",
+      "shapely": "2.1.2",
+      "shiboken6": "6.11.1",
+      "six": "1.17.0",
+      "stack-data": "0.6.3",
+      "sympy": "1.14.0",
+      "toml": "0.10.2",
+      "tomli_w": "1.2.0",
+      "tornado": "6.5.6",
+      "tqdm": "4.67.3",
+      "traitlets": "5.15.0",
+      "typing_extensions": "4.15.0",
+      "typing-inspection": "0.4.2",
+      "tzdata": "2026.2",
+      "urllib3": "2.7.0",
+      "wcwidth": "0.7.0",
+      "wheel": "0.46.3",
+      "widgetsnbextension": "4.0.15",
+      "xarray": "2026.4.0",
+      "xmltodict": "1.0.4",
+      "autocommand": "2.2.2",
+      "backports.tarfile": "1.2.0",
+      "importlib_metadata": "8.7.1",
+      "jaraco.text": "4.0.0",
+      "jaraco.context": "6.1.0",
+      "jaraco.functools": "4.4.0",
+      "more-itertools": "10.8.0",
+      "tomli": "2.4.0",
+      "zipp": "3.23.0"
+    },
+    "solver_version": null
+  },
+  "source_scope": "Entrypoint and imported project Python modules (AST + runtime sys.modules); flat snapshots under code/ with original paths in run.json",
+  "stop_note": "Stopped by hand in pass 8 (memory paging, pass 7 took 146 min). Passes 1-7 are in raw/pass_history.json; frequency not converged."
+}

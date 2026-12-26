@@ -1,0 +1,46 @@
+{
+  "results": {
+    "cp": {
+      "case": "cp",
+      "signals": {
+        "frame": "frame_cp",
+        "plate": "lead_b_cp"
+      },
+      "other_nets": [],
+      "maxwell_fF": [
+        [
+          151.99597,
+          -37.22394
+        ],
+        [
+          -37.22394,
+          53.5501
+        ]
+      ],
+      "maxwell_order": [
+        "frame_cp",
+        "lead_b_cp"
+      ],
+      "mutual_fF": 37.22394,
+      "ground_fF": {
+        "frame": 114.77203,
+        "plate": 16.32616
+      },
+      "max_passes": 10,
+      "percent_error": 0.3,
+      "passes_saved": 6,
+      "last_pass_max_relative_change": 0.0018505753803868732,
+      "solver_converged": true,
+      "minutes": 0.6889292279879252,
+      "mesh_um": 10,
+      "aedt_design": "Q_cp_f1711f41_q3d"
+    }
+  },
+  "derived": {
+    "cp_mutual": 37.22394,
+    "cp_plate_ground": 16.32616,
+    "cp_frame_ground": 114.77203,
+    "c_line_q3d_fF_per_mm": null
+  },
+  "validation": "fixed pass budget; last-pass change per case"
+}
